@@ -1,0 +1,15 @@
+The script scripts/subscript-fonts.py of hipony-blog writes the four WOFF
+files of this directory. Each one holds the subscript digits U+2080 to
+U+2089, the subscript minus U+208B, and the subscript n U+2099. The
+@fontsource subsets of the same families do not have them.
+
+Upstream fonts, both under the SIL Open Font License 1.1:
+
+- crimson-pro-subscripts-*: Crimson Pro,
+  https://github.com/Fonthausen/CrimsonPro
+  at commit 475ca6a0469ba2bd9c2a3bbf038957099392c04d
+- jetbrains-mono-subscripts-400: JetBrains Mono,
+  https://github.com/JetBrains/JetBrainsMono at tag v2.304
+
+The script lowers the Crimson Pro subscripts by 0.13 em, because the upstream
+glyphs stand on the baseline.

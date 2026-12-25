@@ -2,3 +2,4 @@ node_modules/
 docs/plans/
 docs/specs/
 test-results/
+.dist-*/

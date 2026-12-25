@@ -1,0 +1,31 @@
+{
+  "name": "hipony-style",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shared visual system of the hipony projects: design tokens, fonts, and components as plain CSS",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./*": "./dist/*"
+  },
+  "scripts": {
+    "dist": "node scripts/dist.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@fontsource-variable/bodoni-moda": "5.3.1",
+    "@fontsource/arapey": "5.3.1",
+    "@fontsource/crimson-pro": "5.3.1",
+    "@fontsource/gilda-display": "5.3.1",
+    "@fontsource/ibm-plex-sans-condensed": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/spectral-sc": "5.3.1",
+    "magnolia-theme": "github:hipony/magnolia-theme#v0.6.0"
+  }
+}

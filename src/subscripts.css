@@ -1,0 +1,38 @@
+/* The @fontsource subsets hold no subscript glyphs.
+   Each face takes the family name of its main font, so the browser takes
+   U+2080 to U+209C from it and every other glyph from the main face. */
+@font-face {
+  font-family: "Crimson Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/crimson-pro-subscripts-400.woff") format("woff");
+  unicode-range: U+2080-209C;
+}
+
+@font-face {
+  font-family: "Crimson Pro";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/crimson-pro-subscripts-400-italic.woff") format("woff");
+  unicode-range: U+2080-209C;
+}
+
+@font-face {
+  font-family: "Crimson Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/crimson-pro-subscripts-600.woff") format("woff");
+  unicode-range: U+2080-209C;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-subscripts-400.woff") format("woff");
+  unicode-range: U+2080-209C;
+}

@@ -1,0 +1,19 @@
+{
+  "token": [
+    "hl-comment",
+    "hl-keyword",
+    "hl-control",
+    "hl-operator",
+    "hl-string",
+    "hl-escape",
+    "hl-constant",
+    "hl-function",
+    "hl-type",
+    "hl-parameter",
+    "hl-preprocessor",
+    "hl-tag",
+    "hl-attribute",
+    "hl-punctuation"
+  ],
+  "line": ["hl-line", "hl-add", "hl-del", "hl-meta", "hl-marker"]
+}

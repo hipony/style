@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import tokens from "../dist/tokens.json" with { type: "json" };
+import { composite, contrast, distance, oklch } from "./color.mjs";
+
+const PAGE_COLORS = ["background", "paper", "paper-edge"];
+const DIFF_BANDS = ["diff-add", "diff-del"];
+
+// WCAG 1.4.3 asks for 4.5 to 1 for text, and WCAG 1.4.11 asks for 3 to 1 for
+// a mark. Each token stands on each background of its row.
+const MINIMUMS = [
+  // A body link has the text color, so its underline is the only mark.
+  { min: 3, tokens: ["link-mark"], on: ["paper", "paper-edge"] },
+  // Bold text has a translucent band behind it.
+  { min: 4.5, tokens: ["text"], on: ["mark-band"] },
+  // The axis and the legend of a chart, the caption, and the meta lines of a diff.
+  { min: 4.5, tokens: ["text-second"], on: ["window", "code-fill"] },
+  // Comments and punctuation take this color on the bands of a diff.
+  { min: 4.5, tokens: ["text-soft"], on: ["background", ...DIFF_BANDS] },
+  { min: 4.5, tokens: ["hl-comment", "hl-punctuation"], on: ["window", "code-fill"] },
+  // The other code tokens keep their color on the bands of a diff.
+  {
+    min: 4.5,
+    tokens: tokens.classes.token.filter((name) => name !== "hl-comment" && name !== "hl-punctuation"),
+    on: ["window", "code-fill", ...DIFF_BANDS],
+  },
+];
+
+const SERIES = ["cs-1", "cs-2", "cs-3", "cs-4", "cs-5", "cs-6"];
+// The OKLCH lightness band per theme.
+const SERIES_LIGHTNESS = { light: [0.43, 0.77], dark: [0.48, 0.67] };
+const SERIES_CONTRAST = 3;
+const SERIES_CHROMA = 0.1;
+// The smallest OKLab distance × 100 between two series colors, in normal
+// vision and under the simulation of each color blindness.
+const SERIES_DISTANCE = { normal: 15, protan: 8, deutan: 8, tritan: 8 };
+
+const isTranslucent = (hex) => hex.length === 9;
+
+for (const [theme, values] of Object.entries(tokens.themes)) {
+  const color = (name) => {
+    const hex = values[`--h-${name}`];
+    assert.ok(hex, `${theme}: no token --h-${name}`);
+    return hex;
+  };
+
+  /** The color of a token that the checks measure as it is. The color must be opaque. */
+  const opaque = (name) => {
+    assert.ok(!isTranslucent(color(name)), `${theme}: --h-${name} has an alpha: ${color(name)}`);
+    return color(name);
+  };
+
+  /** The opaque colors that the background `name` shows, each with its label. */
+  const shown = (name) => {
+    if (!isTranslucent(color(name))) return [[`--h-${name}`, color(name)]];
+    return PAGE_COLORS.map((page) => [`--h-${name} over --h-${page}`, composite(color(name), opaque(page))]);
+  };
+
+  test(`${theme}: each text color reaches its contrast on each of its backgrounds`, () => {
+    const low = MINIMUMS.flatMap(({ min, tokens: names, on }) =>
+      names.flatMap((name) =>
+        on.flatMap(shown).flatMap(([label, background]) => {
+          const ratio = contrast(opaque(name), background);
+          return ratio < min ? [`${theme}: --h-${name} on ${label} is ${ratio.toFixed(2)} to 1, under ${min} to 1`] : [];
+        }),
+      ),
+    );
+    assert.deepEqual(low, []);
+  });
+
+  test(`${theme}: each chart series color is visible on the window`, () => {
+    const [darkest, lightest] = SERIES_LIGHTNESS[theme];
+    const faults = SERIES.flatMap((name) => {
+      const ratio = contrast(opaque(name), opaque("window"));
+      const { l, c } = oklch(opaque(name));
+      return [
+        ratio < SERIES_CONTRAST && `${theme}: --h-${name} on --h-window is ${ratio.toFixed(2)} to 1, under ${SERIES_CONTRAST} to 1`,
+        (l < darkest || l > lightest) && `${theme}: --h-${name} has lightness ${l.toFixed(3)}, outside ${darkest} to ${lightest}`,
+        c < SERIES_CHROMA && `${theme}: --h-${name} has chroma ${c.toFixed(3)}, under ${SERIES_CHROMA}`,
+      ].filter(Boolean);
+    });
+    assert.deepEqual(faults, []);
+  });
+
+  test(`${theme}: each pair of chart series colors stays apart in each vision`, () => {
+    const close = SERIES.flatMap((a, i) =>
+      SERIES.slice(i + 1).flatMap((b) =>
+        Object.entries(SERIES_DISTANCE).flatMap(([vision, min]) => {
+          const apart = distance(opaque(a), opaque(b), vision);
+          return apart < min ? [`${theme}: --h-${a} and --h-${b} are ${apart.toFixed(1)} apart in ${vision} vision, under ${min}`] : [];
+        }),
+      ),
+    );
+    assert.deepEqual(close, []);
+  });
+}
+
+test("the color math gives known results", () => {
+  assert.equal(contrast("#000000", "#ffffff"), 21);
+  assert.equal(contrast("#777777", "#ffffff").toFixed(2), "4.48");
+  assert.equal(composite("#ff000080", "#0000ff"), "#80007f");
+  assert.equal(composite("#00000000", "#123456"), "#123456");
+
+  // Ottosson gives sRGB red as OKLab 0.628, 0.225, 0.126.
+  const red = oklch("#ff0000");
+  assert.equal(red.l.toFixed(3), "0.628");
+  assert.equal(red.c.toFixed(3), "0.258");
+  assert.equal(distance("#000000", "#ffffff", "normal").toFixed(1), "100.0");
+});
+
+test("each simulation keeps a gray, and brings the colors together that its color blindness confuses", () => {
+  const apart = (a, b, vision) => distance(a, b, vision).toFixed(1);
+
+  // A gray looks the same in each vision.
+  assert.equal(apart("#000000", "#bbbbbb", "normal"), "79.2");
+  assert.equal(apart("#000000", "#bbbbbb", "protan"), "79.2");
+  assert.equal(apart("#000000", "#bbbbbb", "deutan"), "79.2");
+  assert.equal(apart("#000000", "#bbbbbb", "tritan"), "79.2");
+
+  // Protan and deutan readers confuse this red and this green.
+  assert.equal(apart("#c05020", "#6f7a1a", "normal"), "16.9");
+  assert.equal(apart("#c05020", "#6f7a1a", "protan"), "6.0");
+  assert.equal(apart("#c05020", "#6f7a1a", "deutan"), "2.9");
+  assert.equal(apart("#c05020", "#6f7a1a", "tritan"), "19.0");
+
+  // Tritan readers confuse this blue and this green.
+  assert.equal(apart("#0080a0", "#008060", "normal"), "10.2");
+  assert.equal(apart("#0080a0", "#008060", "protan"), "9.8");
+  assert.equal(apart("#0080a0", "#008060", "deutan"), "9.6");
+  assert.equal(apart("#0080a0", "#008060", "tritan"), "3.5");
+
+  // Red looks dark to a protan reader only.
+  assert.equal(apart("#ff0000", "#000000", "protan"), "49.4");
+  assert.equal(apart("#ff0000", "#000000", "deutan"), "66.5");
+});

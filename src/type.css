@@ -1,0 +1,10 @@
+/* The mono font is for code only. */
+:where(:root) {
+  --h-font-title: "Gilda Display", Georgia, serif;
+  --h-font-display: "Arapey", Georgia, serif;
+  --h-font-body: "Crimson Pro", Georgia, serif;
+  --h-font-initial: "Bodoni Moda Variable", Georgia, serif;
+  --h-font-label: "IBM Plex Sans Condensed", system-ui, sans-serif;
+  --h-font-caps: "Spectral SC", Georgia, serif;
+  --h-font-mono: "JetBrains Mono", monospace;
+}

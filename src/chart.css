@@ -1,0 +1,222 @@
+/* A chart that a page writes as inline SVG. The page computes the geometry, and
+   this file sets each color, stroke, and font. The frame, the axis text, and the
+   legend are parts of a drawing, so they have px sizes.
+
+   In .h-prose, the class .h-wide of code.css sets the width of a chart and its
+   side margins, so this file sets neither there. */
+
+/* The figure is the container of the query below, because an element cannot
+   query its own size. */
+.h-chart {
+  container-type: inline-size;
+}
+
+/* The browser gives a figure side margins of 40px. In .h-prose and in a callout,
+   the margins belong to these components. */
+.h-chart:where(:not(.h-prose *, .h-callout *)) {
+  margin: 0;
+}
+
+/* In a narrow frame, the legend stands above the strip. */
+.h-chart-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--h-window-border);
+  background: var(--h-window);
+}
+
+/* In a wide frame, the legend stands at the right of the strip. The width of the
+   query leaves the default column width, 42rem, to the strip. The other 258px
+   are 24px for the gap, 200px for the legend, and 34px for the padding and the
+   border of the frame. */
+@container (min-width: calc(42rem + 258px)) {
+  .h-chart-frame {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    column-gap: 24px;
+  }
+
+  .h-chart-legend {
+    grid-area: 1 / 2;
+  }
+
+  .h-chart-strip {
+    grid-area: 1 / 1;
+  }
+}
+
+/* A plot that is wider than the strip scrolls in it, so it does not widen the
+   page. */
+.h-chart-strip {
+  display: flex;
+  overflow-x: auto;
+  isolation: isolate;
+}
+
+.h-chart-axis,
+.h-chart-plot {
+  display: block;
+  flex: none;
+}
+
+/* The value axis stays in place while the plot scrolls under it, also when a page
+   gives the plot an opacity or a transform. */
+.h-chart-axis {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--h-window);
+}
+
+.h-chart-strip :where(text) {
+  font-family: var(--h-font-label);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--h-text-second);
+}
+
+.h-chart-legend {
+  display: grid;
+  align-content: start;
+  row-gap: 6px;
+  font-family: var(--h-font-label);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.h-chart-legend-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.h-chart-legend-key {
+  display: block;
+}
+
+.h-chart-legend-name {
+  color: var(--h-text-second);
+}
+
+/* The caption keeps the width of the text column below a wide frame. */
+.h-chart > :where(figcaption) {
+  max-width: var(--h-measure);
+  margin: 0.5rem auto 0;
+  font-family: var(--h-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--h-text-soft);
+}
+
+@media (max-width: 640px) {
+  .h-chart > :where(figcaption) {
+    font-size: 1rem;
+  }
+}
+
+/* The series n of a chart takes the class h-cs-<n>. */
+.h-cs-1 {
+  --h-cs: var(--h-cs-1);
+}
+
+.h-cs-2 {
+  --h-cs: var(--h-cs-2);
+}
+
+.h-cs-3 {
+  --h-cs: var(--h-cs-3);
+}
+
+.h-cs-4 {
+  --h-cs: var(--h-cs-4);
+}
+
+.h-cs-5 {
+  --h-cs: var(--h-cs-5);
+}
+
+.h-cs-6 {
+  --h-cs: var(--h-cs-6);
+}
+
+/* A bar, or a filled marker. */
+.h-chart-mark {
+  fill: var(--h-cs);
+}
+
+/* The edge around a marker has the color of the frame, so the marker stands
+   clear of the lines. */
+.h-chart-pt {
+  stroke: var(--h-window);
+  stroke-width: 1.5px;
+  paint-order: stroke;
+}
+
+.h-chart-pt-cross,
+.h-chart-pt-ring {
+  fill: none;
+  stroke: var(--h-cs);
+  stroke-linecap: round;
+}
+
+.h-chart-line {
+  fill: none;
+  stroke: var(--h-cs);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.h-chart-grid {
+  stroke: color-mix(in srgb, var(--h-text) 10%, transparent);
+  stroke-width: 1px;
+}
+
+.h-chart-base {
+  stroke: color-mix(in srgb, var(--h-text) 55%, transparent);
+  stroke-width: 1px;
+}
+
+/* The color of a mark is the information, so a mark keeps it. The browser forces
+   the frame and the text of the legend, but not a fill or a stroke. */
+@media (forced-colors: active) {
+  .h-chart-mark,
+  .h-chart-line {
+    forced-color-adjust: none;
+  }
+
+  /* The edge of a filled marker has the color of the frame. */
+  .h-chart-pt:where(:not(.h-chart-pt-cross, .h-chart-pt-ring)) {
+    stroke: Canvas;
+  }
+
+  .h-chart-axis {
+    background: Canvas;
+  }
+
+  .h-chart-strip :where(text) {
+    fill: CanvasText;
+  }
+
+  .h-chart-grid {
+    stroke: GrayText;
+  }
+
+  .h-chart-base {
+    stroke: CanvasText;
+  }
+}
+
+@media print {
+  .h-chart-frame,
+  .h-chart-axis {
+    background: none;
+  }
+
+  .h-chart-frame {
+    border-color: var(--h-text);
+  }
+}

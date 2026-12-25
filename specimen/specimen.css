@@ -22,6 +22,45 @@ main {
   color: var(--h-text-second);
 }
 
+.note {
+  margin: 0 0 1rem;
+  font: 1rem/1.5 var(--h-font-body);
+}
+
+/* A figure fills its container, so the page sets the width. */
+:is(#sigil, #glow, #opening) > [data-example] {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+#spinner > [data-example] {
+  display: grid;
+  justify-content: center;
+}
+
+.scene {
+  position: relative;
+  min-height: 12rem;
+}
+
+#square > [data-example] {
+  max-width: 8rem;
+  margin: 2rem auto;
+}
+
+/* The scene of the veil is wider than the band, so its soft edges show. */
+#veil .scene {
+  width: var(--h-code-width);
+  margin-left: calc((100% - var(--h-code-width)) / 2);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+
 .markup {
   margin: 1rem 0 3rem;
   padding: 0.75rem 1rem;
@@ -30,4 +69,11 @@ main {
   color: var(--h-text-soft);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* The markup display grows by one line for each new entry of the rail. A line of
+   whole pixels keeps the sections below it at the same share of a pixel, so
+   their screenshots stay equal. */
+#contents > .markup {
+  line-height: 21px;
 }

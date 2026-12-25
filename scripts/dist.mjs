@@ -27,13 +27,18 @@ const LAYER_CSS = {
   "page.css": () => sourceCss("page.css"),
   "header.css": () => sourceCss("header.css"),
   "contents.css": () => sourceCss("contents.css"),
+  "sigil.css": () => sourceCss("sigil.css"),
+  "spinner.css": () => sourceCss("spinner.css"),
+  "scene.css": () => sourceCss("scene.css"),
+  "chart.css": () => sourceCss("chart.css"),
+  "tag.css": () => sourceCss("tag.css"),
 };
 
 /** The CSS files of dist/, in the order in which hipony.css joins them. */
 export const LAYERS = Object.keys(LAYER_CSS);
 
-// The scripts of dist/, copied from src/.
-const SCRIPTS = ["theme.js"];
+// The files of dist/ that are copies from src/.
+const COPIES = ["theme.js", "grain.webp"];
 
 /** Writes the whole content of dist/ into `outDir`. */
 export async function writeDist(outDir) {
@@ -50,7 +55,7 @@ export async function writeDist(outDir) {
     sheets.push(css);
   }
   await writeFile(join(outDir, "hipony.css"), sheets.join("\n"));
-  for (const name of SCRIPTS) await copyFile(new URL(`../src/${name}`, import.meta.url), join(outDir, name));
+  for (const name of COPIES) await copyFile(new URL(`../src/${name}`, import.meta.url), join(outDir, name));
 }
 
 if (import.meta.main) {

@@ -33,6 +33,15 @@
         <li><a href="#page">Page</a></li>
         <li><a href="#header">Header</a></li>
         <li><a href="#contents">Contents</a></li>
+        <li><a href="#sigil">Sigil</a></li>
+        <li><a href="#glow">Glow</a></li>
+        <li class="h-contents-sub"><a href="#opening">Opening</a></li>
+        <li><a href="#spinner">Spinner</a></li>
+        <li><a href="#grain">Grain</a></li>
+        <li><a href="#square">Square</a></li>
+        <li><a href="#veil">Veil</a></li>
+        <li><a href="#chart">Chart</a></li>
+        <li><a href="#tag">Tag chip</a></li>
       </ol>
     </nav>
     <main>
@@ -276,6 +285,269 @@
       <section id="contents" data-specimen>
         <h2>Contents</h2>
         <div data-example-of=".h-contents"></div>
+      </section>
+
+      <section id="sigil" data-specimen>
+        <h2>Sigil</h2>
+        <div data-example>
+          <div class="h-sigil" aria-hidden="true">
+            <i class="h-sigil-frame"></i>
+            <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="glow" data-specimen>
+        <h2>Glow</h2>
+        <p class="note">The glow shows in the dark theme only.</p>
+        <div data-example>
+          <div class="h-glow" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section id="opening" data-specimen>
+        <h2>Opening</h2>
+        <p class="note">The opening plays when the page loads. Reload the page to see it again.</p>
+        <div data-example>
+          <div class="h-opening">
+            <div class="h-sigil" aria-hidden="true">
+              <i class="h-sigil-frame"></i>
+              <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
+            </div>
+            <div class="h-glow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="spinner" data-specimen>
+        <h2>Spinner</h2>
+        <div data-example>
+          <div class="h-spinner" role="status" aria-label="Loading"><span></span></div>
+        </div>
+      </section>
+
+      <section id="grain" data-specimen>
+        <h2>Grain</h2>
+        <p class="note">The grain shows in the light theme only.</p>
+        <div data-example>
+          <div class="scene" aria-hidden="true">
+            <div class="h-grain"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="square" data-specimen>
+        <h2>Square</h2>
+        <div data-example>
+          <div class="h-square" aria-hidden="true"></div>
+        </div>
+        <div data-example>
+          <div class="h-square" aria-hidden="true" style="
+            --h-square-line: 2px;
+            --h-square-opacity: 0.24;
+            --h-square-x: calc(100% * 30 / 300.3);
+            --h-square-y: calc(100% * -22 / 300.3);
+            --h-square-turn: 18deg;
+            --h-square-time: 150s;
+            --h-square-delay: -40s;
+          "></div>
+        </div>
+        <div data-example>
+          <div class="h-square h-square-solid" aria-hidden="true" style="
+            --h-square-opacity: 0.8;
+            --h-square-x: calc(100% * 14 / 52);
+            --h-square-y: calc(100% * -16 / 52);
+            --h-square-turn: 60deg;
+            --h-square-time: 90s;
+            --h-square-delay: -20s;
+          "></div>
+        </div>
+      </section>
+
+      <section id="veil" data-specimen>
+        <h2>Veil</h2>
+        <p class="note">Below a window width of 700 px, the veil covers the full width.</p>
+        <div data-example>
+          <div class="scene" aria-hidden="true">
+            <div class="row">
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+            </div>
+            <div class="h-veil"></div>
+          </div>
+        </div>
+        <div data-example>
+          <div class="scene" aria-hidden="true">
+            <div class="row">
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+              <div class="h-square"></div>
+            </div>
+            <div class="h-veil" style="--h-veil-start: 0px; --h-veil-end: 200px; --h-veil-fade-start: 0px; --h-veil-top: 50px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="chart" data-specimen>
+        <h2>Chart</h2>
+        <div data-example>
+          <article class="h-prose">
+            <figure class="h-chart h-wide">
+              <div class="h-chart-frame">
+                <div class="h-chart-legend" aria-hidden="true">
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
+                    <span class="h-chart-legend-name">Pages</span>
+                  </div>
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-2" x="3" y="3" width="10" height="10"></rect></svg>
+                    <span class="h-chart-legend-name">Notes</span>
+                  </div>
+                </div>
+                <div class="h-chart-strip">
+                  <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
+                    <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
+                    <text x="28" y="209.5" dy="0.32em" text-anchor="end">10</text>
+                    <text x="28" y="142.5" dy="0.32em" text-anchor="end">20</text>
+                    <text x="28" y="75.5" dy="0.32em" text-anchor="end">30</text>
+                    <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
+                  </svg>
+                  <svg class="h-chart-plot" role="img" aria-labelledby="pages-caption" width="640" height="300">
+                    <line class="h-chart-grid" x1="0" y1="209.5" x2="640" y2="209.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="142.5" x2="640" y2="142.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="75.5" x2="640" y2="75.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="8.5" x2="640" y2="8.5"></line>
+                    <rect class="h-chart-mark h-cs-1" x="24" y="115.2" width="55" height="160.8"></rect>
+                    <rect class="h-chart-mark h-cs-2" x="81" y="195.6" width="55" height="80.4"></rect>
+                    <rect class="h-chart-mark h-cs-1" x="184" y="68.3" width="55" height="207.7"></rect>
+                    <rect class="h-chart-mark h-cs-2" x="241" y="142" width="55" height="134"></rect>
+                    <rect class="h-chart-mark h-cs-1" x="344" y="155.4" width="55" height="120.6"></rect>
+                    <rect class="h-chart-mark h-cs-2" x="401" y="95.1" width="55" height="180.9"></rect>
+                    <rect class="h-chart-mark h-cs-1" x="504" y="34.8" width="55" height="241.2"></rect>
+                    <rect class="h-chart-mark h-cs-2" x="561" y="175.5" width="55" height="100.5"></rect>
+                    <line class="h-chart-base" x1="0" y1="276.5" x2="640" y2="276.5"></line>
+                    <text x="80" y="288" dy="0.32em" text-anchor="middle">Spring</text>
+                    <text x="240" y="288" dy="0.32em" text-anchor="middle">Summer</text>
+                    <text x="400" y="288" dy="0.32em" text-anchor="middle">Autumn</text>
+                    <text x="560" y="288" dy="0.32em" text-anchor="middle">Winter</text>
+                  </svg>
+                </div>
+              </div>
+              <figcaption id="pages-caption">The pages and the notes of each season. The winter has the most pages, 36.</figcaption>
+            </figure>
+          </article>
+        </div>
+        <div data-example>
+          <article class="h-prose">
+            <figure class="h-chart">
+              <div class="h-chart-frame">
+                <div class="h-chart-legend" aria-hidden="true">
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-1" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle></svg>
+                    <span class="h-chart-legend-name">Cotton</span>
+                  </div>
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-2" d="M1 8H15"></path><rect class="h-chart-mark h-chart-pt h-cs-2" x="4.5" y="4.5" width="7" height="7"></rect></svg>
+                    <span class="h-chart-legend-name">Linen</span>
+                  </div>
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-3" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-3" d="M8 4.5L11.5 11.5H4.5Z"></path></svg>
+                    <span class="h-chart-legend-name">Hemp</span>
+                  </div>
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-4" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-4" d="M8 4.5L11.5 8L8 11.5L4.5 8Z"></path></svg>
+                    <span class="h-chart-legend-name">Mulberry</span>
+                  </div>
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-5" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"></path></svg>
+                    <span class="h-chart-legend-name">Bamboo</span>
+                  </div>
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-6" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="8" cy="8" r="3.5"></circle></svg>
+                    <span class="h-chart-legend-name">Straw</span>
+                  </div>
+                </div>
+                <div class="h-chart-strip">
+                  <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
+                    <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
+                    <text x="28" y="222.5" dy="0.32em" text-anchor="end">20</text>
+                    <text x="28" y="169.5" dy="0.32em" text-anchor="end">40</text>
+                    <text x="28" y="115.5" dy="0.32em" text-anchor="end">60</text>
+                    <text x="28" y="62.5" dy="0.32em" text-anchor="end">80</text>
+                    <text x="28" y="8.5" dy="0.32em" text-anchor="end">100</text>
+                  </svg>
+                  <svg class="h-chart-plot" role="img" aria-labelledby="paper-caption" width="606" height="300">
+                    <line class="h-chart-grid" x1="0" y1="222.5" x2="606" y2="222.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="169.5" x2="606" y2="169.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="115.5" x2="606" y2="115.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="62.5" x2="606" y2="62.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="8.5" x2="606" y2="8.5"></line>
+                    <path class="h-chart-line h-cs-1" d="M75.75 34.8L227.25 56.24L378.75 45.52L530.25 24.08"></path>
+                    <path class="h-chart-line h-cs-2" d="M75.75 77.68L227.25 88.4L378.75 109.84L530.25 99.12"></path>
+                    <path class="h-chart-line h-cs-3" d="M75.75 115.2L227.25 131.28L378.75 147.36L530.25 125.92"></path>
+                    <path class="h-chart-line h-cs-4" d="M75.75 163.44L227.25 152.72L378.75 179.52L530.25 195.6"></path>
+                    <path class="h-chart-line h-cs-5" d="M75.75 200.96L227.25 217.04L378.75 206.32L530.25 227.76"></path>
+                    <path class="h-chart-line h-cs-6" d="M75.75 254.56L227.25 238.48L378.75 243.84L530.25 259.92"></path>
+                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="75.75" cy="34.8" r="3.5"></circle>
+                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="227.25" cy="56.24" r="3.5"></circle>
+                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="378.75" cy="45.52" r="3.5"></circle>
+                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="530.25" cy="24.08" r="3.5"></circle>
+                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="72.25" y="74.18" width="7" height="7"></rect>
+                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="223.75" y="84.9" width="7" height="7"></rect>
+                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="375.25" y="106.34" width="7" height="7"></rect>
+                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="526.75" y="95.62" width="7" height="7"></rect>
+                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M75.75 111.7L79.25 118.7H72.25Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M227.25 127.78L230.75 134.78H223.75Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M378.75 143.86L382.25 150.86H375.25Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M530.25 122.42L533.75 129.42H526.75Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M75.75 159.94L79.25 163.44L75.75 166.94L72.25 163.44Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M227.25 149.22L230.75 152.72L227.25 156.22L223.75 152.72Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M378.75 176.02L382.25 179.52L378.75 183.02L375.25 179.52Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M530.25 192.1L533.75 195.6L530.25 199.1L526.75 195.6Z"></path>
+                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M72.25 197.46L79.25 204.46M79.25 197.46L72.25 204.46"></path>
+                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M223.75 213.54L230.75 220.54M230.75 213.54L223.75 220.54"></path>
+                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M375.25 202.82L382.25 209.82M382.25 202.82L375.25 209.82"></path>
+                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M526.75 224.26L533.75 231.26M533.75 224.26L526.75 231.26"></path>
+                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="75.75" cy="254.56" r="3.5"></circle>
+                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="227.25" cy="238.48" r="3.5"></circle>
+                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="378.75" cy="243.84" r="3.5"></circle>
+                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="530.25" cy="259.92" r="3.5"></circle>
+                    <line class="h-chart-base" x1="0" y1="276.5" x2="606" y2="276.5"></line>
+                    <text x="75.75" y="288" dy="0.32em" text-anchor="middle">2021</text>
+                    <text x="227.25" y="288" dy="0.32em" text-anchor="middle">2022</text>
+                    <text x="378.75" y="288" dy="0.32em" text-anchor="middle">2023</text>
+                    <text x="530.25" y="288" dy="0.32em" text-anchor="middle">2024</text>
+                  </svg>
+                </div>
+              </div>
+              <figcaption id="paper-caption">The brightness of six papers over four years. Cotton is always above 80.</figcaption>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section id="tag" data-specimen>
+        <h2>Tag chip</h2>
+        <div data-example>
+          <span class="h-tag-chip h-tag-rose">rose</span>
+          <span class="h-tag-chip h-tag-gold">gold</span>
+          <span class="h-tag-chip h-tag-jade">jade</span>
+          <span class="h-tag-chip h-tag-sky">sky</span>
+          <span class="h-tag-chip h-tag-lilac">lilac</span>
+          <span class="h-tag-chip h-tag-ember">ember</span>
+        </div>
+        <div data-example>
+          <span class="h-tag-chip">no color</span>
+          <span class="h-tag-chip" style="--h-tag: var(--h-hl-type)">own color</span>
+          <button class="h-tag-chip h-tag-sky" type="button">button</button>
+        </div>
       </section>
     </main>
     <script>

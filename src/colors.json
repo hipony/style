@@ -21,6 +21,8 @@
   "diff-del": { "light": "--hl-keyword 12%", "dark": "--hl-keyword 12%" },
   "chart-band": { "light": "--accent-mark 45%", "dark": "--accent-mark 28%" },
   "spinner-color2": { "light": "spinner-trail", "dark": "spinner-trail" },
+  "sigil-ink": { "light": "--text 36%", "dark": "--text 33%" },
+  "sigil-hand": { "light": "--accent-mark 78%", "dark": "--accent-mark 72%" },
   "hl-comment": { "light": "hl-comment", "dark": "comment" },
   "hl-keyword": { "light": "hl-keyword", "dark": "punch" },
   "hl-control": { "light": "hl-control", "dark": "fg" },

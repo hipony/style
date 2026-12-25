@@ -1,0 +1,112 @@
+/* The parts of a scene behind the content: the paper grain, the drifting
+   squares, and the veil under the text. The page places them. No part has a
+   z-index, so the order of the elements is the paint order. */
+
+/* The grain is a static tile that shows in the light theme on a screen only. The
+   tile is black with the noise in its alpha, so it needs no opacity and no blend
+   mode. The noise is a render of feTurbulence (fractalNoise, baseFrequency 0.85,
+   2 octaves, stitchTiles) with saturate 0, at 256 px. With the gray g and the
+   alpha a of that noise, the tile alpha is 0.3 * a * (1 - g): the same result as
+   a multiply blend of the noise at opacity 0.3. */
+.h-grain {
+  position: absolute;
+  inset: 0;
+  background: url("./grain.webp") 0 0 / 256px 256px;
+  pointer-events: none;
+}
+
+/* These rules repeat the theme selectors of tokens.css. A display value is no
+   color, so tokens.json cannot hold it. */
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) .h-grain {
+    display: none;
+  }
+}
+
+:where(:root[data-theme="dark"]) .h-grain {
+  display: none;
+}
+
+@media print {
+  .h-grain {
+    display: none;
+  }
+}
+
+/* A square fills the width of its container. The drift uses `transform` alone,
+   and its reach is a share of the square. */
+.h-square {
+  box-sizing: border-box;
+  width: 100%;
+  /* An automatic height stretches in a flex row, and the ratio is lost. */
+  height: fit-content;
+  aspect-ratio: 1;
+  border: var(--h-square-line, 1.5px) solid var(--h-text);
+  opacity: var(--h-square-opacity, 0.3);
+}
+
+.h-square-solid {
+  background: var(--h-text);
+}
+
+@media (forced-colors: active) {
+  .h-square-solid {
+    background: CanvasText;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .h-square {
+    animation: h-drift var(--h-square-time, 130s) ease-in-out
+      calc(var(--h-clock, 0s) + var(--h-square-delay, 0s)) infinite alternate;
+  }
+}
+
+/* The default reach is 22 px to the left and 18 px down for a square of
+   131.95 px. */
+@keyframes h-drift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--h-square-x, calc(100% * -22 / 131.95)), var(--h-square-y, calc(100% * 18 / 131.95)))
+      rotate(var(--h-square-turn, -24deg));
+  }
+}
+
+/* The veil softens the scene behind the text. On a narrow window, it covers the
+   full width. */
+.h-veil {
+  position: absolute;
+  inset: var(--h-veil-top, 0px) 0 0;
+  background: var(--h-background);
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+/* From a window width of 700 px, the veil is a band with a soft edge on each
+   side. By default, it is the text column plus 160 px, in the center of the
+   container. The gradient draws the band, and the box keeps the width of the
+   container. A box as wide as the band would make a narrow page scroll. */
+@media (min-width: 700px) {
+  .h-veil {
+    background: linear-gradient(
+      90deg,
+      transparent var(--h-veil-start, calc((100% - var(--h-measure) - 160px) / 2)),
+      var(--h-background)
+        calc(var(--h-veil-start, (100% - var(--h-measure) - 160px) / 2) + var(--h-veil-fade-start, 80px)),
+      var(--h-background)
+        calc(100% - var(--h-veil-end, (100% - var(--h-measure) - 160px) / 2) - var(--h-veil-fade-end, 80px)),
+      transparent calc(100% - var(--h-veil-end, (100% - var(--h-measure) - 160px) / 2))
+    );
+  }
+}
+
+/* Forced colors drop the gradient, and the lines of the scene would cross the
+   text. So the veil sets its colors itself. */
+@media (forced-colors: active) {
+  .h-veil {
+    --h-background: Canvas;
+    forced-color-adjust: none;
+  }
+}

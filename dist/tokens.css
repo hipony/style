@@ -23,6 +23,8 @@
   --h-diff-del: color-mix(in srgb, var(--h-hl-keyword) 12%, transparent);
   --h-chart-band: color-mix(in srgb, var(--h-accent-mark) 45%, transparent);
   --h-spinner-color2: #a0a0a0;
+  --h-sigil-ink: color-mix(in srgb, var(--h-text) 36%, transparent);
+  --h-sigil-hand: color-mix(in srgb, var(--h-accent-mark) 78%, transparent);
   --h-hl-comment: #84617e;
   --h-hl-keyword: #983461;
   --h-hl-control: #6b464e;
@@ -70,6 +72,8 @@
     --h-mark-band: color-mix(in srgb, var(--h-accent-soft) 28%, transparent);
     --h-chart-band: color-mix(in srgb, var(--h-accent-mark) 28%, transparent);
     --h-spinner-color2: #7a7a7a;
+    --h-sigil-ink: color-mix(in srgb, var(--h-text) 33%, transparent);
+    --h-sigil-hand: color-mix(in srgb, var(--h-accent-mark) 72%, transparent);
     --h-hl-comment: #a17d9b;
     --h-hl-keyword: #ff90bc;
     --h-hl-control: #ffd1da;
@@ -122,6 +126,8 @@
   --h-mark-band: color-mix(in srgb, var(--h-accent-soft) 28%, transparent);
   --h-chart-band: color-mix(in srgb, var(--h-accent-mark) 28%, transparent);
   --h-spinner-color2: #7a7a7a;
+  --h-sigil-ink: color-mix(in srgb, var(--h-text) 33%, transparent);
+  --h-sigil-hand: color-mix(in srgb, var(--h-accent-mark) 72%, transparent);
   --h-hl-comment: #a17d9b;
   --h-hl-keyword: #ff90bc;
   --h-hl-control: #ffd1da;
@@ -165,10 +171,11 @@
    both themes. */
 :where(:root) {
   /* The width of the text column: about 70 characters of the body text.
-     A media query cannot read a token, so the queries in code.css, table.css,
-     and contents.css assume the default widths. Change them together. */
+     A media query or a container query cannot read a token, so the queries in
+     code.css, table.css, contents.css, scene.css, and chart.css assume the
+     default widths. Change them together. */
   --h-measure: 42rem;
-  /* The width of a code pane that is wider than the text column. */
+  /* The width of a code pane or a chart that is wider than the text column. */
   --h-code-width: min(60rem, 100vw - 32px);
   --h-header-bar: 64px;
   /* The space below a block of text: 1em of the body text on a wide screen,

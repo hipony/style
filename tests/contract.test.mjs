@@ -13,7 +13,7 @@ const COLORS = `
   background window window-border paper paper-edge
   accent-soft accent-mark link-mark glow
   code-fill code-border quote-fill row-tint mark-band
-  diff-add diff-del chart-band spinner-color2
+  diff-add diff-del chart-band spinner-color2 sigil-ink sigil-hand
   hl-comment hl-keyword hl-control hl-operator hl-string hl-escape hl-constant
   hl-function hl-type hl-parameter hl-preprocessor hl-tag hl-attribute hl-punctuation
   cs-1 cs-2 cs-3 cs-4 cs-5 cs-6
@@ -32,27 +32,89 @@ const FONTS = [
 
 const SIZES = ["--h-block", "--h-code-width", "--h-header-bar", "--h-measure"];
 
+// A color class declares one of these properties. The class h-cs-<n> declares
+// --h-cs for a mark of a chart. The class h-tag-<name> declares --h-tag for a chip.
+const COMPONENT_COLORS = ["--h-cs", "--h-tag"];
+
 // A consumer sets these properties in its markup, and the stylesheet only reads
 // them.
-const INPUTS = ["--h-swatch"];
+const INPUTS = [
+  "--h-clock",
+  "--h-sigil-turn",
+  "--h-square-delay",
+  "--h-square-line",
+  "--h-square-opacity",
+  "--h-square-time",
+  "--h-square-turn",
+  "--h-square-x",
+  "--h-square-y",
+  "--h-swatch",
+  "--h-veil-end",
+  "--h-veil-fade-end",
+  "--h-veil-fade-start",
+  "--h-veil-start",
+  "--h-veil-top",
+];
 
 const CLASSES = [
   "h-callout",
   "h-callout-label",
   "h-cell-center",
   "h-cell-right",
+  "h-chart",
+  "h-chart-axis",
+  "h-chart-base",
+  "h-chart-frame",
+  "h-chart-grid",
+  "h-chart-legend",
+  "h-chart-legend-key",
+  "h-chart-legend-name",
+  "h-chart-legend-row",
+  "h-chart-line",
+  "h-chart-mark",
+  "h-chart-plot",
+  "h-chart-pt",
+  "h-chart-pt-cross",
+  "h-chart-pt-ring",
+  "h-chart-strip",
   "h-contents",
   "h-contents-label",
   "h-contents-sub",
+  "h-cs-1",
+  "h-cs-2",
+  "h-cs-3",
+  "h-cs-4",
+  "h-cs-5",
+  "h-cs-6",
+  "h-glow",
+  "h-grain",
   "h-header",
   "h-header-title",
+  "h-opening",
   "h-page",
   "h-prose",
+  "h-sigil",
+  "h-sigil-core",
+  "h-sigil-diamond",
+  "h-sigil-frame",
+  "h-sigil-hand",
+  "h-sigil-heart",
+  "h-spinner",
+  "h-square",
+  "h-square-solid",
   "h-swatch",
   "h-table-box",
+  "h-tag-chip",
+  "h-tag-ember",
+  "h-tag-gold",
+  "h-tag-jade",
+  "h-tag-lilac",
+  "h-tag-rose",
+  "h-tag-sky",
   "h-theme-square",
   "h-theme-toggle",
   "h-title",
+  "h-veil",
   "h-wide",
   "hl-add",
   "hl-attribute",
@@ -77,14 +139,20 @@ const CLASSES = [
 
 const FILES = [
   "callout.css",
+  "chart.css",
   "code.css",
   "contents.css",
   "fonts.css",
+  "grain.webp",
   "header.css",
   "hipony.css",
   "page.css",
   "prose.css",
+  "scene.css",
+  "sigil.css",
+  "spinner.css",
   "table.css",
+  "tag.css",
   "theme.js",
   "tokens.css",
   "tokens.json",
@@ -161,7 +229,7 @@ test("tokens.css and hipony.css declare the color tokens, the type roles, and th
   const tokens = await read("tokens.css");
   const library = await read("hipony.css");
   assert.deepEqual(customProperties(tokens), expected);
-  assert.deepEqual(customProperties(library), expected);
+  assert.deepEqual(customProperties(library), [...expected, ...COMPONENT_COLORS].sort());
 });
 
 test("hipony.css reads the pinned properties that a consumer sets", async () => {
@@ -180,7 +248,7 @@ test("hipony.css holds the pinned class names", async () => {
 
 test("each selector of a component layer names a class of the library", async () => {
   const layers = LAYERS.filter((name) => !BASE_LAYERS.includes(name));
-  assert.equal(layers.length, 7);
+  assert.equal(layers.length, 12);
   for (const layer of layers) {
     const lists = selectorLists(await read(layer));
     for (const list of lists) {

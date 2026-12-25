@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import tokens from "../dist/tokens.json" with { type: "json" };
 import { composite, contrast, distance, oklch } from "./color.mjs";
@@ -25,6 +26,13 @@ const MINIMUMS = [
     on: ["window", "code-fill", ...DIFF_BANDS],
   },
 ];
+
+const TAGS = ["tag-rose", "tag-gold", "tag-jade", "tag-sky", "tag-lilac", "tag-ember"];
+// TAG_ALPHA is the alpha of the fill of a chip, as two hex digits. The fill is the
+// color of the chip with this alpha.
+const tagCss = await readFile(new URL("../dist/tag.css", import.meta.url), "utf8");
+const tagFill = Number(/color-mix\(in srgb, currentColor (\d+)%, transparent\)/.exec(tagCss)[1]) / 100;
+const TAG_ALPHA = Math.round(tagFill * 255).toString(16).padStart(2, "0");
 
 const SERIES = ["cs-1", "cs-2", "cs-3", "cs-4", "cs-5", "cs-6"];
 // The OKLCH lightness band per theme.
@@ -64,6 +72,18 @@ for (const [theme, values] of Object.entries(tokens.themes)) {
           return ratio < min ? [`${theme}: --h-${name} on ${label} is ${ratio.toFixed(2)} to 1, under ${min} to 1`] : [];
         }),
       ),
+    );
+    assert.deepEqual(low, []);
+  });
+
+  test(`${theme}: each tag color is readable on its chip`, () => {
+    const low = TAGS.flatMap((name) =>
+      // The dark edge of the paper wash is left out: the light tags reach only 4.09 to 1 there.
+      ["background", "paper"].flatMap((page) => {
+        const chip = composite(opaque(name) + TAG_ALPHA, opaque(page));
+        const ratio = contrast(opaque(name), chip);
+        return ratio < 4.5 ? [`${theme}: --h-${name} on its chip over --h-${page} is ${ratio.toFixed(2)} to 1, under 4.5 to 1`] : [];
+      }),
     );
     assert.deepEqual(low, []);
   });

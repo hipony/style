@@ -7,17 +7,15 @@ The colors come from the palette of
 [Magnolia Theme](https://github.com/hipony/magnolia-theme). This repository
 holds no color value of its own.
 
-Status: under construction. There is no release yet.
-
 ## Install
 
 The library is a git dependency that names a tag. It needs no build step,
-because `dist/` is committed. Replace `<tag>` with a release tag.
+because `dist/` is committed.
 
 With npm:
 
 ```sh
-npm install "github:hipony/style#<tag>"
+npm install "github:hipony/style#v1.0.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -31,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#<tag>"
+bun add "github:hipony/style#v1.0.0"
 ```
 
 Then import a file of `dist/` by its name.
@@ -57,6 +55,12 @@ declares them.
 | `page.css` | the background of a page: the class `h-page` |
 | `header.css` | the header bar and the theme toggle: the classes `h-header`, `h-header-title`, `h-theme-toggle`, and `h-theme-square` |
 | `contents.css` | the contents rail: the classes `h-contents`, `h-contents-label`, and `h-contents-sub` |
+| `sigil.css` | two decorations: the sigil, with the classes `h-sigil` and `h-sigil-*`, and the glow, with the class `h-glow`; the class `h-opening` unfolds them |
+| `spinner.css` | the loading spinner: the class `h-spinner` |
+| `scene.css` | the background behind the content: the classes `h-grain`, `h-square`, `h-square-solid`, and `h-veil` |
+| `chart.css` | the frame, the legend, and the marks of a chart in inline SVG: the classes `h-chart`, `h-chart-*`, and `h-cs-1` to `h-cs-6` |
+| `tag.css` | the chip that names a tag: the classes `h-tag-chip` and `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` |
+| `grain.webp` | the tile of the paper grain; a page loads it only when `h-grain` shows |
 | `theme.js` | the script that switches and stores the theme |
 | `tokens.json` | the color tokens of both themes as hex values, and the class names of highlighted code |
 
@@ -69,8 +73,8 @@ specificity.
 
 If you import the split files, keep the order of `hipony.css`: `fonts.css`,
 `tokens.css`, `prose.css`, `code.css`, `table.css`, `callout.css`, `page.css`,
-`header.css`, `contents.css`. A later file can override a rule of an earlier
-file.
+`header.css`, `contents.css`, `sigil.css`, `spinner.css`, `scene.css`,
+`chart.css`, `tag.css`. A later file can override a rule of an earlier file.
 
 ## Components
 
@@ -81,7 +85,7 @@ component, so the library does not change the rest of your page.
 |---|---|---|
 | `h-prose` | a container, for example `<main>` or `<article>` | sets the body text, and styles the headings, links, bold text, lists, quotes, section rules, and code in it |
 | `h-title` | `<h1>` | the title of a page, inside or outside `h-prose` |
-| `h-wide` | `<pre>` in `h-prose` | a code pane that is wider than the text column |
+| `h-wide` | `<pre>` or `h-chart` in `h-prose` | a code pane or a chart that is wider than the text column |
 | `h-swatch` | `<code>` | a color name with a diamond of the color `--h-swatch` before it |
 | `h-table-box` | `<div>` around one `<table>` | styles the table, and scrolls when the table is too wide |
 | `h-cell-right`, `h-cell-center` | `<th>` or `<td>` in `h-table-box` | aligns a cell |
@@ -95,6 +99,31 @@ component, so the library does not change the rest of your page.
 | `h-contents` | `<nav>` | the contents rail, left of the text column |
 | `h-contents-label` | `<p>` in `h-contents` | the label above the entries |
 | `h-contents-sub` | `<li>` in `h-contents` | an entry of the second level |
+| `h-sigil` | `<div>` | the sigil: a decoration of nested squares |
+| `h-sigil-frame`, `h-sigil-heart` | `<i>` and `<div>` in `h-sigil` | the outer square, and the group of the inner squares |
+| `h-sigil-diamond`, `h-sigil-hand`, `h-sigil-core` | `<i>` in `h-sigil-heart` | the faint diamond, the pink square, and the center square |
+| `h-glow` | `<div>` | a soft ellipse of light, in the dark theme only |
+| `h-opening` | an ancestor of `h-sigil` and `h-glow` | unfolds the sigil and the glow one time |
+| `h-spinner` | `<div>` around one `<span>` | the loading spinner |
+| `h-grain` | `<div>` | the paper grain, in the light theme on a screen only |
+| `h-square` | `<div>` | the outline of a square that drifts slowly |
+| `h-square-solid` | `h-square` | fills the square with the text color |
+| `h-veil` | `<div>` | a band that softens the scene behind the text |
+| `h-chart` | `<figure>` | a chart with its caption, inside or outside `h-prose` |
+| `h-chart-frame` | `<div>` in `h-chart` | the frame around the legend and the strip |
+| `h-chart-legend` | `<div>` in `h-chart-frame` | the names of the series |
+| `h-chart-legend-row` | `<div>` in `h-chart-legend` | one series |
+| `h-chart-legend-key`, `h-chart-legend-name` | `<svg>` and `<span>` in `h-chart-legend-row` | the mark and the name of the series |
+| `h-chart-strip` | `<div>` in `h-chart-frame` | holds the axis and the plot, and scrolls when the plot is too wide |
+| `h-chart-axis`, `h-chart-plot` | `<svg>` in `h-chart-strip` | the values of the grid lines, and the plot |
+| `h-chart-grid`, `h-chart-base` | `<line>` in `h-chart-plot` | a grid line, and the line at the value 0 |
+| `h-chart-mark` | an SVG shape | a bar or a marker |
+| `h-chart-line` | `<path>` | the line of a series |
+| `h-chart-pt` | `h-chart-mark` | the marker of a point on a line |
+| `h-chart-pt-cross`, `h-chart-pt-ring` | `h-chart-pt` | a marker with no fill |
+| `h-cs-1` to `h-cs-6` | `h-chart-mark` or `h-chart-line` | the color of the series |
+| `h-tag-chip` | `<span>` or `<button>` | a chip that names a tag |
+| `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` | `h-tag-chip` | the color of the chip |
 | `hl-*` | `<span>` in `<pre><code>` | a token or a line of highlighted code, inside or outside `h-prose` |
 
 Each rule of the library has the specificity of one class. To override a rule,
@@ -252,20 +281,277 @@ reader scrolls, your page must move the attribute to the new current entry.
 </nav>
 ```
 
+### Sigil and glow
+
+Both figures are decorations, so hide them from screen readers. Each one fills
+the width of its container. The sigil is a square, and the glow has the ratio 3
+to 2. Set the place and the width in your page.
+
+```html
+<div class="h-sigil" aria-hidden="true">
+  <i class="h-sigil-frame"></i>
+  <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
+</div>
+<div class="h-glow" aria-hidden="true"></div>
+```
+
+The sigil can show progress. Set `--h-sigil-turn` on the sigil or on an
+ancestor, to a number from 0 to 1. At 1, the hand has turned 90 degrees, and the
+core has turned 90 degrees the other way.
+
+You can add your own motion to the parts of the sigil. While the opening runs,
+some of these properties belong to the library, see [Opening](#opening).
+
+- The loops and the turn of the hand and the core use the property `rotate`
+  alone. The properties `transform`, `scale`, and `opacity` of the frame, the
+  heart, the diamond, the hand, and the core are free for your page.
+- The diamond, the hand, and the core have no loop, so you can set `animation`
+  on them.
+- The frame, the heart, and the glow have a loop. An `animation` of your page on
+  one of them replaces the loop, whatever property it animates. Animate a
+  wrapper instead, or replace the loop with keyframes of your own.
+- The loop of the glow uses `opacity` alone.
+
+### Opening
+
+`h-opening` unfolds the sigil and the glow. Set the class on an ancestor of the
+two figures when your content shows. The longest motion takes 2.2 s. After that
+time, you can remove the class, or it can stay.
+
+```html
+<div class="my-scene h-opening" aria-hidden="true">
+  <div class="my-sigil"><div class="h-sigil">...</div></div>
+  <div class="my-glow"><div class="h-glow"></div></div>
+</div>
+```
+
+The browser shows the figures at their full size until you set the class. So
+hide them until you set the class, for example with `visibility: hidden`.
+
+The sigil can unfold from a spinner in the same center. The first pose has the
+size of the spinner when the width of the spinner is about 17 % of the width of
+the sigil.
+
+While the opening runs, these properties belong to the library:
+
+- `scale` and `opacity` of `h-sigil`
+- `transform` of the hand and the diamond
+- `transform` and `opacity` of the frame
+- `scale` of the glow
+
+At the end of the opening, each part has its own style. If your page sets a
+style on a part, the part ends at that style. An `animation` of your page on one
+of these parts also removes the opening of the part. `--h-clock` does not shift
+the opening. With reduced motion, the class changes nothing.
+
+### Spinner
+
+The spinner is 300 px wide. To change its size, set the `width` with a class of
+your own. The parts keep their share of the width.
+
+```html
+<div class="h-spinner" role="status" aria-label="Loading"><span></span></div>
+```
+
+### Scene
+
+The grain, the squares, and the veil make the background of a page. Put them into
+a positioned layer of your own behind the content. The library sets no
+`z-index`, so a later element covers an earlier one.
+
+```html
+<div class="my-scene" aria-hidden="true">
+  <div class="h-grain"></div>
+  <div class="my-place"><div class="h-square"></div></div>
+  <div class="h-veil"></div>
+</div>
+```
+
+```css
+.my-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.my-place {
+  position: absolute;
+  top: 26%;
+  left: 86%;
+  width: 132px;
+  rotate: -26deg;
+}
+```
+
+The grain and the veil fill the nearest positioned ancestor. A square fills the
+width of its container. It drifts there and back. Its drift uses the property
+`transform` alone.
+
+The squares and the veil read input properties. Write a zero length, time, or
+angle with its unit, for example `0px` or `0s`. A zero with no unit can remove the
+veil or stop the drift. The same rule applies to `--h-clock`.
+
+Set these properties on the square or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-square-line` | `1.5px` | the width of the line |
+| `--h-square-opacity` | `0.3` | the opacity |
+| `--h-square-x`, `--h-square-y` | about `-16.7%` and `13.6%` | the reach of the drift; a percentage is a share of the square |
+| `--h-square-turn` | `-24deg` | the turn at the end of the drift |
+| `--h-square-time` | `130s` | the time of the drift in one direction |
+| `--h-square-delay` | `0s` | the start delay; the library adds `--h-clock` |
+
+Set these properties on the veil or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-veil-start`, `--h-veil-end` | centers a band of `--h-measure` plus 160 px | the distance from the left edge and from the right edge |
+| `--h-veil-fade-start`, `--h-veil-fade-end` | `80px` | the width of the soft edge on the left side and on the right side |
+| `--h-veil-top` | `0px` | the distance from the top edge |
+
+For a distance from the left or right edge and for a soft edge, a percentage is a
+share of the container width. The two distances and the two soft edges together
+must fit into that width. If they do not, the veil can show a hard edge.
+
+Below a window width of 700 px, the veil covers the full width and has no soft
+edge. Only `--h-veil-top` applies there.
+
+### Chart
+
+The library sets the colors, the strokes, and the fonts of a chart. It has no
+script, so your page or your build step computes the geometry. One SVG unit is
+one pixel: give each `<svg>` a `width` and a `height`, and no `viewBox`.
+
+```html
+<figure class="h-chart h-wide">
+  <div class="h-chart-frame">
+    <div class="h-chart-legend" aria-hidden="true">
+      <div class="h-chart-legend-row">
+        <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
+        <span class="h-chart-legend-name">Pages</span>
+      </div>
+    </div>
+    <div class="h-chart-strip">
+      <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
+        <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
+        <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
+      </svg>
+      <svg class="h-chart-plot" role="img" aria-labelledby="pages-caption" width="640" height="300">
+        <line class="h-chart-grid" x1="0" y1="8.5" x2="640" y2="8.5"></line>
+        <rect class="h-chart-mark h-cs-1" x="208" y="115.2" width="224" height="160.8"></rect>
+        <line class="h-chart-base" x1="0" y1="276.5" x2="640" y2="276.5"></line>
+        <text x="320" y="288" dy="0.32em" text-anchor="middle">Spring</text>
+      </svg>
+    </div>
+  </div>
+  <figcaption id="pages-caption">The 24 pages of the spring.</figcaption>
+</figure>
+```
+
+A later shape covers an earlier one, so write the plot in this order: the grid,
+the marks, the base line, the labels. In a line chart, write each line before the
+first marker.
+
+The series n takes the class `h-cs-<n>`, on each of its marks and in the legend.
+A chart has at most six series. In a line chart, each series also has a marker
+shape of its own. The shape lets a reader tell the series apart without the
+color. A marker is 7 px wide and high. These are the shapes for a point at 100,
+50:
+
+| Series | Shape | Markup |
+|---|---|---|
+| 1 | circle | `<circle class="h-chart-mark h-chart-pt h-cs-1" cx="100" cy="50" r="3.5"></circle>` |
+| 2 | square | `<rect class="h-chart-mark h-chart-pt h-cs-2" x="96.5" y="46.5" width="7" height="7"></rect>` |
+| 3 | triangle | `<path class="h-chart-mark h-chart-pt h-cs-3" d="M100 46.5L103.5 53.5H96.5Z"></path>` |
+| 4 | diamond | `<path class="h-chart-mark h-chart-pt h-cs-4" d="M100 46.5L103.5 50L100 53.5L96.5 50Z"></path>` |
+| 5 | cross | `<path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M96.5 46.5L103.5 53.5M103.5 46.5L96.5 53.5"></path>` |
+| 6 | ring | `<circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="100" cy="50" r="3.5"></circle>` |
+
+In the legend of a line chart, the key holds the line and the marker of the
+series:
+
+```html
+<svg class="h-chart-legend-key" width="16" height="16">
+  <path class="h-chart-line h-cs-1" d="M1 8H15"></path>
+  <circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle>
+</svg>
+```
+
+- A chart that is a direct child of `h-prose` has the width of the text column.
+  With `h-wide`, it has the width `--h-code-width`, under the same conditions as
+  a wide code pane. Outside `h-prose`, it fills its container. In a list item or
+  a quote, it keeps the side margins of the browser.
+- From a figure width of `42rem` plus 258 px (930 px at the default font size),
+  the legend stands at the right of the strip. Below that width, it stands above
+  the strip. A name does not wrap. At the right of the strip, a name has a space
+  of 176 px. Always write a legend, because the frame keeps the space for it.
+- A plot that is wider than the strip scrolls, and the value axis stays at the
+  left edge. `h-chart-axis` is optional: you can draw the axis and the plot in
+  one `h-chart-plot`, and then the values scroll with the plot.
+- Print cuts a plot that is wider than the paper.
+- A screen reader gets only the caption. State the numbers in the caption or in a
+  table near the chart.
+
+### Tag chip
+
+A chip has one of the six tag colors, the text color, or a color of your own in
+`--h-tag`. Your page chooses the color of each tag name.
+
+```html
+<span class="h-tag-chip h-tag-rose">css</span>
+<span class="h-tag-chip" style="--h-tag: var(--h-hl-type)">css</span>
+<button class="h-tag-chip" type="button">css</button>
+```
+
+The chip draws its fill with `::before` and its diamond with `::after`. To change
+one of them, for example the fill on hover, write a rule for the pseudo-element of
+a class of your own. The library has no hover state, no pressed state, and no
+cursor for a chip on a `<button>`.
+
+Each tag color has a contrast of at least 4.5 to 1 on its chip, over
+`--h-background` and over `--h-paper`. At the dark edge of the paper wash of
+`h-page` (`--h-paper-edge`), the light theme goes down to 4.09 to 1.
+
+### Loops
+
+The loops of the figures run on a screen only, and only without the setting for
+reduced motion. In print and with reduced motion, each figure stands still.
+
+- To shift the loops, set `--h-clock` on an ancestor, for example on `<html>`.
+  Each loop adds this time to its delay. A negative time starts the loops in the
+  middle, so a script can keep their phase across a page change. Do not set
+  `animation-delay`.
+- To stop a loop, set `animation: none`. Do not set `animation-play-state`.
+
+The names of the keyframes are private and can change in each release.
+
 ### Sizes
 
 | Token | Value | Value at 640 px and narrower |
 |---|---|---|
 | `--h-measure`: the width of the text column | `42rem` | the same |
-| `--h-code-width`: the width of a wide code pane | `min(60rem, 100vw - 32px)` | the same |
+| `--h-code-width`: the width of a wide code pane and of a wide chart | `min(60rem, 100vw - 32px)` | the same |
 | `--h-header-bar`: the height of the header bar | `64px` | `56px` |
 | `--h-block`: the space below a block of text | `1.3125rem` | `1.6875rem` |
 
-A media query cannot read a token. The table box, the `h-wide` pane, and the
-contents rail use fixed window widths that fit the default `--h-measure` and
-`--h-code-width`. If you override one of these two, check the three components
-at each window width. With a larger `--h-code-width`, the rail can start outside
+Five components use a fixed width, because a media query or a container query
+cannot read a token. The table box, `h-wide`, the contents rail, and the veil
+(700 px) use fixed window widths, and the frame of a chart uses a fixed figure
+width (`42rem` plus 258 px). These widths fit the default `--h-measure` and
+`--h-code-width`. If you override one of these two, check the five components at
+each window width. With a larger `--h-code-width`, the rail can start outside
 the window.
+
+## Versions
+
+Each release has a tag. Your project names the tag that it uses. These changes
+need a new major version:
+
+- a rename or a removal of a custom property, a class, or a file of `dist/`
+- a change of the markup of a component
+- a change of the schema of `tokens.json`
 
 ## Change a color
 

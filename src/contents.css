@@ -1,0 +1,139 @@
+/* The contents rail: the outline of the page, left of the code width, so it
+   never covers a wide pane. It does not show in a window that has no space for
+   it, at the default size of the code width. The page must set
+   aria-current="location" on the current entry. */
+.h-contents {
+  display: none;
+}
+
+/* The right and the bottom padding keep the focus outline of an entry inside
+   the scroll box. */
+@media (min-width: calc(87rem + 20px)) {
+  .h-contents {
+    display: block;
+    position: fixed;
+    top: calc(var(--h-header-bar) + 2rem);
+    left: calc(50% - var(--h-code-width) / 2 - 1.5rem - 12rem);
+    box-sizing: border-box;
+    width: 12rem;
+    max-height: calc(100vh - var(--h-header-bar) - 4rem);
+    padding: 0 4px 4px 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media print {
+  .h-contents {
+    display: none;
+  }
+}
+
+.h-contents-label {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  font-family: var(--h-font-caps);
+  font-variant-numeric: lining-nums;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: 0.35em;
+  color: var(--h-text-second);
+}
+
+.h-contents :where(ol) {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* The left padding holds the mark of an entry. */
+.h-contents :where(li) {
+  margin-block: 0.375rem;
+  padding-left: 18px;
+}
+
+.h-contents :where(.h-contents-sub) {
+  padding-left: 46px;
+}
+
+/* The entries take the second text color, so the current entry stands out. */
+.h-contents :where(a) {
+  position: relative;
+  display: block;
+  font-family: var(--h-font-display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--h-text-second);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+.h-contents :where(.h-contents-sub a) {
+  font-size: 1.125rem;
+}
+
+.h-contents :where(a[aria-current="location"], a:focus-visible) {
+  color: var(--h-text);
+}
+
+/* The mark is a diamond on the middle of the first line. */
+.h-contents :where(a)::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh - 3px);
+  left: -14px;
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  pointer-events: none;
+  transition:
+    rotate 0.45s cubic-bezier(0.3, 0.6, 0.4, 1),
+    scale 0.45s cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+
+.h-contents :where(a[aria-current="location"], a:focus-visible)::before {
+  background: var(--h-text);
+}
+
+.h-contents :where(a:focus-visible)::before {
+  rotate: 0deg;
+  scale: 1.4;
+}
+
+/* A touch screen keeps the hover state after a tap, so the mark turns only on a
+   device that can hover. */
+@media (hover: hover) {
+  .h-contents :where(a:hover) {
+    color: var(--h-text);
+  }
+
+  .h-contents :where(a:hover)::before {
+    background: var(--h-text);
+    rotate: 0deg;
+    scale: 1.4;
+  }
+}
+
+/* Forced colors drop the background that draws the mark. */
+@media (forced-colors: active) {
+  .h-contents :where(a)::before {
+    forced-color-adjust: none;
+  }
+
+  .h-contents :where(a[aria-current="location"], a:focus-visible)::before {
+    background: CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .h-contents :where(a:hover)::before {
+    background: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-contents :where(a)::before {
+    transition: none;
+  }
+}

@@ -1,8 +1,9 @@
 // The names that a consumer writes into its own code. A changed or removed
 // line here breaks a consumer, so it needs a major version.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { LAYERS } from "../scripts/dist.mjs";
 
 /** The text of a file of dist/, read through the package name as a consumer does. */
 const read = (name) => readFile(new URL(import.meta.resolve(`hipony-style/${name}`)), "utf8");
@@ -29,6 +30,88 @@ const FONTS = [
   "--h-font-mono",
 ];
 
+const SIZES = ["--h-block", "--h-code-width", "--h-header-bar", "--h-measure"];
+
+// A consumer sets these properties in its markup, and the stylesheet only reads
+// them.
+const INPUTS = ["--h-swatch"];
+
+const CLASSES = [
+  "h-callout",
+  "h-callout-label",
+  "h-cell-center",
+  "h-cell-right",
+  "h-contents",
+  "h-contents-label",
+  "h-contents-sub",
+  "h-header",
+  "h-header-title",
+  "h-page",
+  "h-prose",
+  "h-swatch",
+  "h-table-box",
+  "h-theme-square",
+  "h-theme-toggle",
+  "h-title",
+  "h-wide",
+  "hl-add",
+  "hl-attribute",
+  "hl-comment",
+  "hl-constant",
+  "hl-control",
+  "hl-del",
+  "hl-escape",
+  "hl-function",
+  "hl-keyword",
+  "hl-line",
+  "hl-marker",
+  "hl-meta",
+  "hl-operator",
+  "hl-parameter",
+  "hl-preprocessor",
+  "hl-punctuation",
+  "hl-string",
+  "hl-tag",
+  "hl-type",
+];
+
+const FILES = [
+  "callout.css",
+  "code.css",
+  "contents.css",
+  "fonts.css",
+  "header.css",
+  "hipony.css",
+  "page.css",
+  "prose.css",
+  "table.css",
+  "theme.js",
+  "tokens.css",
+  "tokens.json",
+];
+
+// The files of dist/ that hold no component.
+const BASE_LAYERS = ["fonts.css", "tokens.css"];
+
+/** The selector list of each rule of `css`. */
+function selectorLists(css) {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"[^"]*"|'[^']*'/g, '""');
+  const preludes = [...bare.matchAll(/([^{};]+)\{/g)].map((match) => match[1].trim());
+  return preludes.filter((prelude) => !/^(?:@|from\b|to\b|[\d.]+%)/.test(prelude));
+}
+
+/** `selectors` without each pair of parentheses and its content. */
+function withoutArguments(selectors) {
+  const shorter = selectors.replace(/\([^()]*\)/g, "");
+  return shorter === selectors ? selectors : withoutArguments(shorter);
+}
+
+/** The names of the custom properties that `css` declares, sorted. */
+function customProperties(css) {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...new Set([...bare.matchAll(/[{;]\s*(--[\w-]+)\s*:/g)].map((match) => match[1]))].sort();
+}
+
 /** The name (family, style, weight), the source, and the range of each @font-face rule of `css`. */
 function faces(css) {
   return [...css.matchAll(/@font-face \{([^}]*)\}/g)].map(([, body]) => {
@@ -40,6 +123,11 @@ function faces(css) {
     };
   });
 }
+
+test("dist/ holds the pinned files next to the fonts", async () => {
+  const names = await readdir(new URL("../dist/", import.meta.url));
+  assert.deepEqual(names.sort(), [...FILES, "fonts"].sort());
+});
 
 test("tokens.json holds the color tokens and the code classes", async () => {
   const { schema, themes, classes } = JSON.parse(await read("tokens.json"));
@@ -68,10 +156,40 @@ test("tokens.json holds the color tokens and the code classes", async () => {
   });
 });
 
-test("tokens.css declares the color tokens and the type roles", async () => {
-  const css = await read("tokens.css");
-  const declared = new Set([...css.matchAll(/^ *(--[\w-]+):/gm)].map((match) => match[1]));
-  assert.deepEqual([...declared].sort(), [...COLORS, ...FONTS].sort());
+test("tokens.css and hipony.css declare the color tokens, the type roles, and the sizes", async () => {
+  const expected = [...COLORS, ...FONTS, ...SIZES].sort();
+  const tokens = await read("tokens.css");
+  const library = await read("hipony.css");
+  assert.deepEqual(customProperties(tokens), expected);
+  assert.deepEqual(customProperties(library), expected);
+});
+
+test("hipony.css reads the pinned properties that a consumer sets", async () => {
+  const css = await read("hipony.css");
+  const declared = customProperties(css);
+  const used = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((match) => match[1]));
+  const inputs = [...used].filter((name) => !declared.includes(name)).sort();
+  assert.deepEqual(inputs, INPUTS);
+});
+
+test("hipony.css holds the pinned class names", async () => {
+  const lists = selectorLists(await read("hipony.css"));
+  const names = new Set(lists.flatMap((list) => [...list.matchAll(/\.([\w-]+)/g)].map((match) => match[1])));
+  assert.deepEqual([...names].sort(), CLASSES);
+});
+
+test("each selector of a component layer names a class of the library", async () => {
+  const layers = LAYERS.filter((name) => !BASE_LAYERS.includes(name));
+  assert.equal(layers.length, 7);
+  for (const layer of layers) {
+    const lists = selectorLists(await read(layer));
+    for (const list of lists) {
+      // A class inside parentheses can be one of several alternatives, so it does not count.
+      for (const selector of withoutArguments(list).split(",")) {
+        assert.match(selector, /\.(?:h|hl)-/, `${layer}: ${list}`);
+      }
+    }
+  }
 });
 
 test("no selector of tokens.css has a specificity, so a consumer can override each token", async () => {
@@ -82,6 +200,8 @@ test("no selector of tokens.css has a specificity, so a consumer can override ea
     ':where(:root:not([data-theme="light"]))',
     ':where(:root[data-theme="light"])',
     ':where(:root[data-theme="dark"])',
+    ":where(:root)",
+    ":where(:root)",
     ":where(:root)",
   ]);
 });

@@ -1,0 +1,31 @@
+/* The page of the hipony projects. The class stands on <body>. The body
+   isolates, so the wash stays above the background of the body, also when
+   <html> has a background of its own. */
+.h-page {
+  margin: 0;
+  background: var(--h-background);
+  isolation: isolate;
+}
+
+/* The paper wash is one fixed layer below the content, so a scroll does not
+   repaint it. It has the height of the large viewport, so it does not change
+   when the address bar of a phone shows or hides. */
+.h-page::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100lvh;
+  background: radial-gradient(circle at 50% 40%, var(--h-paper), var(--h-paper-edge));
+}
+
+/* One focus outline for each control. */
+.h-page :where(:focus-visible) {
+  outline: 1px solid var(--h-text);
+  outline-offset: 3px;
+}
+
+.h-page::selection,
+.h-page ::selection {
+  background: color-mix(in srgb, var(--h-accent-soft) 40%, transparent);
+}

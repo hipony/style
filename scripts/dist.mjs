@@ -14,16 +14,26 @@ const hexByName = (map) => Object.fromEntries(Object.entries(map).map(([name, { 
 // Magnolia keeps its dark map under "colors".
 const palette = { light: hexByName(magnolia.light), dark: hexByName(magnolia.colors) };
 
-const typeCss = () => readFile(new URL("../src/type.css", import.meta.url), "utf8");
+const sourceCss = (name) => readFile(new URL(`../src/${name}`, import.meta.url), "utf8");
 
 // The content of each CSS file of dist/, in the order in which hipony.css joins them.
 const LAYER_CSS = {
   "fonts.css": (fonts) => fonts.css,
-  "tokens.css": async () => `${colorsCss(colors, palette)}\n${await typeCss()}`,
+  "tokens.css": async () => [colorsCss(colors, palette), await sourceCss("type.css"), await sourceCss("sizes.css")].join("\n"),
+  "prose.css": () => sourceCss("prose.css"),
+  "code.css": () => sourceCss("code.css"),
+  "table.css": () => sourceCss("table.css"),
+  "callout.css": () => sourceCss("callout.css"),
+  "page.css": () => sourceCss("page.css"),
+  "header.css": () => sourceCss("header.css"),
+  "contents.css": () => sourceCss("contents.css"),
 };
 
 /** The CSS files of dist/, in the order in which hipony.css joins them. */
 export const LAYERS = Object.keys(LAYER_CSS);
+
+// The scripts of dist/, copied from src/.
+const SCRIPTS = ["theme.js"];
 
 /** Writes the whole content of dist/ into `outDir`. */
 export async function writeDist(outDir) {
@@ -40,6 +50,7 @@ export async function writeDist(outDir) {
     sheets.push(css);
   }
   await writeFile(join(outDir, "hipony.css"), sheets.join("\n"));
+  for (const name of SCRIPTS) await copyFile(new URL(`../src/${name}`, import.meta.url), join(outDir, name));
 }
 
 if (import.meta.main) {

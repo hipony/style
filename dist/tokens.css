@@ -160,3 +160,25 @@
   --h-font-caps: "Spectral SC", Georgia, serif;
   --h-font-mono: "JetBrains Mono", monospace;
 }
+
+/* The sizes that a page and its components share. They have the same value in
+   both themes. */
+:where(:root) {
+  /* The width of the text column: about 70 characters of the body text.
+     A media query cannot read a token, so the queries in code.css, table.css,
+     and contents.css assume the default widths. Change them together. */
+  --h-measure: 42rem;
+  /* The width of a code pane that is wider than the text column. */
+  --h-code-width: min(60rem, 100vw - 32px);
+  --h-header-bar: 64px;
+  /* The space below a block of text: 1em of the body text on a wide screen,
+     and one line of it on a phone. */
+  --h-block: 1.3125rem;
+}
+
+@media (max-width: 640px) {
+  :where(:root) {
+    --h-header-bar: 56px;
+    --h-block: 1.6875rem;
+  }
+}

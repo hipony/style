@@ -1,0 +1,211 @@
+/* The text of a page. Each rule weighs as much as one class, because
+   :where() has no weight. So one class of a consumer overrides it.
+
+   A block in a list item, a quote, or a callout keeps the style of the browser.
+   The part `:where(:not(.h-prose :is(li, blockquote, .h-callout) *))` leaves it
+   out. */
+
+/* The body voice: about 70 characters per line at the width --h-measure. */
+.h-prose {
+  font-family: var(--h-font-body);
+  font-size: 1.3125rem;
+  line-height: 1.7;
+  color: var(--h-text);
+}
+
+@media (max-width: 640px) {
+  .h-prose {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+}
+
+.h-prose :where(p, ul, ol, dl, pre, blockquote, figure, table):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin: 0 0 var(--h-block);
+}
+
+.h-prose :where(p, ul, ol):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  text-wrap: pretty;
+}
+
+/* Arapey has no bold face, so the size alone shows the level of a heading.
+   The page title is .h-title, so an h1 in the text looks like an h2.
+
+   The top margin includes --h-block, because the margins of neighbors
+   collapse. */
+.h-prose :where(h1, h2, h3):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  font-family: var(--h-font-display);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.h-prose :where(h1, h2):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin: calc(var(--h-block) + 2rem) 0 1rem;
+  font-size: 1.875rem;
+}
+
+.h-prose :where(h3):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin: calc(var(--h-block) + 1.25rem) 0 0.75rem;
+  font-size: 1.375rem;
+}
+
+.h-prose :where(h4, h5, h6):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin: calc(var(--h-block) + 0.5rem) 0 0.5rem;
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* The underline is the only mark of a link. Safari before 26.2 drops a
+   text-decoration that also holds a color or a thickness, so each part has its
+   own property. */
+.h-prose :where(a) {
+  color: var(--h-text);
+  text-decoration-line: underline;
+  text-decoration-color: var(--h-link-mark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.h-prose :where(a:hover, a:focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+.h-prose :where(a:focus-visible) {
+  outline: 1px solid var(--h-text);
+  outline-offset: 3px;
+}
+
+/* Bold text has a band in the lower part of the line. Each line of a wrapped
+   run gets its own band. */
+.h-prose :where(strong, b) {
+  font-weight: 600;
+  background: linear-gradient(transparent 55%, var(--h-mark-band) 55%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Bold text in a heading keeps the weight of the heading, so the browser
+   draws no false bold. */
+.h-prose :where(:is(h1, h2, h3, h4, h5, h6):not(.h-prose :is(li, blockquote, .h-callout) *) :is(strong, b)) {
+  font-weight: inherit;
+  background: none;
+}
+
+.h-prose :where(ul, ol) {
+  padding-inline-start: 2.5rem;
+}
+
+/* A diamond marks each item of a bullet list. In Crimson Pro, the middle of the
+   x-height is 0.1em below the middle of the line. The top value subtracts half
+   the size of the diamond. Print keeps the diamond, although it is a
+   background. */
+.h-prose :where(ul > li) {
+  position: relative;
+  list-style-type: none;
+}
+
+.h-prose :where(ul > li)::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh + 0.1em - 0.14em);
+  left: -1.2em;
+  box-sizing: border-box;
+  width: 0.28em;
+  height: 0.28em;
+  background: var(--h-text);
+  transform: rotate(45deg);
+  print-color-adjust: exact;
+}
+
+/* Forced colors replace the background with Canvas, so the diamond would
+   vanish. */
+@media (forced-colors: active) {
+  .h-prose :where(ul > li)::before {
+    background: CanvasText;
+  }
+}
+
+/* The diamond of a nested list is hollow. */
+.h-prose :where(.h-prose li ul > li)::before {
+  border: 1px solid var(--h-text);
+  background: none;
+}
+
+.h-prose :where(ol > li)::marker {
+  font-family: var(--h-font-label);
+  font-size: 0.875em;
+  color: var(--h-text-second);
+}
+
+/* The quote: a tint of the text color, so the page shows through it. The
+   opening mark hangs in the left padding at the first line. */
+.h-prose :where(blockquote):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  position: relative;
+  padding: 0.25rem 2rem;
+  border-radius: 2px;
+  background: var(--h-quote-fill);
+}
+
+.h-prose :where(blockquote):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::before {
+  content: "\201C" / "";
+  position: absolute;
+  top: 0.15em;
+  left: 0.35rem;
+  font: 3.2rem/1 var(--h-font-title);
+  color: var(--h-text-second);
+}
+
+/* Forced colors drop the fill, so a border keeps the frame. */
+@media (forced-colors: active) {
+  .h-prose :where(blockquote):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The section rule: three asterisks, the scene break of a printed book. They
+   are text, so forced colors and print keep them. The empty alt text hides
+   them from a screen reader, which reads the hr as a separator. */
+.h-prose :where(hr) {
+  height: auto;
+  margin: 1.3125rem auto;
+  border: 0;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.h-prose :where(hr):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin-top: calc(var(--h-block) + 1.3125rem);
+}
+
+.h-prose :where(hr)::before {
+  content: "*\2003*\2003*" / "";
+  color: var(--h-text-second);
+}
+
+/* Forced colors give the hr a gray that is too faint for text. */
+@media (forced-colors: active) {
+  .h-prose :where(hr)::before {
+    color: CanvasText;
+  }
+}
+
+/* The page title, inside or outside .h-prose. Gilda Display has no bold face. */
+.h-title {
+  margin: 0 0 0.875rem;
+  padding-top: 2.5rem;
+  font-family: var(--h-font-title);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  color: var(--h-text);
+}
+
+.h-title :where(strong, b) {
+  font-weight: inherit;
+  background: none;
+}

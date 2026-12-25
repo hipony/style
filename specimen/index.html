@@ -1,0 +1,320 @@
+<!doctype html>
+<!--
+  Each component has one <section id="<name>" data-specimen>. An example sits
+  in <div data-example>. The script at the end shows the markup of each example
+  below it. A component that the page itself uses has
+  <div data-example-of="<selector>"> instead, and the script shows the markup
+  of the matched element.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>hipony-style: the specimen page</title>
+    <link rel="stylesheet" href="../dist/hipony.css">
+    <link rel="stylesheet" href="specimen.css">
+    <script src="../dist/theme.js"></script>
+  </head>
+  <body class="h-page">
+    <header class="h-header">
+      <a class="h-header-title" href="#title">hipony-style</a>
+      <button class="h-theme-toggle" type="button" aria-label="Switch the theme"><span class="h-theme-square"></span></button>
+    </header>
+    <nav class="h-contents" aria-label="Contents">
+      <p class="h-contents-label">Contents</p>
+      <ol>
+        <li><a href="#title" aria-current="location">Page title</a></li>
+        <li><a href="#prose">Prose</a></li>
+        <li><a href="#code">Code</a></li>
+        <li class="h-contents-sub"><a href="#diff">Diff</a></li>
+        <li><a href="#table">Table</a></li>
+        <li><a href="#callout">Callout</a></li>
+        <li><a href="#placement">Placement</a></li>
+        <li><a href="#page">Page</a></li>
+        <li><a href="#header">Header</a></li>
+        <li><a href="#contents">Contents</a></li>
+      </ol>
+    </nav>
+    <main>
+      <section id="title" data-specimen>
+        <h2>Page title</h2>
+        <div data-example>
+          <h1 class="h-title">Notes on the <strong>shape</strong> of a printed page</h1>
+        </div>
+      </section>
+
+      <section id="prose" data-specimen>
+        <h2>Prose</h2>
+        <div data-example>
+          <article class="h-prose">
+            <p>
+              A paragraph holds plain text, <em>text in italics</em>, and <strong>bold text with a band in the lower
+              part of each line, also where the run wraps</strong>. A <a href="#prose">link</a> has an underline, and a
+              <a href="#title"><strong>bold link</strong></a> has both marks.
+            </p>
+            <h2>A section with a <strong>bold word</strong></h2>
+            <p>The size of a heading shows its level. Bold text in a heading has no band.</p>
+            <h3>A part of the section</h3>
+            <p>The space above a heading is about three times the space below it.</p>
+            <h4>A minor heading with <code>readPages</code></h4>
+            <p>The levels four to six take the voice of a label.</p>
+            <h5>A heading of level five</h5>
+            <h6>A heading of level six</h6>
+            <h1>A heading of level one in the text</h1>
+            <p>It looks like a heading of level two, because the page title is a class of its own.</p>
+          </article>
+        </div>
+        <div data-example>
+          <article class="h-prose">
+            <ul>
+              <li>A filled diamond marks an item of a list.</li>
+              <li>
+                An item can hold a list of its own.
+                <ul>
+                  <li>A hollow diamond marks a nested item.</li>
+                </ul>
+              </li>
+            </ul>
+            <ol>
+              <li>A number marks an item of an ordered list.</li>
+              <li>The number takes the label font.</li>
+            </ol>
+          </article>
+        </div>
+        <div data-example>
+          <article class="h-prose">
+            <p>The next block is a quote.</p>
+            <blockquote>
+              <p>A quote is set in from the text, and a <strong>tint</strong> marks its whole height.</p>
+              <ul>
+                <li>A list in a quote keeps its marks.</li>
+              </ul>
+            </blockquote>
+            <p>Three asterisks separate two parts of a text.</p>
+            <hr>
+            <p>The next part starts here.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="code" data-specimen>
+        <h2>Code</h2>
+        <div data-example>
+          <article class="h-prose">
+            <p>The next pane is wider than the text column.</p>
+            <pre class="h-wide"><code><span class="hl-comment">// Reads the settings of a page. An unknown name stops the build, so a typo never reaches a reader.</span>
+<span class="hl-preprocessor">#[derive</span><span class="hl-punctuation">(</span>Clone<span class="hl-punctuation">)</span><span class="hl-preprocessor">]</span>
+<span class="hl-keyword">pub fn</span> <span class="hl-function">read_settings</span><span class="hl-punctuation">(</span><span class="hl-parameter">path</span><span class="hl-punctuation">:</span> <span class="hl-operator">&amp;</span><span class="hl-type">Path</span><span class="hl-punctuation">,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">:</span> <span class="hl-type">usize</span><span class="hl-punctuation">)</span> <span class="hl-operator">-&gt;</span> <span class="hl-type">Result</span><span class="hl-operator">&lt;</span><span class="hl-type">Settings</span><span class="hl-operator">&gt;</span> <span class="hl-punctuation">{</span>
+    <span class="hl-control">if</span> <span class="hl-parameter">limit</span> <span class="hl-operator">==</span> <span class="hl-constant">0</span> <span class="hl-punctuation">{</span> <span class="hl-control">return</span> <span class="hl-type">Err</span><span class="hl-punctuation">(</span><span class="hl-type">Error</span><span class="hl-punctuation">::</span><span class="hl-function">new</span><span class="hl-punctuation">(</span><span class="hl-string">"the limit is zero</span><span class="hl-escape">\n</span><span class="hl-string">"</span><span class="hl-punctuation">));</span> <span class="hl-punctuation">}</span>
+    <span class="hl-function">parse</span><span class="hl-punctuation">(</span><span class="hl-operator">&amp;</span><span class="hl-function">read_to_string</span><span class="hl-punctuation">(</span><span class="hl-parameter">path</span><span class="hl-punctuation">)?,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">)</span>
+<span class="hl-punctuation">}</span></code></pre>
+            <p>Another pane has the width of the text.</p>
+            <pre><code><span class="hl-punctuation">&lt;</span><span class="hl-tag">a</span> <span class="hl-attribute">href</span><span class="hl-operator">=</span><span class="hl-string">"/notes"</span><span class="hl-punctuation">&gt;</span>Notes<span class="hl-punctuation">&lt;/</span><span class="hl-tag">a</span><span class="hl-punctuation">&gt;</span></code></pre>
+            <p>
+              A text can name a <code>file.css</code> or a color such as
+              <code class="h-swatch" style="--h-swatch: #ff90bc">#ff90bc</code>.
+            </p>
+            <ul>
+              <li>
+                Code in a list item has no pane.
+                <pre><code><span class="hl-function">npm</span> <span class="hl-string">test</span></code></pre>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="diff" data-specimen>
+        <h2>Diff</h2>
+        <div data-example>
+          <article class="h-prose">
+            <pre><code><span class="hl-line hl-meta">@@ -3,4 +3,4 @@ the settings</span>
+<span class="hl-line"><span class="hl-marker"> </span><span class="hl-keyword">const</span> <span class="hl-parameter">pages</span> <span class="hl-operator">=</span> <span class="hl-function">readPages</span><span class="hl-punctuation">();</span></span>
+<span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-keyword">const</span> <span class="hl-parameter">limit</span> <span class="hl-operator">=</span> <span class="hl-constant">10</span><span class="hl-punctuation">;</span> <span class="hl-comment">// too small</span></span>
+<span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-keyword">const</span> <span class="hl-parameter">limit</span> <span class="hl-operator">=</span> <span class="hl-constant">40</span><span class="hl-punctuation">;</span> <span class="hl-comment">// one screen of entries at the usual size of the window, on a wide display and on a phone</span></span>
+<span class="hl-line"><span class="hl-marker"> </span><span class="hl-function">show</span><span class="hl-punctuation">(</span><span class="hl-parameter">pages</span><span class="hl-punctuation">,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">);</span></span></code></pre>
+            <ul>
+              <li>
+                A diff in a list item has its bands too.
+                <pre><code><span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-function">npm</span> <span class="hl-string">install</span></span>
+<span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-function">npm</span> <span class="hl-string">ci</span></span></code></pre>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="table" data-specimen>
+        <h2>Table</h2>
+        <div data-example>
+          <article class="h-prose">
+            <p>The text of a cell starts at the edge of the text column.</p>
+            <div class="h-table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Component <code>readPages</code></th>
+                    <th class="h-cell-center">Theme</th>
+                    <th>Description of the <strong>component</strong></th>
+                    <th class="h-cell-right">Size</th>
+                    <th class="h-cell-right">Weight in the library</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>h-prose</code></td>
+                    <td class="h-cell-center">both</td>
+                    <td>The text of a page, with its <a href="#prose">headings and lists</a></td>
+                    <td class="h-cell-right">1,204 px</td>
+                    <td class="h-cell-right">6,180 bytes</td>
+                  </tr>
+                  <tr>
+                    <td><code>h-table-box</code></td>
+                    <td class="h-cell-center">both</td>
+                    <td>A table that scrolls in its own box</td>
+                    <td class="h-cell-right">87 px</td>
+                    <td class="h-cell-right">940 bytes</td>
+                  </tr>
+                  <tr>
+                    <td><code>h-callout</code></td>
+                    <td class="h-cell-center">both</td>
+                    <td>A note with a <strong>frame</strong></td>
+                    <td class="h-cell-right">316 px</td>
+                    <td class="h-cell-right">2,055 bytes</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The text goes on below the table.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="callout" data-specimen>
+        <h2>Callout</h2>
+        <div data-example>
+          <article class="h-prose">
+            <p>A callout holds a remark that stands beside the text.</p>
+            <div class="h-callout">
+              <span class="h-callout-label">Note</span>
+              <p>The label sits in the top line of the frame. The page shows through the callout.</p>
+              <ul>
+                <li>A list keeps its marks.</li>
+              </ul>
+              <pre><code><span class="hl-function">npm</span> <span class="hl-string">run dist</span> <span class="hl-comment"># code has no pane here</span></code></pre>
+              <p>The last block has its own space below it.</p>
+            </div>
+            <p>The text goes on below the callout.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="placement" data-specimen>
+        <h2>Placement</h2>
+        <div data-example>
+          <article class="h-prose">
+            <h1 class="h-title">A page title in the text</h1>
+            <section>
+              <p>A paragraph in a section has its space below it.</p>
+              <p>The next paragraph starts here.</p>
+            </section>
+            <ul>
+              <li>
+                A wide pane and a table stay inside a list item.
+                <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+                <div class="h-table-box">
+                  <table>
+                    <tbody>
+                      <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </li>
+            </ul>
+            <blockquote>
+              <p>They also stay inside a quote.</p>
+              <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+              <div class="h-table-box">
+                <table>
+                  <tbody>
+                    <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </blockquote>
+            <div class="h-callout">
+              <span class="h-callout-label">Note</span>
+              <p>They also stay inside a callout.</p>
+              <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+              <div class="h-table-box">
+                <table>
+                  <tbody>
+                    <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div data-example>
+          <pre><code><span class="hl-line hl-meta">@@ -1 +1 @@ a diff outside the prose</span>
+<span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-function">npm</span> <span class="hl-string">install</span></span>
+<span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-function">npm</span> <span class="hl-string">ci</span></span></code></pre>
+        </div>
+      </section>
+
+      <section id="page" data-specimen>
+        <h2>Page</h2>
+        <div data-example-of="body"></div>
+      </section>
+
+      <section id="header" data-specimen>
+        <h2>Header</h2>
+        <div data-example-of=".h-header"></div>
+      </section>
+
+      <section id="contents" data-specimen>
+        <h2>Contents</h2>
+        <div data-example-of=".h-contents"></div>
+      </section>
+    </main>
+    <script>
+      {
+        // A line of code in a <pre> keeps its indent.
+        const dedent = (html, indent) =>
+          html
+            .split(/(<pre[\s\S]*?<\/pre>)/)
+            .map((part) => (part.startsWith("<pre") ? part : part.replaceAll(`\n${indent}`, "\n")))
+            .join("")
+            .trim();
+        const contentOf = (example) => dedent(example.innerHTML, /^\n( *)/.exec(example.innerHTML)?.[1] ?? "");
+        const elementOf = (selector) => {
+          const element = document.querySelector(selector);
+          if (element === document.body) return element.cloneNode().outerHTML.replace("</body>", "");
+          return dedent(element.outerHTML, /\n( *)$/.exec(element.previousSibling?.data)?.[1] ?? "");
+        };
+
+        // The script reads every markup before it adds the first display.
+        const examples = [...document.querySelectorAll("[data-example], [data-example-of]")].map((example) => [
+          example,
+          "exampleOf" in example.dataset ? elementOf(example.dataset.exampleOf) : contentOf(example),
+        ]);
+        for (const [example, markup] of examples) {
+          const display = document.createElement("pre");
+          display.className = "markup";
+          display.textContent = markup;
+          example.after(display);
+        }
+
+        const markCurrent = () => {
+          for (const entry of document.querySelectorAll(".h-contents a")) {
+            entry.toggleAttribute("aria-current", false);
+            if (entry.hash === location.hash) entry.setAttribute("aria-current", "location");
+          }
+        };
+        addEventListener("hashchange", markCurrent);
+        if (location.hash) markCurrent();
+      }
+    </script>
+  </body>
+</html>

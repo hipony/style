@@ -1,0 +1,73 @@
+/* The prose details of the library for T3 Code. These rules read --h-* properties.
+   The build puts the values of these properties before the rules, for each
+   appearance. The selectors are the stable ones of the T3 Code theme guide. */
+
+/* Lists: a filled diamond, a hollow one when nested. */
+.chat-markdown ul {
+  list-style: none !important;
+}
+
+.chat-markdown ul > li {
+  position: relative;
+}
+
+.chat-markdown ul > li::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh + 0.1em - 0.14em);
+  left: -1.2em;
+  width: 0.28em;
+  height: 0.28em;
+  background: var(--h-text);
+  rotate: 45deg;
+}
+
+.chat-markdown li ul > li::before {
+  box-sizing: border-box;
+  border: 1px solid var(--h-text);
+  background: none;
+}
+
+/* Links: a thin underline in the link mark. */
+.chat-markdown a {
+  text-decoration: underline 1px var(--h-link-mark) !important;
+  text-underline-offset: 0.2em;
+}
+
+.chat-markdown a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px !important;
+}
+
+/* Bold: a highlight band under the lower half of the line. */
+.chat-markdown :is(strong, b) {
+  background: linear-gradient(transparent 55%, var(--h-mark-band) 55%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.chat-markdown :is(h1, h2, h3, h4, h5, h6) :is(strong, b) {
+  background: none;
+}
+
+/* Corners: 2 px on cards, controls and popups. */
+:is(
+  .chat-markdown-codeblock,
+  [data-slot="composer-host"],
+  [data-user-message-bubble],
+  [data-thread-details-card],
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="select-trigger"],
+  [data-slot="dialog-popup"],
+  [data-slot="popover-popup"],
+  [data-slot="menu-popup"],
+  [data-slot="tooltip-popup"]
+) {
+  border-radius: 2px !important;
+}
+
+/* Focus: a 1 px outline in the text color; the composer text keeps none. */
+:focus-visible:not([contenteditable], textarea) {
+  outline: 1px solid var(--h-text) !important;
+  outline-offset: 3px;
+}

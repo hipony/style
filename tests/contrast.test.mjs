@@ -121,6 +121,10 @@ test("the color math gives known results", () => {
   assert.equal(composite("#ff000080", "#0000ff"), "#80007f");
   assert.equal(composite("#00000000", "#123456"), "#123456");
 
+  // A contrast without the alpha would be too high.
+  assert.throws(() => contrast("#ff000080", "#ffffff"), /#ff000080 is not an opaque color/);
+  assert.throws(() => contrast("magenta", "#ffffff"), /magenta is not an opaque color/);
+
   // Ottosson gives sRGB red as OKLab 0.628, 0.225, 0.126.
   const red = oklch("#ff0000");
   assert.equal(red.l.toFixed(3), "0.628");

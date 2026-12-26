@@ -24,4 +24,12 @@ export default {
     "declaration-property-value-no-unknown": true,
     "declaration-block-no-duplicate-properties": true,
   },
+  overrides: [
+    {
+      // T3 Code writes this markup, so the rules must match its elements and
+      // outweigh its own style. The build declares the custom properties.
+      files: ["src/t3code/*.css"],
+      rules: { "selector-max-specificity": null, "selector-disallowed-list": null, "property-disallowed-list": ["/^--/"] },
+    },
+  ],
 };

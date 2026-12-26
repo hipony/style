@@ -13,8 +13,9 @@ export function composite(top, bottom) {
   return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** The channels of `hex` in linear light, from 0 to 1 (the sRGB transfer function). */
+/** The channels of the opaque `hex` in linear light, from 0 to 1 (the sRGB transfer function). */
 function linearRgb(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`${hex} is not an opaque color of the form #rrggbb`);
   return channels(hex).map((channel) => {
     const c = channel / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

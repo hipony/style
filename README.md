@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.0.0"
+npm install "github:hipony/style#v1.1.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.0.0"
+bun add "github:hipony/style#v1.1.0"
 ```
 
 Then import a file of `dist/` by its name.
@@ -63,6 +63,7 @@ declares them.
 | `grain.webp` | the tile of the paper grain; a page loads it only when `h-grain` shows |
 | `theme.js` | the script that switches and stores the theme |
 | `tokens.json` | the color tokens of both themes as hex values, and the class names of highlighted code |
+| `t3code/magnolia.json` | the theme for T3 Code, see [T3 Code theme](#t3-code-theme) |
 
 The CSS reads the attribute `data-theme` on `<html>`: `light` or `dark`.
 Without the attribute, the page follows the system theme.
@@ -544,6 +545,13 @@ width (`42rem` plus 258 px). These widths fit the default `--h-measure` and
 each window width. With a larger `--h-code-width`, the rail can start outside
 the window.
 
+## T3 Code theme
+
+`dist/t3code/magnolia.json` gives T3 Code the colors and the prose details of
+the library, in a light and a dark variant. Ask a T3 Code agent to apply the
+file with `t3_theme_set` as the theme id `magnolia`. To follow the operating
+system, set the appearance in T3 Code to *system*.
+
 ## Versions
 
 Each release has a tag. Your project names the tag that it uses. These changes
@@ -562,6 +570,9 @@ Change a mapping there. A value has one of these forms:
 - `"--text"`: the value of another token
 - `"text 6%"` or `"--text 6%"`: one of these two with an alpha
 - `"transparent"`
+
+`src/t3code/colors.json` maps each color role of T3 Code in the same way. There,
+`"--text"` is the value of the token in `src/colors.json`, not of another role.
 
 The files of `dist/` are generated. After a change, run the build and the tests,
 and commit `dist/` together with the source:

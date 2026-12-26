@@ -192,9 +192,11 @@ function faces(css) {
   });
 }
 
-test("dist/ holds the pinned files next to the fonts", async () => {
+test("dist/ holds the pinned files next to the fonts and the T3 Code theme", async () => {
   const names = await readdir(new URL("../dist/", import.meta.url));
-  assert.deepEqual(names.sort(), [...FILES, "fonts"].sort());
+  assert.deepEqual(names.sort(), [...FILES, "fonts", "t3code"].sort());
+  const themes = await readdir(new URL("../dist/t3code/", import.meta.url));
+  assert.deepEqual(themes, ["magnolia.json"]);
 });
 
 test("tokens.json holds the color tokens and the code classes", async () => {

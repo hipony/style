@@ -1,9 +1,9 @@
 const VALUE = /^(?<reference>--)?(?<name>[a-z][\w.-]*)(?: (?<percent>\d+(?:\.\d+)?)%)?$/;
 
-function parseValue(colors, palette, theme, token) {
-  const value = colors[token][theme];
+// `label` is the name of the token or role that holds `value`. Error messages show `label`.
+function parseValue(colors, palette, theme, label, value) {
   const fail = (problem) => {
-    throw new Error(`--h-${token} (${theme} theme): ${problem}`);
+    throw new Error(`${label} (${theme} theme): ${problem}`);
   };
   if (value === "transparent") return { hex: "#000000", percent: 0 };
   const match = VALUE.exec(value ?? "");
@@ -19,9 +19,12 @@ function parseValue(colors, palette, theme, token) {
   return { hex: palette[theme][name].toLowerCase(), percent: Number(percent) };
 }
 
-function resolve(colors, palette, theme, token) {
-  const { reference, hex, percent } = parseValue(colors, palette, theme, token);
-  const base = reference ? resolve(colors, palette, theme, reference) : { hex, alpha: 1 };
+// A reference always names a token of `colors`, also when `value` belongs to a role.
+function resolve(colors, palette, theme, label, value) {
+  const { reference, hex, percent } = parseValue(colors, palette, theme, label, value);
+  const base = reference
+    ? resolve(colors, palette, theme, `--h-${reference}`, colors[reference][theme])
+    : { hex, alpha: 1 };
   return { hex: base.hex, alpha: (base.alpha * percent) / 100 };
 }
 
@@ -30,11 +33,25 @@ function toHex({ hex, alpha }) {
   return hex + Math.round(alpha * 255).toString(16).padStart(2, "0");
 }
 
+function resolveMap(map, prefix, colors, palette) {
+  const theme = (name) =>
+    Object.fromEntries(
+      Object.entries(map).map(([key, values]) => {
+        const label = `${prefix}${key}`;
+        return [label, toHex(resolve(colors, palette, name, label, values[name]))];
+      }),
+    );
+  return { light: theme("light"), dark: theme("dark") };
+}
+
 /** The hex value of each `--h-` color token, per theme. */
 export function resolveColors(colors, palette) {
-  const theme = (name) =>
-    Object.fromEntries(Object.keys(colors).map((token) => [`--h-${token}`, toHex(resolve(colors, palette, name, token))]));
-  return { light: theme("light"), dark: theme("dark") };
+  return resolveMap(colors, "--h-", colors, palette);
+}
+
+/** The hex value of each role of `roles`, per theme. A `--name` in `roles` names a token of `colors`. */
+export function resolveRoles(roles, colors, palette) {
+  return resolveMap(roles, "", colors, palette);
 }
 
 function toCss({ reference, hex, percent }) {
@@ -53,7 +70,10 @@ const indent = (css) => css.replace(/^(?=.)/gm, "  ");
 /** The CSS rules that declare each `--h-` color token for the system theme and for a stored choice. */
 export function colorsCss(colors, palette) {
   const declarations = (theme) =>
-    Object.keys(colors).map((token) => `--h-${token}: ${toCss(parseValue(colors, palette, theme, token))}`);
+    Object.entries(colors).map(([token, values]) => {
+      const name = `--h-${token}`;
+      return `${name}: ${toCss(parseValue(colors, palette, theme, name, values[theme]))}`;
+    });
   const light = declarations("light");
   // colorsCss writes a value that is equal in both themes only in the light rule.
   const dark = declarations("dark").filter((declaration) => !light.includes(declaration));

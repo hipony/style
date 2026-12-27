@@ -171,10 +171,13 @@ test("the link underline has the declarations of the prose, apart from the text 
   assert.deepEqual(oursActive, theirsActive);
 });
 
-test("bold text has the declarations of the prose, apart from the weight", () => {
-  const ours = rule(rules, ".chat-markdown :is(strong, b)");
-  const { "font-weight": weight, ...theirs } = rule(prose, ".h-prose :where(strong, b)");
+test("bold text has the declarations of the prose, apart from the weight and the option for the band", () => {
+  const { background: oursBand, ...ours } = rule(rules, ".chat-markdown :is(strong, b)");
+  const { background: theirsBand, "font-weight": weight, ...theirs } = rule(prose, ".h-prose :where(strong, b)");
   assert.deepEqual(ours, theirs);
+  // No page sets --h-band in T3 Code, so its rule names the default.
+  assert.equal(theirsBand, "linear-gradient(transparent 55%, var(--h-band, var(--h-mark-band)) 55%)");
+  assert.equal(oursBand, theirsBand.replace("var(--h-band, var(--h-mark-band))", "var(--h-mark-band)"));
   assert.equal(weight, "600");
 });
 

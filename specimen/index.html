@@ -197,6 +197,37 @@
             <p>The text goes on below the table.</p>
           </article>
         </div>
+        <div data-example class="whole">
+          <article class="h-prose">
+            <p>A dense table shows more columns and rows in one view.</p>
+            <div class="h-table-box">
+              <table class="h-table-dense">
+                <thead>
+                  <tr>
+                    <th>Font</th>
+                    <th>Role</th>
+                    <th class="h-cell-center">Italic</th>
+                    <th class="h-cell-right">Size</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Arapey<small>by Eduardo Tunni</small></td>
+                    <td>headings</td>
+                    <td class="h-cell-center">yes</td>
+                    <td class="h-cell-right">30 px<small>22 px in level three</small></td>
+                  </tr>
+                  <tr>
+                    <td>Crimson Pro</td>
+                    <td>text</td>
+                    <td class="h-cell-center">yes</td>
+                    <td class="h-cell-right">21 px<small>18 px on a phone</small></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
       </section>
 
       <section id="callout" data-specimen>
@@ -214,6 +245,17 @@
               <p>The last block has its own space below it.</p>
             </div>
             <p>The text goes on below the callout.</p>
+          </article>
+        </div>
+        <div data-example class="whole">
+          <article class="h-prose">
+            <div class="h-callout">
+              <span class="h-callout-label">Alternatives</span>
+              <ol class="h-letters">
+                <li>Keep the copies: each project changes its own copy, so the copies drift apart.</li>
+                <li>Load the styles from a server: a page then needs the network.</li>
+              </ol>
+            </div>
           </article>
         </div>
       </section>
@@ -269,6 +311,9 @@
           <pre><code><span class="hl-line hl-meta">@@ -1 +1 @@ a diff outside the prose</span>
 <span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-function">npm</span> <span class="hl-string">install</span></span>
 <span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-function">npm</span> <span class="hl-string">ci</span></span></code></pre>
+        </div>
+        <div data-example>
+          <hr class="h-rule">
         </div>
       </section>
 

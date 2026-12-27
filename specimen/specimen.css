@@ -73,7 +73,23 @@ main {
 
 /* The markup display grows by one line for each new entry of the rail. A line of
    whole pixels keeps the sections below it at the same share of a pixel, so
-   their screenshots stay equal. */
-#contents > .markup {
+   their screenshots stay equal. An example with the class "whole" does the same:
+   its smallest height is a little more than its content needs. */
+#contents > .markup,
+.whole + .markup {
   line-height: 21px;
+}
+
+#table > .whole {
+  min-height: 190px;
+}
+
+#callout > .whole {
+  min-height: 170px;
+}
+
+@media (max-width: 640px) {
+  #table > .whole {
+    min-height: 230px;
+  }
 }

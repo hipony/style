@@ -17,6 +17,12 @@
   .h-prose :where(.h-table-box):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
     margin-inline: -12px;
   }
+
+  /* The box of a dense table reaches out less, because its cells have less
+     padding. */
+  .h-prose :where(.h-table-box:has(> .h-table-dense)):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+    margin-inline: -0.5rem;
+  }
 }
 
 .h-table-box :where(table) {
@@ -64,6 +70,23 @@
   .h-table-box :where(td) {
     font-size: 1rem;
   }
+}
+
+/* A dense table shows more columns and rows in one view. In a cell, <small> is
+   the second line. */
+.h-table-box :where(.h-table-dense :is(th, td)) {
+  padding: 0.3rem 0.5rem;
+}
+
+.h-table-box :where(.h-table-dense td) {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.h-table-box :where(.h-table-dense small:not([hidden])) {
+  display: block;
+  font-size: 0.875em;
+  color: var(--h-text-second);
 }
 
 .h-table-box :where(.h-cell-right) {

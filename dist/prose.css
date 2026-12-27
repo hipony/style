@@ -33,7 +33,7 @@
    The page title is .h-title, so an h1 in the text looks like an h2.
 
    The top margin includes --h-block, because the margins of neighbors
-   collapse. */
+   collapse. A page where they do not collapse sets --h-block-above to 0px. */
 .h-prose :where(h1, h2, h3):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
   font-family: var(--h-font-display);
   font-weight: 400;
@@ -41,17 +41,17 @@
 }
 
 .h-prose :where(h1, h2):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
-  margin: calc(var(--h-block) + 2rem) 0 1rem;
+  margin: calc(var(--h-block-above, var(--h-block)) + 2rem) 0 1rem;
   font-size: 1.875rem;
 }
 
 .h-prose :where(h3):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
-  margin: calc(var(--h-block) + 1.25rem) 0 0.75rem;
+  margin: calc(var(--h-block-above, var(--h-block)) + 1.25rem) 0 0.75rem;
   font-size: 1.375rem;
 }
 
 .h-prose :where(h4, h5, h6):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
-  margin: calc(var(--h-block) + 0.5rem) 0 0.5rem;
+  margin: calc(var(--h-block-above, var(--h-block)) + 0.5rem) 0 0.5rem;
   font-family: var(--h-font-label);
   font-weight: 500;
   font-size: 0.8125rem;
@@ -81,10 +81,10 @@
 }
 
 /* Bold text has a band in the lower part of the line. Each line of a wrapped
-   run gets its own band. */
+   run gets its own band. A page can set the color of the band in --h-band. */
 .h-prose :where(strong, b) {
   font-weight: 600;
-  background: linear-gradient(transparent 55%, var(--h-mark-band) 55%);
+  background: linear-gradient(transparent 55%, var(--h-band, var(--h-mark-band)) 55%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -142,6 +142,29 @@
   color: var(--h-text-second);
 }
 
+/* A list whose entries have a letter, for example the alternatives of a
+   decision. The letter has no dot. */
+@counter-style h-letter {
+  system: extends lower-alpha;
+  suffix: "\2002";
+}
+
+.h-letters {
+  padding-inline-start: 1.5rem;
+  list-style-type: h-letter;
+}
+
+.h-letters > :where(li) {
+  margin-block: 0.5rem;
+}
+
+.h-letters > :where(li)::marker {
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  color: var(--h-text-second);
+}
+
 /* The quote: a tint of the text color, so the page shows through it. The
    opening mark hangs in the left padding at the first line. */
 .h-prose :where(blockquote):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
@@ -169,7 +192,9 @@
 
 /* The section rule: three asterisks, the scene break of a printed book. They
    are text, so forced colors and print keep them. The empty alt text hides
-   them from a screen reader, which reads the hr as a separator. */
+   them from a screen reader, which reads the hr as a separator. .h-rule is the
+   same rule outside .h-prose. */
+.h-rule,
 .h-prose :where(hr) {
   height: auto;
   margin: 1.3125rem auto;
@@ -178,10 +203,15 @@
   text-align: center;
 }
 
-.h-prose :where(hr):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
-  margin-top: calc(var(--h-block) + 1.3125rem);
+.h-rule:where(:not(.h-prose *)) {
+  font-family: var(--h-font-body);
 }
 
+.h-prose :where(hr):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin-top: calc(var(--h-block-above, var(--h-block)) + 1.3125rem);
+}
+
+.h-rule::before,
 .h-prose :where(hr)::before {
   content: "*\2003*\2003*" / "";
   color: var(--h-text-second);
@@ -189,6 +219,7 @@
 
 /* Forced colors give the hr a gray that is too faint for text. */
 @media (forced-colors: active) {
+  .h-rule::before,
   .h-prose :where(hr)::before {
     color: CanvasText;
   }

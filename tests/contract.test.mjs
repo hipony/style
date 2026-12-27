@@ -39,6 +39,8 @@ const COMPONENT_COLORS = ["--h-cs", "--h-tag"];
 // A consumer sets these properties in its markup, and the stylesheet only reads
 // them.
 const INPUTS = [
+  "--h-band",
+  "--h-block-above",
   "--h-clock",
   "--h-sigil-turn",
   "--h-square-delay",
@@ -90,9 +92,11 @@ const CLASSES = [
   "h-grain",
   "h-header",
   "h-header-title",
+  "h-letters",
   "h-opening",
   "h-page",
   "h-prose",
+  "h-rule",
   "h-sigil",
   "h-sigil-core",
   "h-sigil-diamond",
@@ -104,6 +108,7 @@ const CLASSES = [
   "h-square-solid",
   "h-swatch",
   "h-table-box",
+  "h-table-dense",
   "h-tag-chip",
   "h-tag-ember",
   "h-tag-gold",

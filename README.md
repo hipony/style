@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.1.0"
+npm install "github:hipony/style#v1.2.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.1.0"
+bun add "github:hipony/style#v1.2.0"
 ```
 
 Then import a file of `dist/` by its name.
@@ -48,9 +48,9 @@ declares them.
 | `hipony.css` | every layer in one file, with no `@import` |
 | `fonts.css` | the font faces; their files are in `fonts/`, each family with its license text |
 | `tokens.css` | the color tokens of both themes, the type roles, and the sizes, as `--h-*` custom properties |
-| `prose.css` | the text of a page: the classes `h-prose` and `h-title` |
+| `prose.css` | the text of a page: the classes `h-prose`, `h-title`, `h-rule`, and `h-letters` |
 | `code.css` | inline code, code panes, color swatches, and the token and diff line classes `hl-*` |
-| `table.css` | the table in its box: the classes `h-table-box`, `h-cell-right`, and `h-cell-center` |
+| `table.css` | the table in its box: the classes `h-table-box`, `h-table-dense`, `h-cell-right`, and `h-cell-center` |
 | `callout.css` | the frame with a label: the classes `h-callout` and `h-callout-label` |
 | `page.css` | the background of a page: the class `h-page` |
 | `header.css` | the header bar and the theme toggle: the classes `h-header`, `h-header-title`, `h-theme-toggle`, and `h-theme-square` |
@@ -86,9 +86,12 @@ component, so the library does not change the rest of your page.
 |---|---|---|
 | `h-prose` | a container, for example `<main>` or `<article>` | sets the body text, and styles the headings, links, bold text, lists, quotes, section rules, and code in it |
 | `h-title` | `<h1>` | the title of a page, inside or outside `h-prose` |
+| `h-rule` | `<hr>` | the section rule outside `h-prose`; in `h-prose`, each `<hr>` has this look without the class |
+| `h-letters` | `<ol>` | a list whose entries have the letters a, b, c, inside or outside `h-prose` |
 | `h-wide` | `<pre>` or `h-chart` in `h-prose` | a code pane or a chart that is wider than the text column |
 | `h-swatch` | `<code>` | a color name with a diamond of the color `--h-swatch` before it |
 | `h-table-box` | `<div>` around one `<table>` | styles the table, and scrolls when the table is too wide |
+| `h-table-dense` | `<table>` in `h-table-box` | tight cells and smaller text, for many columns or rows |
 | `h-cell-right`, `h-cell-center` | `<th>` or `<td>` in `h-table-box` | aligns a cell |
 | `h-callout` | `<div>` | a frame around a remark, inside or outside `h-prose` |
 | `h-callout-label` | `<span>`, the first child of `h-callout` | the word in the top line of the frame |
@@ -162,6 +165,21 @@ A block of text has the space `--h-block` below it, also inside a `<div>` or a
 quote, and a `<pre>` keep the style of the browser. Lists keep their marks there,
 and a section rule keeps its asterisks.
 
+Set these properties on the prose or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-block-above` | `var(--h-block)` | the space of the block above, which the top margin of a heading, a section rule, and a callout includes |
+| `--h-band` | `var(--h-mark-band)` | the color of the band of bold text |
+
+The top margins include the space of the block above. This works because the
+margins of neighbors collapse. In a page where they do not collapse, for example
+in a flex column, set `--h-block-above` to `0px`. Write the zero with its unit.
+
+To animate the band, register `--h-band` as a color with `@property`. The default
+of `--h-band` then does not apply, because a registered property has an initial
+value. Set the property on your bold text.
+
 ### Code
 
 A `<pre>` in `h-prose` is a pane, and a long line scrolls in it. In a list item,
@@ -194,8 +212,9 @@ break between two lines.
 ### Table
 
 The box reaches 12 px past the text column on each side, so the text of the
-cells starts at the edge of the column. It stays in the column below a window width
-of 720 px, and in a list item, a quote, or a callout.
+cells starts at the edge of the column. The box of a dense table reaches 8 px past
+it. A box stays in the column below a window width of 720 px, and in a list item, a
+quote, or a callout.
 
 ```html
 <div class="h-table-box">
@@ -211,6 +230,18 @@ of 720 px, and in a list item, a quote, or a callout.
 </div>
 ```
 
+A table with the class `h-table-dense` has tight cells and smaller text. In a cell,
+`<small>` is a second line.
+
+```html
+<div class="h-table-box">
+  <table class="h-table-dense">
+    ...
+    <tr><td>Arapey</td><td class="h-cell-right">30 px<small>22 px in level three</small></td></tr>
+  </table>
+</div>
+```
+
 ### Callout
 
 The label comes first. Each other block is a direct child of the callout.
@@ -222,6 +253,19 @@ The label comes first. Each other block is a direct child of the callout.
   <ul>
     <li>An item</li>
   </ul>
+</div>
+```
+
+To name the entries of a list, for example the alternatives of a decision, use
+`h-letters`. The browser writes the letters.
+
+```html
+<div class="h-callout">
+  <span class="h-callout-label">Alternatives</span>
+  <ol class="h-letters">
+    <li>The first alternative</li>
+    <li>The second alternative</li>
+  </ol>
 </div>
 ```
 

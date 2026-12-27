@@ -139,7 +139,7 @@ test.describe("print", () => {
     });
 
     // check
-    expect(printed).toEqual({ blocks: 14, cutOff: 0, markers: 8, shownMarkers: 8 });
+    expect(printed).toEqual({ blocks: 15, cutOff: 0, markers: 8, shownMarkers: 8 });
   });
 
   test("the marks that are backgrounds print by default", async ({ page }) => {
@@ -190,6 +190,13 @@ test.describe("forced colors", () => {
       };
     });
     expect(styles).toEqual({ frame: ["0px", "1px", "1px", "1px"], pieces: ["1px", "1px"], diamond: true, rows: true });
+  });
+
+  test("a section rule outside the prose has the system text color", async ({ page }) => {
+    await openMarkup(page, '<hr class="h-rule"><p style="forced-color-adjust: none; color: CanvasText">Text</p>');
+    const text = await page.locator("p").evaluate((element) => getComputedStyle(element).color);
+    const mark = await page.locator("hr").evaluate((element) => getComputedStyle(element, "::before").color);
+    expect(mark).toBe(text);
   });
 });
 
@@ -246,4 +253,211 @@ test("code in a header cell keeps its case, also outside the prose", async ({ pa
   await openMarkup(page, `${table}<div class="h-prose">${table}<h4><code>readPages</code></h4></div>`);
   const names = await page.locator("code").evaluateAll((elements) => elements.map((element) => element.innerText));
   expect(names).toEqual(["readPages", "readPages", "readPages"]);
+});
+
+test("a page without collapsing margins can remove the block space from each top margin", async ({ page }) => {
+  // set up: each element with a top margin, in the default form and with the option
+  const blocks = `
+    <h1>1</h1><h2>2</h2><h3>3</h3><h4>4</h4><h5>5</h5><h6>6</h6><hr>
+    <div class="h-callout"><span class="h-callout-label">Note</span><p>Text</p></div>`;
+  await openMarkup(
+    page,
+    `<div class="h-prose">${blocks}</div><div style="--h-block-above: 0px"><div class="h-prose">${blocks}</div></div>`,
+  );
+
+  // act: read the top and the bottom margin of each element
+  const [collapsing, isolated] = await page.evaluate(() =>
+    [...document.querySelectorAll(".h-prose")].map((prose) =>
+      [...prose.children].map((element) => {
+        const { marginTop, marginBottom } = getComputedStyle(element);
+        return [marginTop, marginBottom];
+      }),
+    ),
+  );
+
+  // check
+  expect(isolated).toEqual([
+    ["32px", "16px"],
+    ["32px", "16px"],
+    ["20px", "12px"],
+    ["8px", "8px"],
+    ["8px", "8px"],
+    ["8px", "8px"],
+    ["21px", "21px"],
+    ["28px", "24px"],
+  ]);
+  expect(collapsing).toEqual([
+    ["53px", "16px"],
+    ["53px", "16px"],
+    ["41px", "12px"],
+    ["29px", "8px"],
+    ["29px", "8px"],
+    ["29px", "8px"],
+    ["42px", "21px"],
+    ["49px", "24px"],
+  ]);
+});
+
+test("a page can set the color of the bold band, and a heading and a header cell keep no band", async ({ page }) => {
+  await openMarkup(
+    page,
+    `<style>strong { --h-band: rgb(1, 2, 3); }</style>
+    <div class="h-prose">
+      <p><strong>Text</strong></p><h2><strong>Heading</strong></h2>
+      <div class="h-table-box"><table><thead><tr><th><strong>Cell</strong></th></tr></thead></table></div>
+    </div>`,
+  );
+  const bands = await page
+    .locator("strong")
+    .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).backgroundImage));
+  expect(bands).toEqual([expect.stringMatching(/^linear-gradient\(.*rgb\(1, 2, 3\) 55%\)$/), "none", "none"]);
+});
+
+test("a section rule outside the prose shows the asterisks and not the line of the browser", async ({ page }) => {
+  await openMarkup(page, '<hr class="h-rule">');
+  const styles = await page.locator("hr").evaluate((element) => {
+    const rule = getComputedStyle(element);
+    const mark = getComputedStyle(element, "::before");
+    return {
+      margins: [rule.marginTop, rule.marginBottom],
+      border: rule.borderTopWidth,
+      font: rule.fontFamily.split(",")[0],
+      mark: mark.content,
+      color: mark.color,
+    };
+  });
+  expect(styles).toEqual({
+    margins: ["21px", "21px"],
+    border: "0px",
+    font: "Crimson Pro",
+    mark: '"*\u2003*\u2003*" / ""',
+    color: lightColor("text-second"),
+  });
+});
+
+test("the class h-rule changes nothing for a section rule in the prose", async ({ page }) => {
+  await openMarkup(page, '<div class="h-prose"><p>One</p><hr><p>Two</p><hr class="h-rule"><p>Three</p></div>');
+  const [plain, named] = await page.locator("hr").evaluateAll((rules) =>
+    rules.map((rule) => {
+      const { margin, border, font, textAlign } = getComputedStyle(rule);
+      return { margin, border, font, textAlign, height: rule.getBoundingClientRect().height };
+    }),
+  );
+  expect(named).toEqual(plain);
+});
+
+test("a section rule in the prose takes the font of the page", async ({ page }) => {
+  await openMarkup(page, '<style>.mine { font-family: monospace; }</style><div class="h-prose mine"><hr><hr class="h-rule"></div>');
+  const fonts = await page.locator("hr").evaluateAll((rules) => rules.map((rule) => getComputedStyle(rule).fontFamily));
+  expect(fonts).toEqual(["monospace", "monospace"]);
+});
+
+/** A table in its box, with the class `name`, a header cell, and a body cell. */
+const boxOfTable = (name) =>
+  `<div class="h-table-box"><table class="${name}"><tr><th>Font</th></tr><tr><td>Arapey</td></tr></table></div>`;
+
+test("a dense table has tight cells and smaller text, and a plain table keeps its sizes", async ({ page }) => {
+  await openMarkup(page, boxOfTable("h-table-dense") + boxOfTable("plain"));
+  const [dense, plain] = await page.locator("table").evaluateAll((tables) =>
+    tables.map((table) => {
+      const { padding, fontSize, lineHeight } = getComputedStyle(table.querySelector("td"));
+      return { header: getComputedStyle(table.querySelector("th")).padding, padding, fontSize, lineHeight };
+    }),
+  );
+  expect(dense).toEqual({ header: "4.8px 8px", padding: "4.8px 8px", fontSize: "16px", lineHeight: "20.8px" });
+  expect(plain).toEqual({ header: "7.2px 12px", padding: "7.2px 12px", fontSize: "18px", lineHeight: "26.1px" });
+});
+
+test("the text of a dense table starts at the edge of the column, and its box stays inside a list item", async ({ page }) => {
+  // set up: a dense and a plain table in the column and in each block without a pane
+  const tables = boxOfTable("h-table-dense") + boxOfTable("plain");
+  await openMarkup(
+    page,
+    `<div class="h-prose" style="width: 672px; margin: 0 auto">${tables}
+      <ul><li>${tables}</li></ul><blockquote>${tables}</blockquote><div class="h-callout">${tables}</div></div>`,
+  );
+  const margins = () =>
+    page.locator(".h-table-box").evaluateAll((boxes) => boxes.map((box) => Number.parseFloat(getComputedStyle(box).marginLeft)));
+
+  // check: a callout sets the side margin of each of its blocks to 20px
+  const inside = [0, 0, 0, 0, 20, 20];
+  await page.setViewportSize({ width: 720, height: 900 });
+  expect(await margins()).toEqual([-8, -12, ...inside]);
+  await page.setViewportSize({ width: 719, height: 900 });
+  expect(await margins()).toEqual([0, 0, ...inside]);
+});
+
+test("small text in a cell of a dense table is a second line, and hidden text does not show", async ({ page }) => {
+  await openMarkup(
+    page,
+    `<div class="h-table-box"><table class="h-table-dense"><tbody><tr>
+      <td>1,204 px<small>more</small><small hidden>gone</small></td>
+    </tr></tbody></table></div>`,
+  );
+  const [shown, hidden] = await page.locator("small").evaluateAll((elements) =>
+    elements.map((element) => {
+      const { display, fontSize, color } = getComputedStyle(element);
+      return { display, fontSize, color };
+    }),
+  );
+  expect(shown).toEqual({ display: "block", fontSize: "14px", color: lightColor("text-second") });
+  expect(hidden.display).toBe("none");
+});
+
+test("a letter list looks the same inside and outside the prose", async ({ page }) => {
+  const list = '<ol class="h-letters"><li>One</li><li>Two</li></ol>';
+  await openMarkup(page, `${list}<div class="h-prose">${list}</div><div class="h-prose"><ol><li>One</li></ol></div>`);
+  const styles = await page.locator("ol").evaluateAll((lists) =>
+    lists.map((element) => {
+      const entry = getComputedStyle(element.firstElementChild);
+      const { fontFamily, fontWeight, fontSize, color } = getComputedStyle(element.firstElementChild, "::marker");
+      return {
+        list: { type: entry.listStyleType, indent: getComputedStyle(element).paddingLeft, margins: entry.marginBlock },
+        mark: { font: fontFamily.split(",")[0], fontWeight, fontSize, color },
+      };
+    }),
+  );
+  const mark = { font: "IBM Plex Sans Condensed", fontWeight: "500", fontSize: "15px", color: lightColor("text-second") };
+  const letters = { list: { type: "h-letter", indent: "24px", margins: "8px" }, mark };
+  const numbers = {
+    list: { type: "decimal", indent: "40px", margins: "0px" },
+    mark: { ...mark, fontWeight: "400", fontSize: "18.3833px" },
+  };
+  expect(styles).toEqual([letters, letters, numbers]);
+});
+
+test("a letter list marks its entries with letters, and a nested list keeps its own marks", async ({ page }) => {
+  // set up: a letter list with a nested list of each kind
+  await openMarkup(
+    page,
+    `<div class="h-prose"><div class="h-callout"><span class="h-callout-label">Alternatives</span>
+      <ol class="h-letters"><li>One<ol><li>Number</li></ol><ul><li>Diamond</li></ul></li><li>Two</li></ol></div></div>`,
+  );
+
+  // act: read the styles of an entry and of the nested lists
+  const styles = await page.evaluate(() => {
+    const letters = document.querySelector(".h-letters");
+    const entry = getComputedStyle(letters.firstElementChild);
+    const styleOf = (selector, pseudo) => getComputedStyle(letters.querySelector(selector), pseudo);
+    return {
+      type: entry.listStyleType,
+      margins: [entry.marginTop, entry.marginBottom],
+      indent: getComputedStyle(letters).paddingLeft,
+      nested: [styleOf("ol ol > li").listStyleType, styleOf("ul > li").listStyleType],
+      nestedIndent: styleOf("ol").paddingLeft,
+      nestedMark: styleOf("ol ol > li", "::marker").fontWeight,
+      diamond: styleOf("ul > li", "::before").content,
+    };
+  });
+
+  // check
+  expect(styles).toEqual({
+    type: "h-letter",
+    margins: ["8px", "8px"],
+    indent: "24px",
+    nested: ["decimal", "none"],
+    nestedIndent: "40px",
+    nestedMark: "400",
+    diamond: '""',
+  });
 });

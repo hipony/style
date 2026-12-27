@@ -7,11 +7,12 @@
    The label row is 13px high and starts 6px above the box, so the pieces of 1px
    meet the side borders.
 
-   The margins of neighbors collapse, so the top margin includes --h-block. */
+   The margins of neighbors collapse, so the top margin includes --h-block. A
+   page where they do not collapse sets --h-block-above to 0px. */
 .h-callout {
   display: grid;
   grid-template-columns: 14px auto 1fr;
-  margin: calc(var(--h-block) + 1.75rem) 0 1.5rem;
+  margin: calc(var(--h-block-above, var(--h-block)) + 1.75rem) 0 1.5rem;
   border: 1px solid var(--h-text-second);
   border-top: none;
 }

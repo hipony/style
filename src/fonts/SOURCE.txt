@@ -1,5 +1,5 @@
-The script scripts/subscript-fonts.py of hipony-blog writes the four WOFF
-files of this directory. Each one holds the subscript digits U+2080 to
+The script scripts/subscript-fonts.py writes the four WOFF files of this
+directory. Each one holds the subscript digits U+2080 to
 U+2089, the subscript minus U+208B, and the subscript n U+2099. The
 @fontsource subsets of the same families do not have them.
 

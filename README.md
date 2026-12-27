@@ -560,6 +560,8 @@ need a new major version:
 - a rename or a removal of a custom property, a class, or a file of `dist/`
 - a change of the markup of a component
 - a change of the schema of `tokens.json`
+- a value of `--h-window`, `--h-window-border`, or `--h-background` in
+  `tokens.css` that is not `#rrggbb`, because a script may parse these colors
 
 ## Change a color
 

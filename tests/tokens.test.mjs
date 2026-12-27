@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { colorsCss, resolveColors } from "../scripts/tokens.mjs";
 
@@ -92,4 +93,15 @@ test("a stored choice sets the values and the color-scheme of its theme", () => 
   const css = colorsCss(colors, palette);
   assert.deepEqual(rules(css, ':where(:root[data-theme="dark"])'), [{ "color-scheme": "dark", ...DARK_VALUES }]);
   assert.deepEqual(rules(css, ':where(:root[data-theme="light"])'), [{ "color-scheme": "light" }]);
+});
+
+// Guards: a mapping with an alpha or a token reference, which a script that parses the color as hex cannot read.
+test("tokens.css writes the window, its border, and the page background as #rrggbb in each theme", async () => {
+  const css = await readFile(new URL("../dist/tokens.css", import.meta.url), "utf8");
+  for (const name of ["--h-window", "--h-window-border", "--h-background"]) {
+    const values = [...css.matchAll(new RegExp(`${name}: ([^;]+);`, "g"))].map((match) => match[1]);
+    // The light theme, the dark system, and the chosen dark theme.
+    assert.equal(values.length, 3, name);
+    for (const value of values) assert.match(value, /^#[0-9a-f]{6}$/, name);
+  }
 });

@@ -11,7 +11,9 @@ const VARIANTS = {
 
 // This style hides the fixed layers in the screenshot of a section. A fixed
 // layer stands at one place of a screenshot of the full page. With the layer,
-// the screenshot of a section would depend on the place of the section.
+// the screenshot of a section would depend on the place of the section. The
+// style also hides the narrow contents list of the phone, which the screenshots
+// of the page frame show.
 const WITHOUT_FIXED_LAYERS = ".h-page::before, .h-contents { display: none; }";
 
 /** The id of each section, with a box of its height and the code width. */

@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.2.0"
+npm install "github:hipony/style#v1.3.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,8 +29,19 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.2.0"
+bun add "github:hipony/style#v1.3.0"
 ```
+
+To change the tag later with npm, write the new tag into your `package.json`, and
+then run:
+
+```sh
+npm install --package-lock-only
+npm ci
+```
+
+With `allow-git=root`, npm stops a plain `npm install` of the new tag with the
+error `EALLOWGIT` when another tag is installed.
 
 Then import a file of `dist/` by its name.
 
@@ -54,7 +65,7 @@ declares them.
 | `callout.css` | the frame with a label: the classes `h-callout` and `h-callout-label` |
 | `page.css` | the background of a page: the class `h-page` |
 | `header.css` | the header bar and the theme toggle: the classes `h-header`, `h-header-title`, `h-theme-toggle`, and `h-theme-square` |
-| `contents.css` | the contents rail: the classes `h-contents`, `h-contents-label`, and `h-contents-sub` |
+| `contents.css` | the contents list: the classes `h-contents`, `h-contents-box`, `h-contents-label`, and `h-contents-sub` |
 | `sigil.css` | two decorations: the sigil, with the classes `h-sigil` and `h-sigil-*`, and the glow, with the class `h-glow`; the class `h-opening` unfolds them |
 | `spinner.css` | the loading spinner: the class `h-spinner` |
 | `scene.css` | the background behind the content: the classes `h-grain`, `h-square`, `h-square-solid`, and `h-veil` |
@@ -100,7 +111,8 @@ component, so the library does not change the rest of your page.
 | `h-header-title` | `<span>` or `<a>` in `h-header` | the title in the bar; a long title ends with an ellipsis |
 | `h-theme-toggle` | `<button>` | the button that switches the theme, with `theme.js` |
 | `h-theme-square` | `<span>` in `h-theme-toggle` | the square that the button shows |
-| `h-contents` | `<nav>` | the contents rail, left of the text column |
+| `h-contents` | `<nav>` | the contents rail, left of the text column in a wide window |
+| `h-contents-box` | `h-contents` | shows the list in a frame in the text flow when the window has no space for the rail |
 | `h-contents-label` | `<p>` in `h-contents` | the label above the entries |
 | `h-contents-sub` | `<li>` in `h-contents` | an entry of the second level |
 | `h-sigil` | `<div>` | the sigil: a decoration of nested squares |
@@ -269,6 +281,12 @@ To name the entries of a list, for example the alternatives of a decision, use
 </div>
 ```
 
+Set this property on the callout or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-callout-line` | `var(--h-text-second)` | the color of the frame line; the label and its diamond keep their colors |
+
 ### Page and header
 
 `h-page` sets no text font and no text color. Use `h-prose` for the text.
@@ -312,12 +330,26 @@ The rail stands left of the code width, so it never covers an `h-wide` pane. It
 shows from a window width of 1412 px, and it does not show in print. Entries
 that are longer than the window scroll inside the rail.
 
+In a narrower window, the list does not show. With the class `h-contents-box`, it
+shows there in the text flow, in a frame. The list with this class does not print
+either. In your page, set its width and the space around it. Set them only for a
+window that is too narrow for the rail:
+
+```css
+@media not (min-width: calc(87rem + 20px)) {
+  .h-contents {
+    width: min(var(--h-measure), 100% - 32px);
+    margin: 1rem auto;
+  }
+}
+```
+
 Your page must set `aria-current="location"` on the current entry. When the
 reader scrolls, your page must move the attribute to the new current entry.
 
 ```html
-<nav class="h-contents" aria-label="Contents">
-  <p class="h-contents-label">Contents</p>
+<nav class="h-contents h-contents-box" aria-label="Contents">
+  <p class="h-contents-label" aria-hidden="true">Contents</p>
   <ol>
     <li><a href="#install" aria-current="location">Install</a></li>
     <li class="h-contents-sub"><a href="#npm">With npm</a></li>
@@ -325,6 +357,12 @@ reader scrolls, your page must move the attribute to the new current entry.
   </ol>
 </nav>
 ```
+
+Set this property on the list or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-halo` | `none` | the `text-shadow` of an entry, which keeps it readable in front of a scene |
 
 ### Sigil and glow
 

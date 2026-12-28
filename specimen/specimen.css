@@ -10,6 +10,14 @@ main {
   padding: 0 16px 4rem;
 }
 
+/* A page sets the width of the narrow contents list and the space around it. */
+@media not (min-width: calc(87rem + 20px)) {
+  .h-contents {
+    width: min(var(--h-measure), 100% - 32px);
+    margin: 1rem auto 0;
+  }
+}
+
 [data-specimen] {
   padding-block: 2rem;
 }

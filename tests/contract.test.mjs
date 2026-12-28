@@ -41,7 +41,9 @@ const COMPONENT_COLORS = ["--h-cs", "--h-tag"];
 const INPUTS = [
   "--h-band",
   "--h-block-above",
+  "--h-callout-line",
   "--h-clock",
+  "--h-halo",
   "--h-sigil-turn",
   "--h-square-delay",
   "--h-square-line",
@@ -80,6 +82,7 @@ const CLASSES = [
   "h-chart-pt-ring",
   "h-chart-strip",
   "h-contents",
+  "h-contents-box",
   "h-contents-label",
   "h-contents-sub",
   "h-cs-1",

@@ -192,12 +192,52 @@ test.describe("forced colors", () => {
     expect(styles).toEqual({ frame: ["0px", "1px", "1px", "1px"], pieces: ["1px", "1px"], diamond: true, rows: true });
   });
 
+  // Guards: a top line that vanishes, because the browser drops the background
+  // that the page sets.
+  test("a callout with a line color of the page keeps its top line", async ({ page }) => {
+    const callout = '<div class="h-callout"><span class="h-callout-label">Note</span><p>Text</p></div>';
+    await openMarkup(page, `<div style="--h-callout-line: rgb(1, 2, 3)">${callout}</div><i style="forced-color-adjust: none; color: CanvasText"></i>`);
+    const text = await page.locator("i").evaluate((element) => getComputedStyle(element).color);
+    const pieces = await page
+      .locator(".h-callout")
+      .evaluate((element) => ["::before", "::after"].map((pseudo) => getComputedStyle(element, pseudo).backgroundColor));
+    expect(pieces).toEqual([text, text]);
+  });
+
   test("a section rule outside the prose has the system text color", async ({ page }) => {
     await openMarkup(page, '<hr class="h-rule"><p style="forced-color-adjust: none; color: CanvasText">Text</p>');
     const text = await page.locator("p").evaluate((element) => getComputedStyle(element).color);
     const mark = await page.locator("hr").evaluate((element) => getComputedStyle(element, "::before").color);
     expect(mark).toBe(text);
   });
+});
+
+test("the line color of a page reaches the whole frame of a callout and not its label", async ({ page }) => {
+  // set up: a callout with the line color on itself, one with it on an ancestor, and one without it
+  const callout = (style) =>
+    `<div class="h-callout" style="${style}"><span class="h-callout-label">Note</span><p>Text</p></div>`;
+  const LINE = "--h-callout-line: rgb(1, 2, 3)";
+  await openMarkup(page, `${callout(LINE)}<div style="${LINE}">${callout("")}</div>${callout("")}<i style="color: var(--h-text-second)"></i>`);
+
+  // act
+  const second = await page.locator("i").evaluate((element) => getComputedStyle(element).color);
+  const [own, inherited, plain] = await page.locator(".h-callout").evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = getComputedStyle(element);
+      const label = element.querySelector(".h-callout-label");
+      return {
+        sides: [box.borderRightColor, box.borderBottomColor, box.borderLeftColor],
+        pieces: ["::before", "::after"].map((pseudo) => getComputedStyle(element, pseudo).backgroundColor),
+        label: [getComputedStyle(label).color, getComputedStyle(label, "::before").backgroundColor],
+      };
+    }),
+  );
+
+  // check
+  const line = "rgb(1, 2, 3)";
+  expect(own).toEqual({ sides: [line, line, line], pieces: [line, line], label: plain.label });
+  expect(inherited).toEqual(own);
+  expect(plain).toMatchObject({ sides: [second, second, second], pieces: [second, second] });
 });
 
 test("a callout has the same frame and the same space inside it in the prose and outside of it", async ({ page }) => {

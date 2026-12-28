@@ -20,8 +20,8 @@
       <a class="h-header-title" href="#title">hipony-style</a>
       <button class="h-theme-toggle" type="button" aria-label="Switch the theme"><span class="h-theme-square"></span></button>
     </header>
-    <nav class="h-contents" aria-label="Contents">
-      <p class="h-contents-label">Contents</p>
+    <nav class="h-contents h-contents-box" aria-label="Contents">
+      <p class="h-contents-label" aria-hidden="true">Contents</p>
       <ol>
         <li><a href="#title" aria-current="location">Page title</a></li>
         <li><a href="#prose">Prose</a></li>
@@ -329,6 +329,7 @@
 
       <section id="contents" data-specimen>
         <h2>Contents</h2>
+        <p class="note">Without the class h-contents-box, the list does not show in a window that has no space for the rail.</p>
         <div data-example-of=".h-contents"></div>
       </section>
 

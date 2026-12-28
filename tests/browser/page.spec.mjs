@@ -4,6 +4,9 @@ import { open, openMarkup } from "./pages.mjs";
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
+// The rail shows from a window width of 1412 px.
+const NARROWEST_RAIL = { width: 1412, height: 900 };
+const WIDEST_LIST = { width: 1411, height: 900 };
 
 test.use({ colorScheme: "light", viewport: DESKTOP });
 
@@ -70,14 +73,152 @@ test("the rail stands left of a wide pane and below the header", async ({ page }
   expect(contents.y).toBeGreaterThan(header.y + header.height);
 });
 
-test("the rail does not show at 1400 px and in print", async ({ page }) => {
-  await open(page);
+/** A contents list with a current entry and one more entry. */
+const contentsList = (names) => `
+  <nav class="${names}" aria-label="Contents">
+    <p class="h-contents-label" aria-hidden="true">Contents</p>
+    <ol><li><a href="#a" aria-current="location">One</a></li><li><a href="#b">Two</a></li></ol>
+  </nav>`;
+const RAIL_ONLY = contentsList("h-contents");
+const BOXED = contentsList("h-contents h-contents-box");
+
+test("without the variant, the list does not show at 1411 px and in print", async ({ page }) => {
+  await openPage(page, RAIL_ONLY);
   await expect(rail(page)).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(rail(page)).toBeHidden();
   await page.emulateMedia({ media: "screen" });
-  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.setViewportSize(WIDEST_LIST);
   await expect(rail(page)).toBeHidden();
+});
+
+// Guards: a narrow list that covers the text, or that has a space around it
+// which a page must undo.
+for (const viewport of [PHONE, WIDEST_LIST]) {
+  test(`with the variant, the list stands in the text flow at ${viewport.width} px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openPage(page, `<main style="width: 300px">${BOXED}<p style="margin: 0">Text</p></main>`);
+    const list = await rail(page).boundingBox();
+    const text = await page.locator("main > p").boundingBox();
+    expect(list).toMatchObject({ x: 0, y: 0, width: 300 });
+    expect(list.height).toBeGreaterThan(0);
+    expect(text.y).toBe(list.height);
+  });
+}
+
+// Guards: a frame that stands past the width of the page by its two borders.
+test("the width of the narrow list includes its frame", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openPage(page, BOXED);
+  await page.addStyleTag({ content: ".h-contents { width: 300px; }" });
+  const list = await rail(page).boundingBox();
+  expect(list.width).toBe(300);
+});
+
+test("the variant does not change the rail at its smallest window width", async ({ page }) => {
+  await page.setViewportSize(NARROWEST_RAIL);
+  await openPage(page, RAIL_ONLY);
+  await expect(rail(page)).toBeVisible();
+  const plain = await page.screenshot();
+  await openPage(page, BOXED);
+  const boxed = await page.screenshot();
+  expect(boxed.equals(plain)).toBe(true);
+});
+
+// Guards: a list that the frame rule brings back in print.
+test("the list with the variant does not print", async ({ page }) => {
+  await openPage(page, BOXED);
+  await page.emulateMedia({ media: "print" });
+  await expect(rail(page)).toBeHidden();
+  await page.setViewportSize(PHONE);
+  await expect(rail(page)).toBeHidden();
+});
+
+// Guards: a line of the frame that runs through the label, or that ends before it.
+test("the frame of the narrow list has a gap for its label", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await openPage(page, BOXED);
+  const frame = await rail(page).evaluate((nav) => {
+    const { borderTopWidth, borderRightWidth, borderBottomWidth, borderLeftWidth } = getComputedStyle(nav);
+    const piece = (pseudo) => parseFloat(getComputedStyle(nav, pseudo).width);
+    return {
+      borders: [borderTopWidth, borderRightWidth, borderBottomWidth, borderLeftWidth],
+      width: nav.getBoundingClientRect().width,
+      topLine: [piece("::before"), nav.querySelector("p").getBoundingClientRect().width, piece("::after")],
+    };
+  });
+  expect(frame.borders).toEqual(["0px", "1px", "1px", "1px"]);
+  expect(frame.topLine[0]).toBe(15);
+  expect(frame.topLine[0] + frame.topLine[1] + frame.topLine[2]).toBeCloseTo(frame.width, 1);
+});
+
+// Guards: a change of one of the two copies of the frame, and a line color for
+// callouts that also reaches the contents list.
+test("the narrow list has the frame of a callout, without its line color", async ({ page }) => {
+  // set up: a page that sets the line color of its callouts
+  const LINE = "rgb(1, 2, 3)";
+  const callout = '<div class="h-callout"><span class="h-callout-label">Note</span><p>Text</p></div>';
+  await page.setViewportSize(PHONE);
+  await openPage(page, `${BOXED}${callout}<b style="color: var(--h-text-second)"></b>`);
+  await page.addStyleTag({ content: `:root { --h-callout-line: ${LINE}; }` });
+
+  // act
+  const { second, list, note } = await page.evaluate(() => {
+    const pick = (style, names) => Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
+    const PIECE = ["height", "margin-top", "margin-left", "margin-right", "translate", "align-self", "grid-row-start", "grid-column-start"];
+    const frameOf = (selector) => {
+      const box = document.querySelector(selector);
+      const style = getComputedStyle(box);
+      const pieces = ["::before", "::after"].map((pseudo) => getComputedStyle(box, pseudo));
+      return {
+        geometry: {
+          box: pick(style, ["border-top-width", "border-right-width", "border-bottom-width", "border-left-width"]),
+          firstColumn: style.gridTemplateColumns.split(" ")[0],
+          pieces: pieces.map((piece) => pick(piece, PIECE)),
+          label: pick(getComputedStyle(box.firstElementChild), ["height", "margin-top", "line-height", "grid-row-start", "grid-column-start"]),
+        },
+        colors: [style.borderLeftColor, ...pieces.map((piece) => piece.backgroundColor)],
+      };
+    };
+    return {
+      second: getComputedStyle(document.querySelector("b")).color,
+      list: frameOf(".h-contents-box"),
+      note: frameOf(".h-callout"),
+    };
+  });
+
+  // check
+  expect(list.geometry).toEqual(note.geometry);
+  expect(note.colors).toEqual([LINE, LINE, LINE]);
+  expect(list.colors).toEqual([second, second, second]);
+});
+
+// Guards: the quiet color of the rail in a list that the reader reads once.
+test("an entry has the text color in the narrow list and the second color in the rail", async ({ page }) => {
+  await openPage(page, `${BOXED}<i style="color: var(--h-text)"></i><b style="color: var(--h-text-second)"></b>`);
+  const colorOf = (selector) => page.locator(selector).evaluate((element) => getComputedStyle(element).color);
+  const entry = "nav.h-contents a:not([aria-current])";
+  const text = await colorOf("i");
+  const second = await colorOf("b");
+  const inRail = await colorOf(entry);
+  await page.setViewportSize(PHONE);
+  const inNarrowList = await colorOf(entry);
+  expect(inRail).toBe(second);
+  expect(inNarrowList).toBe(text);
+});
+
+// Guards: a halo in a page with no scene, and a halo behind the label.
+test("the entries take the halo of the page", async ({ page }) => {
+  await openPage(page, BOXED);
+  const shadowOf = (selector) => page.locator(selector).first().evaluate((element) => getComputedStyle(element).textShadow);
+  const HALO = "rgb(1, 2, 3) 0px 0px 2px";
+  expect(await shadowOf("nav a")).toBe("none");
+  await page.addStyleTag({ content: ":root { --h-halo: 0 0 2px rgb(1, 2, 3); }" });
+  expect(await shadowOf("nav a")).toBe(HALO);
+  expect(await shadowOf("nav p")).toBe("none");
+  await page.setViewportSize(PHONE);
+  expect(await shadowOf("nav a")).toBe(HALO);
+  expect(await shadowOf("nav p")).toBe("none");
 });
 
 test("entries longer than the window scroll inside the rail", async ({ page }) => {
@@ -156,5 +297,19 @@ test.describe("forced colors", () => {
       };
     });
     expect(visible).toEqual({ square: true, mark: true });
+  });
+
+  // Guards: an open frame, because the browser drops the background of its top line.
+  test("the narrow list keeps its top line and the mark of the current entry", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await openPage(page, `${BOXED}<i style="forced-color-adjust: none; color: CanvasText"></i>`);
+    const colors = await page.evaluate(() => {
+      const fillOf = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo).backgroundColor;
+      return {
+        text: getComputedStyle(document.querySelector("i")).color,
+        drawn: [fillOf("nav", "::before"), fillOf("nav", "::after"), fillOf("nav a[aria-current]", "::before")],
+      };
+    });
+    expect(colors.drawn).toEqual([colors.text, colors.text, colors.text]);
   });
 });

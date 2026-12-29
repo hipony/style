@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { open } from "./pages.mjs";
 
@@ -21,7 +22,8 @@ async function openHosted(page, { head = CLASSIC, body = TOGGLE } = {}) {
 
 /** The value of `data-theme`, or null without the attribute. */
 const themeOf = (page) => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-const toggleOf = (page) => page.locator(".h-theme-toggle");
+// Returns the toggle of the page header, which is the first toggle in the page.
+const toggleOf = (page) => page.locator(".h-theme-toggle").first();
 
 for (const [system, other] of [["light", "dark"], ["dark", "light"]]) {
   test.describe(`${system} system`, () => {
@@ -121,6 +123,48 @@ test("a click at two opposite corners of the 44 px target switches the theme of 
   expect(await themeOf(page)).toBe("dark");
   await page.mouse.click(box.x + box.width + 7.5, box.y + box.height + 7.5);
   expect(await themeOf(page)).toBe("light");
+});
+
+/** Opens a hosted page with the script and the stylesheet, and with the style `style` on its body. */
+async function openStyled(page, style) {
+  await openHosted(page);
+  await page.addStyleTag({ path: fileURLToPath(new URL("../../dist/header.css", import.meta.url)) });
+  await page.evaluate((style) => (document.body.style.cssText = `padding: 40px; ${style}`), style);
+}
+
+/** Clicks `past` px outside the two opposite corners of `box`, and returns the theme after each click. */
+async function themesAfterClicks(page, box, past) {
+  await page.mouse.click(box.x - past, box.y - past);
+  const first = await themeOf(page);
+  await page.mouse.click(box.x + box.width + past, box.y + box.height + past);
+  return [first, await themeOf(page)];
+}
+
+for (const [place, onToggle, onAncestor] of [
+  ["the toggle", "--h-theme-square-size: 10px", ""],
+  ["an ancestor", "", "--h-theme-square-size: 10px"],
+]) {
+  test(`a size on ${place} makes the square small and keeps the 44 px target`, async ({ page }) => {
+    await openStyled(page, onAncestor);
+    await toggleOf(page).evaluate((toggle, style) => (toggle.style.cssText = style), onToggle);
+    const square = await page.locator(".h-theme-square").boundingBox();
+    expect([square.width, square.height]).toEqual([10, 10]);
+    const box = await toggleOf(page).boundingBox();
+    expect([box.width, box.height]).toEqual([18, 18]);
+    const themes = await themesAfterClicks(page, box, 12.5);
+    expect(themes).toEqual(["dark", "light"]);
+  });
+}
+
+test("a toggle that a page makes larger than 44 px is its own target", async ({ page }) => {
+  await openStyled(page, "--h-theme-square-size: 10px");
+  await toggleOf(page).evaluate((toggle) => (toggle.style.padding = "20px"));
+  const box = await toggleOf(page).boundingBox();
+  expect([box.width, box.height]).toEqual([50, 50]);
+  const outside = await themesAfterClicks(page, box, 1);
+  const inside = await themesAfterClicks(page, box, -1);
+  expect(outside).toEqual([null, null]);
+  expect(inside).toEqual(["dark", "light"]);
 });
 
 test("keyboard focus shows the outline on the toggle", async ({ page }) => {

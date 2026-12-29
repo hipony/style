@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.4.0"
+npm install "github:hipony/style#v1.5.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.4.0"
+bun add "github:hipony/style#v1.5.0"
 ```
 
 To change the tag later with npm, write the new tag into your `package.json`, and
@@ -126,6 +126,7 @@ component, so the library does not change the rest of your page.
 | `h-square-solid` | `h-square` | fills the square with the text color |
 | `h-veil` | `<div>` | a band that softens the scene behind the text |
 | `h-chart` | `<figure>` | a chart with its caption, inside or outside `h-prose` |
+| `h-chart-beside` | `h-chart` | a chart with the legend at the right of the strip at every width |
 | `h-chart-frame` | `<div>` in `h-chart` | the frame around the legend and the strip |
 | `h-chart-legend` | `<div>` in `h-chart-frame` | the names of the series |
 | `h-chart-legend-row` | `<div>` in `h-chart-legend` | one series |
@@ -133,6 +134,7 @@ component, so the library does not change the rest of your page.
 | `h-chart-strip` | `<div>` in `h-chart-frame` | holds the axis and the plot, and scrolls when the plot is too wide |
 | `h-chart-axis`, `h-chart-plot` | `<svg>` in `h-chart-strip` | the values of the grid lines, and the plot |
 | `h-chart-grid`, `h-chart-base` | `<line>` in `h-chart-plot` | a grid line, and the line at the value 0 |
+| `h-chart-ref` | `<line>` in `h-chart-plot` | a reference line, such as a goal or a floor |
 | `h-chart-mark` | an SVG shape | a bar or a marker |
 | `h-chart-line` | `<path>` | the line of a series |
 | `h-chart-pt` | `h-chart-mark` | the marker of a point on a line |
@@ -300,6 +302,14 @@ Set this property on the callout or on an ancestor:
   <main class="h-prose">...</main>
 </body>
 ```
+
+The target of the toggle is 44 px wide and high, or the whole toggle when your page
+makes it larger. To change the size of the square, set this property on the toggle
+or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-theme-square-size` | `20px` | the width and the height of the square |
 
 ### Theme script
 
@@ -534,8 +544,8 @@ one pixel: give each `<svg>` a `width` and a `height`, and no `viewBox`.
 ```
 
 A later shape covers an earlier one, so write the plot in this order: the grid,
-the marks, the base line, the labels. In a line chart, write each line before the
-first marker.
+the marks, the base line, the reference line, the labels. In a line chart, write
+each line before the first marker.
 
 The series n takes the class `h-cs-<n>`, on each of its marks and in the legend.
 A chart has at most six series. In a line chart, each series also has a marker
@@ -579,8 +589,12 @@ property to `100%` there.
   a quote, it keeps the side margins of the browser.
 - From a figure width of `42rem` plus 258 px (930 px at the default font size),
   the legend stands at the right of the strip. Below that width, it stands above
-  the strip. A name does not wrap. At the right of the strip, a name has a space
-  of 176 px. Always write a legend, because the frame keeps the space for it.
+  the strip. With the class `h-chart-beside`, it stands at the right at every
+  width. Use this class on a page with little height, and not in a narrow figure:
+  the legend and the frame take 258 px of the width. With an axis of 32 px, a
+  figure must be wider than 290 px to show a part of the plot. A name does not
+  wrap. At the right of the strip, a name has a space of 176 px. Always write a
+  legend, because the frame keeps the space for it.
 - A plot that is wider than the strip scrolls, and the value axis stays at the
   left edge. `h-chart-axis` is optional: you can draw the axis and the plot in
   one `h-chart-plot`, and then the values scroll with the plot.

@@ -663,6 +663,47 @@ test("the legend moves to the right of the strip at a figure width of 930 px", a
   expect(wide.strip.width).toBe(672);
 });
 
+test("the class h-chart-beside keeps the legend at the right in a figure of 840 px", async ({ page }) => {
+  await openMarkup(page, `<main style="width: 840px">${chart()}</main>`);
+  const plain = await chartBoxes(page);
+  expect(plain.legend.bottom).toBeLessThan(plain.strip.top);
+  await page.locator(".h-chart").evaluate((figure) => figure.classList.add("h-chart-beside"));
+  const { legend, strip } = await chartBoxes(page);
+  expect(legend.left - strip.right).toBe(24);
+  expect(legend.top).toBe(strip.top);
+  expect([strip.width, legend.width]).toEqual([582, 200]);
+});
+
+test("the class h-chart-beside keeps the legend in the frame of a figure of 390 px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openMarkup(page, `<style>body { margin: 0; }</style><main>${chart("h-chart-beside")}</main>`);
+  const { figure, legend, strip } = await chartBoxes(page);
+  expect(legend.left - strip.right).toBe(24);
+  expect(legend.right).toBe(figure.right - 17);
+  const scrolls = (selector) =>
+    page.locator(selector).evaluate((element) => element.scrollWidth > element.clientWidth);
+  expect(await scrolls(".h-chart-strip")).toBe(true);
+  expect(await scrolls("html")).toBe(false);
+});
+
+test("the class h-chart-beside changes nothing in a wide figure", async ({ page }) => {
+  await openMarkup(page, `<main style="width: 930px">${chart()}</main>`);
+  const plain = await chartBoxes(page);
+  await page.locator(".h-chart").evaluate((figure) => figure.classList.add("h-chart-beside"));
+  expect(await chartBoxes(page)).toEqual(plain);
+});
+
+const REFERENCE = '<svg class="h-chart-plot"><line class="h-chart-ref" x1="0" y1="20.5" x2="80" y2="20.5"></line></svg>';
+
+for (const theme of ["light", "dark"]) {
+  test(`a reference line has the second text color, ${theme}`, async ({ page }) => {
+    await openMarkup(page, REFERENCE);
+    await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
+    const second = await tokenColor(page, "--h-text-second");
+    expect(await stylesOf(page, [".h-chart-ref"], ["stroke", "strokeWidth"])).toEqual({ ".h-chart-ref": [second, "1px"] });
+  });
+}
+
 test("the value axis stays under a header of the page", async ({ page }) => {
   const header = '<header style="position: fixed; inset: 0 0 auto; height: 100px; z-index: 1"></header>';
   await openMarkup(page, header + chart());
@@ -738,6 +779,12 @@ test.describe("a chart in forced colors", () => {
     const styles = await stylesOf(page, ["text", ".h-chart-base"], ["fill", "stroke"]);
     expect(styles.text[0]).toBe(system);
     expect(styles[".h-chart-base"][1]).toBe(system);
+  });
+
+  test("a reference line has the system text color", async ({ page }) => {
+    await openMarkup(page, REFERENCE);
+    const system = await systemColor(page, "CanvasText");
+    expect(await stylesOf(page, [".h-chart-ref"], ["stroke"])).toEqual({ ".h-chart-ref": [system] });
   });
 });
 

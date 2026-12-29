@@ -40,17 +40,19 @@
 }
 
 /* A thumb misses a square of 28px, so an empty layer makes the target 44px
-   wide and high. The focus outline stays on the toggle. */
+   wide and high. A percentage is a share of the toggle, so a toggle that is
+   larger than 44px gets no layer around it. The focus outline stays on the
+   toggle. */
 .h-theme-toggle::after {
   content: "";
   position: absolute;
-  inset: -8px;
+  inset: min(0px, (100% - 44px) / 2);
 }
 
 .h-theme-square {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: var(--h-theme-square-size, 20px);
+  height: var(--h-theme-square-size, 20px);
   background: var(--h-text);
   transition: rotate 0.1s ease;
 }

@@ -16,6 +16,21 @@ const VARIANTS = {
 // of the page frame show.
 const WITHOUT_FIXED_LAYERS = ".h-page::before, .h-contents { display: none; }";
 
+/**
+ * Moves each section down to a whole pixel. The height of a section can have a
+ * fraction of a pixel. That fraction moves the sections below it, and Firefox
+ * then draws their edges and their text in another way. So without this step, a
+ * change in one section changes the screenshots of all later sections.
+ */
+const alignSections = (page) =>
+  page.evaluate(() => {
+    for (const section of document.querySelectorAll("[data-specimen]")) {
+      const top = section.getBoundingClientRect().top + scrollY;
+      const margin = parseFloat(getComputedStyle(section).marginTop);
+      section.style.marginTop = `${margin + Math.ceil(top) - top}px`;
+    }
+  });
+
 /** The id of each section, with a box of its height and the code width. */
 const sectionClips = (page) =>
   page.evaluate(() => {
@@ -38,6 +53,7 @@ for (const [variant, options] of Object.entries(VARIANTS)) {
     test("each section equals its screenshot", async ({ page }) => {
       await open(page);
       await page.addStyleTag({ content: WITHOUT_FIXED_LAYERS });
+      await alignSections(page);
       const sections = await sectionClips(page);
       expect(sections.length).toBeGreaterThan(0);
       for (const { id, clip } of sections) {

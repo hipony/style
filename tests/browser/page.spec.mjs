@@ -262,7 +262,7 @@ test.describe("the marks of the entries", () => {
     expect(await markOf(entries.nth(0))).toEqual(TURNED);
     await page.mouse.move(DESKTOP.width / 2, 5);
     expect(await markOf(entries.nth(0))).toEqual(REST);
-    await page.locator(".h-theme-toggle").focus();
+    await page.locator(".h-header > .h-theme-toggle").focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     expect(await markOf(page.locator("nav.h-contents a:focus-visible"))).toEqual(TURNED);

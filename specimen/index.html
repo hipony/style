@@ -197,7 +197,7 @@
             <p>The text goes on below the table.</p>
           </article>
         </div>
-        <div data-example class="whole">
+        <div data-example>
           <article class="h-prose">
             <p>A dense table shows more columns and rows in one view.</p>
             <div class="h-table-box">
@@ -247,7 +247,7 @@
             <p>The text goes on below the callout.</p>
           </article>
         </div>
-        <div data-example class="whole">
+        <div data-example>
           <article class="h-prose">
             <div class="h-callout">
               <span class="h-callout-label">Alternatives</span>
@@ -325,6 +325,9 @@
       <section id="header" data-specimen>
         <h2>Header</h2>
         <div data-example-of=".h-header"></div>
+        <div data-example>
+          <button class="h-theme-toggle" type="button" aria-label="Switch the theme" style="--h-theme-square-size: 10px"><span class="h-theme-square"></span></button>
+        </div>
       </section>
 
       <section id="contents" data-specimen>
@@ -574,6 +577,41 @@
                 </div>
               </div>
               <figcaption id="paper-caption">The brightness of six papers over four years. Cotton is always above 80.</figcaption>
+            </figure>
+          </article>
+        </div>
+        <div data-example>
+          <article class="h-prose">
+            <figure class="h-chart h-chart-beside">
+              <div class="h-chart-frame">
+                <div class="h-chart-legend" aria-hidden="true">
+                  <div class="h-chart-legend-row">
+                    <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
+                    <span class="h-chart-legend-name">Letters</span>
+                  </div>
+                </div>
+                <div class="h-chart-strip">
+                  <svg class="h-chart-axis" aria-hidden="true" width="32" height="200">
+                    <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
+                    <text x="28" y="92.5" dy="0.32em" text-anchor="end">20</text>
+                    <text x="28" y="176.5" dy="0.32em" text-anchor="end">0</text>
+                  </svg>
+                  <svg class="h-chart-plot" role="img" aria-labelledby="letters-caption" width="360" height="200">
+                    <line class="h-chart-grid" x1="0" y1="92.5" x2="360" y2="92.5"></line>
+                    <line class="h-chart-grid" x1="0" y1="8.5" x2="360" y2="8.5"></line>
+                    <rect class="h-chart-mark h-cs-1" x="32" y="71.5" width="56" height="105"></rect>
+                    <rect class="h-chart-mark h-cs-1" x="152" y="42.1" width="56" height="134.4"></rect>
+                    <rect class="h-chart-mark h-cs-1" x="272" y="25.3" width="56" height="151.2"></rect>
+                    <line class="h-chart-base" x1="0" y1="176.5" x2="360" y2="176.5"></line>
+                    <line class="h-chart-ref" x1="0" y1="50.5" x2="360" y2="50.5"></line>
+                    <text x="4" y="40.5" dy="0.32em">Goal</text>
+                    <text x="60" y="188" dy="0.32em" text-anchor="middle">May</text>
+                    <text x="180" y="188" dy="0.32em" text-anchor="middle">June</text>
+                    <text x="300" y="188" dy="0.32em" text-anchor="middle">July</text>
+                  </svg>
+                </div>
+              </div>
+              <figcaption id="letters-caption">25, 32 and 36 letters in three months. The goal is 30.</figcaption>
             </figure>
           </article>
         </div>

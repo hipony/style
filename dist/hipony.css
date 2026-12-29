@@ -1399,17 +1399,19 @@
 }
 
 /* A thumb misses a square of 28px, so an empty layer makes the target 44px
-   wide and high. The focus outline stays on the toggle. */
+   wide and high. A percentage is a share of the toggle, so a toggle that is
+   larger than 44px gets no layer around it. The focus outline stays on the
+   toggle. */
 .h-theme-toggle::after {
   content: "";
   position: absolute;
-  inset: -8px;
+  inset: min(0px, (100% - 44px) / 2);
 }
 
 .h-theme-square {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: var(--h-theme-square-size, 20px);
+  height: var(--h-theme-square-size, 20px);
   background: var(--h-text);
   transition: rotate 0.1s ease;
 }
@@ -2133,6 +2135,21 @@
   }
 }
 
+/* The class sets the strip and the legend side by side at every width of the
+   figure. */
+:where(.h-chart-beside) .h-chart-frame {
+  grid-template-columns: minmax(0, 1fr) 200px;
+  column-gap: 24px;
+}
+
+:where(.h-chart-beside) .h-chart-legend {
+  grid-area: 1 / 2;
+}
+
+:where(.h-chart-beside) .h-chart-strip {
+  grid-area: 1 / 1;
+}
+
 /* A plot that is wider than the strip scrolls in it, so it does not widen the
    page. */
 .h-chart-strip {
@@ -2266,6 +2283,12 @@
   stroke-width: 1px;
 }
 
+/* A goal or a floor. It has no series color, so it does not look like a series. */
+.h-chart-ref {
+  stroke: var(--h-text-second);
+  stroke-width: 1px;
+}
+
 /* The color of a mark is the information, so a mark keeps it. The browser forces
    the frame and the text of the legend, but not a fill or a stroke. */
 @media (forced-colors: active) {
@@ -2288,7 +2311,8 @@
     stroke: GrayText;
   }
 
-  .h-chart-base {
+  .h-chart-base,
+  .h-chart-ref {
     stroke: CanvasText;
   }
 }

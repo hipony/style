@@ -42,6 +42,7 @@ const INPUTS = [
   "--h-band",
   "--h-block-above",
   "--h-callout-line",
+  "--h-chart-strength",
   "--h-clock",
   "--h-halo",
   "--h-sigil-turn",

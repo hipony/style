@@ -49,6 +49,9 @@ const systemColor = (page, name) =>
 /** The computed value of the color token `name`, also in forced colors. */
 const tokenColor = (page, name) => systemColor(page, `var(${name})`);
 
+/** The full color of the series `n`, in the form that the browser gives to a mixed color. */
+const seriesColor = (page, n) => systemColor(page, `color-mix(in srgb, var(--h-cs-${n}), var(--h-cs-${n}))`);
+
 /** The color of the pixel at each [x, y] in the box of `selector`, as [red, green, blue]. */
 async function pixelsOf(page, selector, points) {
   const box = await page.locator(selector).boundingBox();
@@ -573,7 +576,7 @@ test("each series class sets the color of a bar, a line, a cross, and a ring", a
         <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-${series}"></circle>
       </svg>`,
     );
-    const color = await tokenColor(page, `--h-cs-${series}`);
+    const color = await seriesColor(page, series);
     const shapes = ["rect", ".h-chart-line", ".h-chart-pt-cross", ".h-chart-pt-ring"];
     expect(await stylesOf(page, shapes, ["fill", "stroke"])).toEqual({
       rect: [color, "none"],
@@ -582,6 +585,55 @@ test("each series class sets the color of a bar, a line, a cross, and a ring", a
       ".h-chart-pt-ring": ["none", color],
     });
   }
+});
+
+/** A mark of each shape at the strength of its ancestor, and a bar at its own strength. */
+const pale = (strength) => `
+  <svg class="h-chart-plot" style="--h-chart-strength: ${strength}">
+    <rect class="h-chart-mark h-cs-1"></rect>
+    <path class="h-chart-line h-cs-2"></path>
+    <circle class="h-chart-mark h-chart-pt h-cs-3"></circle>
+    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5"></path>
+    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6"></circle>
+  </svg>
+  <svg class="h-chart-plot">
+    <rect id="own" class="h-chart-mark h-cs-1" style="--h-chart-strength: ${strength}"></rect>
+    <rect id="full" class="h-chart-mark h-cs-1"></rect>
+  </svg>`;
+
+/** Checks the marks of `pale` against the series colors at `percent` over the color `ground`. */
+async function expectPale(page, percent, ground) {
+  const mixed = (n) => systemColor(page, `color-mix(in srgb, var(--h-cs-${n}) ${percent}, ${ground})`);
+  const bar = await mixed(1);
+  const line = await mixed(2);
+  const marker = await mixed(3);
+  const cross = await mixed(5);
+  const ring = await mixed(6);
+  const edge = await systemColor(page, ground);
+  const full = await seriesColor(page, 1);
+  const shapes = ["rect", ".h-chart-line", ".h-cs-3", ".h-chart-pt-cross", ".h-chart-pt-ring", "#own", "#full"];
+  expect(await stylesOf(page, shapes, ["fill", "stroke"])).toEqual({
+    rect: [bar, "none"],
+    ".h-chart-line": ["none", line],
+    ".h-cs-3": [marker, edge],
+    ".h-chart-pt-cross": ["none", cross],
+    ".h-chart-pt-ring": ["none", ring],
+    "#own": [bar, "none"],
+    "#full": [full, "none"],
+  });
+}
+
+for (const theme of ["light", "dark"]) {
+  test(`--h-chart-strength mixes each shape with the color of the frame, ${theme}`, async ({ page }) => {
+    await openMarkup(page, pale("52%"));
+    await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
+    await expectPale(page, "52%", "var(--h-window)");
+  });
+}
+
+test("--h-chart-strength takes a product", async ({ page }) => {
+  await openMarkup(page, pale("calc(52% * 0.5)"));
+  await expectPale(page, "26%", "var(--h-window)");
 });
 
 test("a wide chart has the code width, the center of the column, and the legend at the right", async ({ page }) => {
@@ -668,8 +720,8 @@ test("a chart in print has no fill, a border of the text color, and its series c
   expect(styles[".h-chart-frame"]).toEqual([expect.stringMatching(NO_FILL), text]);
   expect(styles[".h-chart-axis"][0]).toMatch(NO_FILL);
   const marks = await stylesOf(page, ["rect", "path"], ["fill", "stroke"]);
-  const first = await tokenColor(page, "--h-cs-1");
-  const second = await tokenColor(page, "--h-cs-2");
+  const first = await seriesColor(page, 1);
+  const second = await seriesColor(page, 2);
   expect(marks).toEqual({ rect: [first, "none"], path: ["none", second] });
 });
 
@@ -680,8 +732,8 @@ test.describe("a chart in forced colors", () => {
     await openMarkup(page, chart());
     const system = await systemColor(page, "CanvasText");
     const marks = await stylesOf(page, ["rect", "path"], ["fill", "stroke"]);
-    const first = await tokenColor(page, "--h-cs-1");
-    const second = await tokenColor(page, "--h-cs-2");
+    const first = await seriesColor(page, 1);
+    const second = await seriesColor(page, 2);
     expect(marks).toEqual({ rect: [first, "none"], path: ["none", second] });
     const styles = await stylesOf(page, ["text", ".h-chart-base"], ["fill", "stroke"]);
     expect(styles.text[0]).toBe(system);
@@ -703,10 +755,17 @@ test.describe("the markers of a chart in forced colors", () => {
     );
     await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
     const canvas = await systemColor(page, "Canvas");
-    const fifth = await tokenColor(page, "--h-cs-5");
-    const sixth = await tokenColor(page, "--h-cs-6");
+    const fifth = await seriesColor(page, 5);
+    const sixth = await seriesColor(page, 6);
     const strokes = await stylesOf(page, [".h-cs-1", ".h-chart-pt-cross", ".h-chart-pt-ring"], ["stroke"]);
     expect(strokes).toEqual({ ".h-cs-1": [canvas], ".h-chart-pt-cross": [fifth], ".h-chart-pt-ring": [sixth] });
+  });
+
+  test("a pale mark is mixed with the color of the system page", async ({ page }) => {
+    await openMarkup(page, pale("52%"));
+    // The palette of the system is light, so the dark theme has another frame color.
+    await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
+    await expectPale(page, "52%", "Canvas");
   });
 });
 

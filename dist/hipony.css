@@ -2229,9 +2229,10 @@
   --h-cs: var(--h-cs-6);
 }
 
-/* A bar, or a filled marker. */
+/* A bar, or a filled marker. Each mark and each line mixes its series color with
+   the color of the frame, so a pale mark stays opaque. */
 .h-chart-mark {
-  fill: var(--h-cs);
+  fill: color-mix(in srgb, var(--h-cs) var(--h-chart-strength, 100%), var(--h-window));
 }
 
 /* The edge around a marker has the color of the frame, so the marker stands
@@ -2243,18 +2244,16 @@
 }
 
 .h-chart-pt-cross,
-.h-chart-pt-ring {
+.h-chart-pt-ring,
+.h-chart-line {
   fill: none;
-  stroke: var(--h-cs);
+  stroke: color-mix(in srgb, var(--h-cs) var(--h-chart-strength, 100%), var(--h-window));
   stroke-linecap: round;
 }
 
 .h-chart-line {
-  fill: none;
-  stroke: var(--h-cs);
   stroke-width: 2px;
   stroke-linejoin: round;
-  stroke-linecap: round;
 }
 
 .h-chart-grid {
@@ -2272,12 +2271,9 @@
 @media (forced-colors: active) {
   .h-chart-mark,
   .h-chart-line {
+    /* The frame has the color of the system page, and not of the theme. */
+    --h-window: Canvas;
     forced-color-adjust: none;
-  }
-
-  /* The edge of a filled marker has the color of the frame. */
-  .h-chart-pt:where(:not(.h-chart-pt-cross, .h-chart-pt-ring)) {
-    stroke: Canvas;
   }
 
   .h-chart-axis {

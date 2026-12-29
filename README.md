@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.3.0"
+npm install "github:hipony/style#v1.4.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.3.0"
+bun add "github:hipony/style#v1.4.0"
 ```
 
 To change the tag later with npm, write the new tag into your `package.json`, and
@@ -561,6 +561,17 @@ series:
   <circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle>
 </svg>
 ```
+
+To make a mark paler, for example each mark that the reader does not point at, set
+this property on the mark, on the line, or on an ancestor:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-chart-strength` | `100%` | the share of the series color in the color of a mark; the rest is the color of the frame. The value needs its `%` |
+
+With a number that has no unit, the mark loses its series color. A pale mark stays
+opaque, so no line shows through it. Print removes the fill of the frame, so set the
+property to `100%` there.
 
 - A chart that is a direct child of `h-prose` has the width of the text column.
   With `h-wide`, it has the width `--h-code-width`, under the same conditions as

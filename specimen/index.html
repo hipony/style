@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="specimen.css">
     <script src="../dist/theme.js"></script>
     <script src="../dist/chart.js"></script>
+    <script src="../dist/copy.js"></script>
   </head>
   <body class="h-page">
     <header class="h-header h-header-pinned">
@@ -42,6 +43,7 @@
               <li><a href="#prose">Prose</a></li>
               <li><a href="#lists">Lists</a></li>
               <li><a href="#quote">Quote and rule</a></li>
+              <li><a href="#elements">Keys and details</a></li>
             </ol>
             <p class="group">Blocks</p>
             <ol>
@@ -49,8 +51,11 @@
               <li><a href="#diff">Diff</a></li>
               <li><a href="#table">Table</a></li>
               <li><a href="#callout">Callout</a></li>
+              <li><a href="#note">Footnotes</a></li>
+              <li><a href="#figure">Image</a></li>
               <li><a href="#chart">Chart</a></li>
               <li><a href="#tag">Tag chip</a></li>
+              <li><a href="#button">Button</a></li>
             </ol>
             <p class="group">Page frame</p>
             <ol>
@@ -74,7 +79,7 @@
           </nav>
         </div>
 
-        <section class="chapter" data-tiles="4">
+        <section class="chapter" data-tiles="5">
           <h2>Text</h2>
           <p class="lead">The voice of a page: its title, its paragraphs, and the marks inside them.</p>
 
@@ -201,6 +206,55 @@
               </div>
             </div>
           </section>
+
+          <section id="elements" class="entry" data-specimen>
+            <div class="about">
+              <h3>Keys and details</h3>
+              <p><code>h-prose</code></p>
+              <p>A key, a text that the reader opens, and a list of terms. They need no class.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Keys</span> <code>kbd</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>
+                    Press <kbd>Ctrl</kbd> <kbd>K</kbd> to search, <kbd>j</kbd> and <kbd>k</kbd> to move, and <kbd>Esc</kbd>
+                    to close.
+                  </p>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Text that opens</span> <code>details, summary</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <details open>
+                    <summary>An open part</summary>
+                    <p>The triangle points down, and the text starts below the title.</p>
+                  </details>
+                  <details>
+                    <summary>A closed part</summary>
+                    <p>A click on the title opens the text.</p>
+                  </details>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Terms</span> <code>dl, dt, dd</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <dl>
+                    <dt>Display</dt>
+                    <dd>Arapey, for the headings</dd>
+                    <dt>Body</dt>
+                    <dd>Crimson Pro, for the text, with its real italics and a bold weight of its own</dd>
+                    <dt>Label</dt>
+                    <dd>IBM Plex Sans Condensed, for small capitals</dd>
+                  </dl>
+                </article>
+              </div>
+            </div>
+          </section>
         </section>
 
         <section class="chapter" data-tiles="3">
@@ -279,6 +333,29 @@
                       <pre><code><span class="hl-function">npm</span> <span class="hl-string">test</span></code></pre>
                     </li>
                   </ul>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Header</span> <code>h-code-header</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <figure class="h-code" id="twice">
+                    <figcaption class="h-code-header">
+                      <a class="h-anchor" href="#twice" aria-label="Link to this code"></a>
+                      <span class="h-code-name">twice.hpp</span>
+                      <span class="h-code-language">C++</span>
+                      <button class="h-button h-button-small h-code-copy" type="button">Copy</button>
+                      <span class="h-code-live" role="status"></span>
+                    </figcaption>
+                    <pre><code><span class="hl-keyword">template</span> <span class="hl-operator">&lt;</span><span class="hl-keyword">class</span> <span class="hl-type">T</span><span class="hl-operator">&gt;</span>
+<span class="hl-keyword">constexpr</span> <span class="hl-type">T</span> <span class="hl-function">twice</span><span class="hl-punctuation">(</span><span class="hl-type">T</span> <span class="hl-parameter">x</span><span class="hl-punctuation">)</span> <span class="hl-punctuation">{</span> <span class="hl-control">return</span> <span class="hl-parameter">x</span> <span class="hl-operator">*</span> <span class="hl-constant">2</span><span class="hl-punctuation">;</span> <span class="hl-punctuation">}</span></code></pre>
+                  </figure>
+                  <p>Each part of the header is optional. A slide needs only the name.</p>
+                  <figure class="h-code">
+                    <figcaption class="h-code-header"><span class="h-code-name">install.sh</span></figcaption>
+                    <pre><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+                  </figure>
                 </article>
               </div>
             </div>
@@ -748,6 +825,79 @@
                 </article>
               </div>
             </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Flat</span> <code>h-callout-flat</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1.5rem">
+                    <div class="h-callout">
+                      <span class="h-callout-label">Before</span>
+                      <p>The framed form stands beside the flat one.</p>
+                    </div>
+                    <div class="h-callout h-callout-flat">
+                      <span class="h-callout-label">After</span>
+                      <p>Its label and its <strong>text</strong> have the <a href="#callout">same place</a>.</p>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section id="note" class="entry" data-specimen>
+            <div class="about">
+              <h3>Footnotes</h3>
+              <p><code>h-note</code></p>
+              <p>In the margin of a wide window, and below the paragraph in a narrow one.</p>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span>Footnotes</span> <code>h-note, h-note-ref, h-note-number</code></p>
+              <div class="frames frames-row">
+                <figure style="--width: 1440px; --height: 640px; --scale: 0.51">
+                  <div><iframe src="frames/note.html" title="The page note.html, 1440 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>1440 px</figcaption>
+                </figure>
+                <figure style="--width: 390px; --height: 640px; --scale: 0.51">
+                  <div><iframe src="frames/note.html" title="The page note.html, 390 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>390 px</figcaption>
+                </figure>
+              </div>
+              <p class="own-page">Its own page, with the markup: <a href="frames/note.html">frames/note.html</a></p>
+            </div>
+          </section>
+
+          <section id="figure" class="entry" data-specimen>
+            <div class="about">
+              <h3>Image</h3>
+              <p><code>h-figure</code></p>
+              <p>An image with its caption.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Short and long caption</span> <code>h-figure</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <figure class="h-figure">
+                    <svg viewBox="0 0 320 160" width="320" role="img" aria-label="Three squares, each turned more than the one before it" fill="none" stroke="var(--h-text)">
+                      <rect x="30" y="50" width="60" height="60" />
+                      <rect x="130" y="50" width="60" height="60" transform="rotate(22.5 160 80)" />
+                      <rect x="230" y="50" width="60" height="60" transform="rotate(45 260 80)" stroke="var(--h-accent-mark)" />
+                    </svg>
+                    <figcaption>A square turns into a diamond.</figcaption>
+                  </figure>
+                  <figure class="h-figure">
+                    <svg viewBox="0 0 320 160" width="480" role="img" aria-label="Three squares, each turned more than the one before it" fill="none" stroke="var(--h-text)">
+                      <rect x="30" y="50" width="60" height="60" />
+                      <rect x="130" y="50" width="60" height="60" transform="rotate(22.5 160 80)" />
+                      <rect x="230" y="50" width="60" height="60" transform="rotate(45 260 80)" stroke="var(--h-accent-mark)" />
+                    </svg>
+                    <figcaption>
+                      A caption that needs more than one line aligns at the left. A title in it, such as
+                      <em>Notes on the shape of a printed page</em>, is upright.
+                    </figcaption>
+                  </figure>
+                </article>
+              </div>
+            </div>
           </section>
 
           <section id="chart" class="entry" data-specimen>
@@ -1062,6 +1212,30 @@
                 <button class="h-tag-chip h-tag-sky" type="button" aria-pressed="false">button</button>
                 <button class="h-tag-chip h-tag-rose" type="button" aria-pressed="true">pressed</button>
                 <button class="h-tag-chip" type="button" aria-pressed="false">no color</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="button" class="entry" data-specimen>
+            <div class="about">
+              <h3>Button</h3>
+              <p><code>h-button</code></p>
+              <p>An action, on a button or on a link.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Primary, secondary, and disabled</span> <code>h-button-primary</code></p>
+              <div data-example>
+                <button class="h-button h-button-primary" type="button">Go home</button>
+                <a class="h-button" href="#button">All articles</a>
+                <button class="h-button" type="button" disabled>Not now</button>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Small</span> <code>h-button-small</code></p>
+              <div data-example>
+                <button class="h-button h-button-small h-button-primary" type="button">Save</button>
+                <button class="h-button h-button-small" type="button">Copy</button>
+                <button class="h-button h-button-small" type="button">Close <kbd>Esc</kbd></button>
               </div>
             </div>
           </section>

@@ -68,7 +68,12 @@ const INPUTS = [
 ];
 
 const CLASSES = [
+  "h-anchor",
+  "h-button",
+  "h-button-primary",
+  "h-button-small",
   "h-callout",
+  "h-callout-flat",
   "h-callout-label",
   "h-cell-center",
   "h-cell-mark",
@@ -101,6 +106,12 @@ const CLASSES = [
   "h-chart-ref-gap",
   "h-chart-ref-label",
   "h-chart-strip",
+  "h-code",
+  "h-code-copy",
+  "h-code-header",
+  "h-code-language",
+  "h-code-live",
+  "h-code-name",
   "h-contents",
   "h-contents-box",
   "h-contents-label",
@@ -111,12 +122,16 @@ const CLASSES = [
   "h-cs-4",
   "h-cs-5",
   "h-cs-6",
+  "h-figure",
   "h-glow",
   "h-grain",
   "h-header",
   "h-header-pinned",
   "h-header-title",
   "h-letters",
+  "h-note",
+  "h-note-number",
+  "h-note-ref",
   "h-opening",
   "h-page",
   "h-prose",
@@ -167,15 +182,19 @@ const CLASSES = [
 ];
 
 const FILES = [
+  "button.css",
   "callout.css",
   "chart.css",
   "chart.js",
   "code.css",
   "contents.css",
+  "copy.js",
+  "figure.css",
   "fonts.css",
   "grain.webp",
   "header.css",
   "hipony.css",
+  "note.css",
   "page.css",
   "prose.css",
   "scene.css",
@@ -280,7 +299,7 @@ test("hipony.css holds the pinned class names", async () => {
 
 test("each selector of a component layer names a class of the library", async () => {
   const layers = LAYERS.filter((name) => !BASE_LAYERS.includes(name));
-  assert.equal(layers.length, 12);
+  assert.equal(layers.length, 15);
   for (const layer of layers) {
     const lists = selectorLists(await read(layer));
     for (const list of lists) {

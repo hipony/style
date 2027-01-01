@@ -16,6 +16,9 @@ const MINIMUMS = [
   { min: 4.5, tokens: ["text"], on: ["mark-band"] },
   // The reference line of a chart, between its bars.
   { min: 3, tokens: ["text"], on: ["window"] },
+  // The secondary button under the pointer, and the primary button.
+  { min: 4.5, tokens: ["text"], on: ["background", "paper", "paper-edge"] },
+  { min: 4.5, tokens: ["background"], on: ["text", "text-soft"] },
   // The axis and the legend of a chart, the caption, and the meta lines of a diff.
   { min: 4.5, tokens: ["text-second"], on: ["window", "code-fill"] },
   // Comments and punctuation take this color on the bands of a diff.
@@ -103,6 +106,15 @@ for (const [theme, values] of Object.entries(tokens.themes)) {
       return ratio < 4.5 ? [`${theme}: --h-background on --h-${name} is ${ratio.toFixed(2)} to 1, under 4.5 to 1`] : [];
     });
     assert.deepEqual(low, []);
+  });
+
+  // Guards: a pale text on the strong fill of the dark theme.
+  test(`${theme}: the text and the label of a flat callout are readable`, () => {
+    const [ink, label] = theme === "light" ? ["text", "background"] : ["background", "accent-soft"];
+    for (const [text, fill] of [[ink, "accent-soft"], [label, ink]]) {
+      const ratio = contrast(opaque(text), opaque(fill));
+      assert.ok(ratio >= 4.5, `${theme}: --h-${text} on --h-${fill} is ${ratio.toFixed(2)} to 1, under 4.5 to 1`);
+    }
   });
 
   // Guards: a tint that makes the value of a cell hard to read.

@@ -172,7 +172,7 @@ main {
   width: 17rem;
 }
 
-.tile[href="#tag"] .preview {
+.tile:is([href="#tag"], [href="#button"]) .preview {
   display: flex;
   flex-wrap: wrap;
   align-content: center;
@@ -180,7 +180,7 @@ main {
   gap: 0.25rem;
 }
 
-.tile[href="#tag"] .preview > * {
+.tile:is([href="#tag"], [href="#button"]) .preview > * {
   zoom: 1;
 }
 

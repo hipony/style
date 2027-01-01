@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>hipony-style: the footnotes</title>
+    <link rel="stylesheet" href="../../dist/hipony.css">
+    <link rel="stylesheet" href="frame.css">
+    <script src="../../dist/theme.js"></script>
+    <script src="frame.js"></script>
+  </head>
+  <body class="h-page">
+    <main class="h-prose">
+      <h2>Two notes in one text</h2>
+      <p>
+        A printed page puts a remark at its foot<sup class="h-note-ref"><a id="ref-1" href="#note-1">1</a></sup>. The
+        reader sees it with a short look and then returns to the text.
+      </p>
+      <aside class="h-note" id="note-1">
+        <a class="h-note-number" href="#ref-1">1</a>
+        A screen has no foot of a page, so the note stands beside its paragraph. In a narrow window, it stands below.
+      </aside>
+      <p>The next paragraph is short<sup class="h-note-ref"><a id="ref-2" href="#note-2">2</a></sup>.</p>
+      <aside class="h-note" id="note-2"><a class="h-note-number" href="#ref-2">2</a> This note starts below the first one.</aside>
+      <pre class="h-wide"><code><span class="hl-comment">// A wide pane ends before the notes.</span></code></pre>
+      <p>The text goes on.</p>
+    </main>
+  </body>
+</html>

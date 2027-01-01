@@ -118,14 +118,23 @@
   color: var(--h-text-second);
 }
 
-/* The caption keeps the width of the text column below a wide frame. */
+/* The caption keeps the width of the text column below a wide frame. The caption of an
+   image in figure.css has the same type and the same place. Change the two
+   together. */
 .h-chart > :where(figcaption) {
-  max-width: var(--h-measure);
+  width: fit-content;
+  max-width: min(var(--h-measure), 100%);
   margin: 0.5rem auto 0;
   font-family: var(--h-font-body);
   font-size: 1.0625rem;
+  font-style: italic;
   line-height: 1.5;
+  text-wrap: pretty;
   color: var(--h-text-soft);
+}
+
+.h-chart > :where(figcaption) :where(em, i, cite) {
+  font-style: normal;
 }
 
 @media (max-width: 640px) {

@@ -246,3 +246,129 @@
   font-weight: inherit;
   background: none;
 }
+
+/* A key of the keyboard. It is an inline element, so it has this look everywhere
+   in the prose. */
+.h-prose :where(kbd) {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 4px 6px;
+  border: 1px solid var(--h-window-border);
+  border-bottom-width: 3px;
+  background: var(--h-window);
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1;
+  text-align: center;
+  vertical-align: 0.12em;
+  color: var(--h-text);
+}
+
+/* A text that the reader opens. The padding holds the triangle, so the text
+   starts below the title. */
+.h-prose :where(details):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin: 0 0 var(--h-block);
+  padding-left: 1.25em;
+  color: var(--h-text-soft);
+}
+
+.h-prose :where(details > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  position: relative;
+  list-style: none;
+  color: var(--h-text);
+  cursor: pointer;
+}
+
+/* Safari draws its marker with this pseudo-element. */
+.h-prose :where(details > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::-webkit-details-marker {
+  display: none;
+}
+
+.h-prose :where(details[open] > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin-bottom: 0.375rem;
+}
+
+.h-prose :where(details > :last-child:not(summary)):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  margin-bottom: 0;
+}
+
+/* The triangle points right, and it points down when the text is open. Its middle is
+   the middle of the x-height, as for the diamond of a list. */
+.h-prose :where(details > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5lh + 0.1em - 0.28em);
+  left: -1.1em;
+  width: 0.44em;
+  height: 0.56em;
+  background: var(--h-text-second);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  print-color-adjust: exact;
+}
+
+.h-prose :where(details[open] > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::before {
+  rotate: 90deg;
+}
+
+@media (hover: hover) {
+  .h-prose :where(details > summary:hover):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+    text-decoration-line: underline;
+    text-decoration-color: var(--h-link-mark);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .h-prose :where(details > summary:hover):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::before {
+    background: var(--h-text);
+  }
+}
+
+.h-prose :where(details > summary:focus-visible):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  outline: 1px solid var(--h-text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .h-prose :where(details > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::before {
+    transition: rotate 200ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .h-prose :where(details > summary):where(:not(.h-prose :is(li, blockquote, .h-callout) *))::before {
+    background: CanvasText;
+  }
+}
+
+/* A list of terms in two columns. A page can put each pair in a <div>. The
+   selector names the prose twice: a <dl> that is the prose itself keeps the style
+   of the page. */
+.h-prose :where(dl):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  display: grid;
+  grid-template-columns: fit-content(12rem) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+}
+
+.h-prose :where(.h-prose dl > div):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  display: contents;
+}
+
+.h-prose :where(.h-prose dl > dt, .h-prose dl > div > dt):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  grid-column: 1;
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--h-text-second);
+}
+
+.h-prose :where(.h-prose dl > dd, .h-prose dl > div > dd):where(:not(.h-prose :is(li, blockquote, .h-callout) *)) {
+  grid-column: 2;
+  margin: 0;
+}

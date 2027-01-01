@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.6.0"
+npm install "github:hipony/style#v1.7.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.6.0"
+bun add "github:hipony/style#v1.7.0"
 ```
 
 To change the tag later with npm, write the new tag into your `package.json`, and
@@ -60,20 +60,24 @@ declares them.
 | `fonts.css` | the font faces; their files are in `fonts/`, each family with its license text |
 | `tokens.css` | the color tokens of both themes, the type roles, and the sizes, as `--h-*` custom properties |
 | `prose.css` | the text of a page: the classes `h-prose`, `h-title`, `h-rule`, and `h-letters` |
-| `code.css` | inline code, code panes, color swatches, and the token and diff line classes `hl-*` |
+| `code.css` | inline code, code panes, their header, color swatches, and the token and diff line classes `hl-*`: the classes `h-code`, `h-code-*`, and `h-anchor` |
 | `table.css` | the table in its box: the classes `h-table-box`, `h-table-dense`, `h-cell-right`, `h-cell-center`, and `h-cell-mark` |
-| `callout.css` | the frame with a label: the classes `h-callout` and `h-callout-label` |
+| `callout.css` | the frame with a label: the classes `h-callout`, `h-callout-flat`, and `h-callout-label` |
 | `page.css` | the background of a page: the class `h-page` |
 | `header.css` | the header bar and the theme toggle: the classes `h-header`, `h-header-title`, `h-header-pinned`, `h-theme-toggle`, and `h-theme-square` |
 | `contents.css` | the contents list: the classes `h-contents`, `h-contents-box`, `h-contents-label`, and `h-contents-sub` |
 | `sigil.css` | two decorations: the sigil, with the classes `h-sigil` and `h-sigil-*`, and the glow, with the class `h-glow`; the class `h-opening` unfolds them |
 | `spinner.css` | the loading spinner: the class `h-spinner` |
 | `scene.css` | the background behind the content: the classes `h-grain`, `h-square`, `h-square-solid`, and `h-veil` |
+| `note.css` | the footnotes: the classes `h-note`, `h-note-ref`, and `h-note-number` |
+| `figure.css` | an image with its caption: the class `h-figure` |
 | `chart.css` | the frame, the legend, and the marks of a chart in inline SVG: the classes `h-chart`, `h-chart-*`, and `h-cs-1` to `h-cs-6` |
 | `tag.css` | the chip that names a tag: the classes `h-tag-chip` and `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` |
+| `button.css` | the button: the classes `h-button`, `h-button-primary`, and `h-button-small` |
 | `grain.webp` | the tile of the paper grain; a page loads it only when `h-grain` shows |
 | `theme.js` | the script that switches and stores the theme |
 | `chart.js` | the highlight of a chart column; see [Chart](#chart) |
+| `copy.js` | the copy button of a code pane; see [Code](#code) |
 | `tokens.json` | the color tokens of both themes as hex values, and the class names of highlighted code |
 | `t3code/magnolia.json` | the theme for T3 Code, see [T3 Code theme](#t3-code-theme) |
 
@@ -85,9 +89,9 @@ applies in both themes, because the selectors of the library have no
 specificity.
 
 If you import the split files, keep the order of `hipony.css`: `fonts.css`,
-`tokens.css`, `prose.css`, `code.css`, `table.css`, `callout.css`, `page.css`,
-`header.css`, `contents.css`, `sigil.css`, `spinner.css`, `scene.css`,
-`chart.css`, `tag.css`. A later file can override a rule of an earlier file.
+`tokens.css`, `prose.css`, `button.css`, `code.css`, `table.css`, `callout.css`,
+`page.css`, `header.css`, `contents.css`, `sigil.css`, `spinner.css`, `scene.css`,
+`note.css`, `figure.css`, `chart.css`, `tag.css`. A later file can override a rule of an earlier file.
 
 ## Components
 
@@ -96,17 +100,24 @@ component, so the library does not change the rest of your page.
 
 | Class | Element | Purpose |
 |---|---|---|
-| `h-prose` | a container, for example `<main>` or `<article>` | sets the body text, and styles the headings, links, bold text, lists, quotes, section rules, and code in it |
+| `h-prose` | a container, for example `<main>` or `<article>` | sets the body text, and styles the headings, links, bold text, lists, quotes, section rules, keys, details, terms, and code in it |
 | `h-title` | `<h1>` | the title of a page, inside or outside `h-prose` |
 | `h-rule` | `<hr>` | the section rule outside `h-prose`; in `h-prose`, each `<hr>` has this look without the class |
 | `h-letters` | `<ol>` | a list whose entries have the letters a, b, c, inside or outside `h-prose` |
-| `h-wide` | `<pre>` or `h-chart` in `h-prose` | a code pane or a chart that is wider than the text column |
+| `h-wide` | `<pre>`, `h-code`, `h-figure`, or `h-chart` in `h-prose` | a code pane, an image, or a chart that is wider than the text column |
+| `h-code` | `<figure>` around one `<pre>` | a code pane with a header |
+| `h-code-header` | `<figcaption>`, the first child of `h-code` | the row above the pane |
+| `h-code-name`, `h-code-language` | `<span>` in `h-code-header` | the name of the file, and its language |
+| `h-code-copy` | `h-button` in `h-code-header` | copies the code; it needs `copy.js` |
+| `h-code-live` | `<span>` in `h-code-header` | the line in which a screen reader hears the result of a copy |
+| `h-anchor` | `<a>` in `h-code-header` | a link to the block, in the left margin |
 | `h-swatch` | `<code>` | a color name with a diamond of the color `--h-swatch` before it |
 | `h-table-box` | `<div>` around one `<table>` | styles the table, and scrolls when the table is too wide |
 | `h-table-dense` | `<table>` in `h-table-box` | tight cells and smaller text, for many columns or rows |
 | `h-cell-right`, `h-cell-center` | `<th>` or `<td>` in `h-table-box` | aligns a cell |
 | `h-cell-mark` | `<th>` or `<td>` in `h-table-box` | marks a cell with a tint |
 | `h-callout` | `<div>` | a frame around a remark, inside or outside `h-prose` |
+| `h-callout-flat` | `h-callout` | a callout with a solid fill, which stands out among framed ones |
 | `h-callout-label` | `<span>`, the first child of `h-callout` | the word in the top line of the frame |
 | `h-page` | `<body>` | the page background with the paper wash, the focus outline, and the selection color |
 | `h-header` | `<header>` | the bar at the top of a page |
@@ -128,6 +139,10 @@ component, so the library does not change the rest of your page.
 | `h-square` | `<div>` | the outline of a square that drifts slowly |
 | `h-square-solid` | `h-square` | fills the square with the text color |
 | `h-veil` | `<div>` | a band that softens the scene behind the text |
+| `h-note-ref` | `<sup>` around one `<a>` | the mark of a footnote in the text |
+| `h-note` | `<aside>` in `h-prose`, after the block with the mark | the footnote |
+| `h-note-number` | `<a>` or `<span>`, the first child of `h-note` | the number of the footnote, and the way back to the text |
+| `h-figure` | `<figure>` around an image | an image with its caption, inside or outside `h-prose` |
 | `h-chart` | `<figure>` | a chart with its caption, inside or outside `h-prose` |
 | `h-chart-beside` | `h-chart` | a chart with the legend at the right of the strip at every width |
 | `h-chart-frame` | `<div>` in `h-chart` | the frame around the legend and the strip |
@@ -153,6 +168,9 @@ component, so the library does not change the rest of your page.
 | `h-chart-focus`, `h-chart-dim` | set by `chart.js` | a chart with a selected column, and a mark or a label outside this column |
 | `h-tag-chip` | `<span>` or `<button>` | a chip that names a tag |
 | `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` | `h-tag-chip` or `h-cell-mark` | the color of the chip or of the tint |
+| `h-button` | `<button>` or `<a>` | an action |
+| `h-button-primary` | `h-button` | the main action of a page |
+| `h-button-small` | `h-button` | a small control, for example in the header of a block |
 | `hl-*` | `<span>` in `<pre><code>` | a token or a line of highlighted code, inside or outside `h-prose` |
 
 Each rule of the library has the specificity of one class. To override a rule,
@@ -187,8 +205,25 @@ main {
 
 A block of text has the space `--h-block` below it, also inside a `<div>` or a
 `<section>`. Inside a list item, a quote, or a callout, a heading, a paragraph, a
-quote, and a `<pre>` keep the style of the browser. Lists keep their marks there,
-and a section rule keeps its asterisks.
+quote, a `<details>`, a `<dl>`, and a `<pre>` keep the style of the browser. Lists
+keep their marks there, a section rule keeps its asterisks, and a `<kbd>` keeps its
+look.
+
+These elements need no class either:
+
+```html
+<p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> to search.</p>
+<details>
+  <summary>A title that opens the text</summary>
+  <p>The text.</p>
+</details>
+<dl>
+  <dt>Term</dt>
+  <dd>Its text, in the second column</dd>
+</dl>
+```
+
+A pair of a `<dl>` can stand in a `<div>`.
 
 Set these properties on the prose or on an ancestor:
 
@@ -217,6 +252,37 @@ content beside the column, because the pane covers it.
 <pre class="h-wide"><code><span class="hl-keyword">fn</span> <span class="hl-function">main</span><span class="hl-punctuation">()</span></code></pre>
 <p>The accent is <code class="h-swatch" style="--h-swatch: #ff90bc">#ff90bc</code>.</p>
 ```
+
+A header above the pane gives the name of a file. Each part of the header is
+optional. For example, a slide can show only the name.
+
+```html
+<figure class="h-code" id="twice">
+  <figcaption class="h-code-header">
+    <a class="h-anchor" href="#twice" aria-label="Link to this code"></a>
+    <span class="h-code-name">twice.hpp</span>
+    <span class="h-code-language">C++</span>
+    <button class="h-button h-button-small h-code-copy" type="button">Copy</button>
+    <span class="h-code-live" role="status"></span>
+  </figcaption>
+  <pre><code>...</code></pre>
+</figure>
+```
+
+For a wide pane, write `h-wide` on the figure. The anchor hangs 32 px into the left
+margin of the text.
+
+The copy button needs the script `copy.js`. Without the script, leave the button
+out, because it does nothing. Load the script once. It also serves a pane that
+enters the page later.
+
+```html
+<script src="node_modules/hipony-style/dist/copy.js"></script>
+```
+
+In a project with a bundler, write `import "hipony-style/copy.js"`. The button shows
+"Copied" for 1.5 seconds. It shows "Not copied" when the browser gives no access to
+the clipboard, for example on a page over plain HTTP.
 
 The token classes are `hl-comment`, `hl-keyword`, `hl-control`, `hl-operator`,
 `hl-string`, `hl-escape`, `hl-constant`, `hl-function`, `hl-type`,
@@ -312,6 +378,19 @@ The label comes first. Each other block is a direct child of the callout.
 </div>
 ```
 
+With the class `h-callout-flat`, the callout has a solid pink fill. Its label and its text
+have the same place as in a framed callout, so the two forms line up in one row.
+
+```html
+<div class="h-callout h-callout-flat">
+  <span class="h-callout-label">Result</span>
+  <p>The one remark that must not be missed.</p>
+</div>
+```
+
+Write only text in a flat callout. Highlighted code, a table, and a chart have colors
+that are hard to read on the fill, so put them in a framed callout.
+
 To name the entries of a list, for example the alternatives of a decision, use
 `h-letters`. The browser writes the letters.
 
@@ -329,7 +408,7 @@ Set this property on the callout or on an ancestor:
 
 | Property | Default | Meaning |
 |---|---|---|
-| `--h-callout-line` | `var(--h-text-second)` | the color of the frame line; the label and its band keep their colors |
+| `--h-callout-line` | `var(--h-text-second)` | the color of the frame line; the label and its band keep their colors. A flat callout does not read it |
 
 ### Page and header
 
@@ -559,6 +638,42 @@ must fit into that width. If they do not, the veil can show a hard edge.
 Below a window width of 700 px, the veil covers the full width and has no soft
 edge. Only `--h-veil-top` applies there.
 
+### Footnotes
+
+```html
+<p>The first computer<sup class="h-note-ref"><a id="ref-1" href="#note-1">1</a></sup> was a person.</p>
+<aside class="h-note" id="note-1"><a class="h-note-number" href="#ref-1">1</a> The word is older than the machine.</aside>
+```
+
+Write the note directly after the block that holds its mark, as a child of `h-prose`. For a
+mark in a list, write the note after the list.
+
+In a window of at least 1412 px, the note stands in the right margin, past the code
+width. It starts beside the last line of its block. When two notes are close together, the
+second one starts below the first one. In a narrower window and in print, the note
+stands below its block. No script is necessary.
+
+The place in the margin needs a centered text column with the default widths. On a page
+with a panel at the right, a note can cover the panel. Such a page needs its own rule
+for `h-note`: `float: none`, `width: auto`, and its own margins.
+
+### Image
+
+```html
+<figure class="h-figure">
+  <img src="engine.png" alt="A drawing of the machine" width="1200" height="800">
+  <figcaption>The machine in <em>Sketch of the Analytical Engine</em>.</figcaption>
+</figure>
+```
+
+The image stands in the center. It keeps its own size, and it shrinks when it is wider
+than the figure. A caption of one line is centered, and a longer one aligns at the left.
+The caption is in italics, so `em`, `i`, and `cite` in it are upright. The caption of a
+chart has the same look.
+
+With `h-wide`, the figure has the code width, and the caption keeps the width of the
+text column.
+
 ### Chart
 
 The library sets the colors, the strokes, and the fonts of a chart. It does not
@@ -764,6 +879,17 @@ a class of your own.
 Each tag color has a contrast of at least 4.5 to 1 on its chip, over
 `--h-background` and over `--h-paper`. At the dark edge of the paper wash of
 `h-page` (`--h-paper-edge`), the light theme goes down to 4.09 to 1.
+
+### Button
+
+```html
+<button class="h-button h-button-primary" type="button">Save</button>
+<a class="h-button" href="/">All articles</a>
+<button class="h-button h-button-small" type="button">Close <kbd>Esc</kbd></button>
+```
+
+Use one primary button for the main action of a page. The attribute `disabled`
+makes a `<button>` faint. A link has no disabled state.
 
 ### Loops
 

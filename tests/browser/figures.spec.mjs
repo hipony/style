@@ -979,3 +979,66 @@ test.describe("a chip in forced colors", () => {
     expect((await chipColors(page))[0][1]).toBe(system);
   });
 });
+
+const caption = (text) => `<figcaption>${text}</figcaption>`;
+const LONG = "A caption with many words, which needs more than one line in a column of this width. ".repeat(2);
+
+// Guards: a short caption at the left, centered lines in a long one, and a caption of
+// a chart that differs from the caption of an image.
+for (const kind of ["h-figure", "h-chart"]) {
+  test(`a caption of one line in ${kind} is centered, and a longer one aligns at the left`, async ({ page }) => {
+    const figure = (text) => `<figure class="${kind}"><div>.</div>${caption(text)}</figure>`;
+    await openMarkup(page, `<div class="h-prose" style="width: 672px">${figure("Short")}${figure(LONG)}</div>`);
+    const [short, long] = await page.locator("figure").evaluateAll((figures) =>
+      figures.map((element) => {
+        const box = element.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(element.querySelector("figcaption"));
+        const lines = [...text.getClientRects()];
+        return {
+          left: lines[0].left - box.left,
+          right: box.right - lines[0].right,
+          lefts: lines.map((line) => Math.round(line.left - box.left)),
+          style: getComputedStyle(element.querySelector("figcaption")).fontStyle,
+        };
+      }),
+    );
+    expect(short.left).toBeGreaterThan(200);
+    expect(short.left).toBeCloseTo(short.right, 0);
+    expect(long.lefts.length).toBeGreaterThan(1);
+    expect(long.lefts.every((left) => left === long.lefts[0])).toBe(true);
+    expect(long.lefts[0]).toBeLessThan(10);
+    expect([short.style, long.style]).toEqual(["italic", "italic"]);
+  });
+
+  test(`a title in the caption of ${kind} is upright`, async ({ page }) => {
+    await openMarkup(page, `<figure class="${kind}">${caption("<em>a</em> <i>b</i> <cite>c</cite>")}</figure>`);
+    const styles = await page.locator("figcaption > *").evaluateAll((titles) => titles.map((title) => getComputedStyle(title).fontStyle));
+    expect(styles).toEqual(["normal", "normal", "normal"]);
+  });
+}
+
+// Guards: an image that grows to the column, one that leaves it, and a wrong shape.
+test("an image stands in the center, keeps its size, and shrinks to the figure", async ({ page }) => {
+  const image = (width, height) => `<img width="${width}" height="${height}" alt="" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'/>">`;
+  const figure = (content) => `<figure class="h-figure">${content}</figure>`;
+  await openMarkup(page, `<div style="width: 600px">${figure(image(200, 100))}${figure(image(1200, 300))}${figure(`<a href="#">${image(1200, 300)}</a>`)}</div>`);
+  const boxes = await page.locator("img").evaluateAll((images) =>
+    images.map((element) => {
+      const { left, width, height } = element.getBoundingClientRect();
+      return { left: left - element.closest("figure").getBoundingClientRect().left, width, height };
+    }),
+  );
+  expect(boxes).toEqual([
+    { left: 200, width: 200, height: 100 },
+    { left: 0, width: 600, height: 150 },
+    { left: 0, width: 600, height: 150 },
+  ]);
+});
+
+// Guards: a caption across the whole code width.
+test("the caption of a wide figure keeps the width of the text column", async ({ page }) => {
+  await openMarkup(page, `<div class="h-prose" style="width: 672px; margin: 0 auto"><figure class="h-figure h-wide">${caption(LONG.repeat(3))}</figure></div>`);
+  const widths = await page.evaluate(() => ["figure", "figcaption"].map((name) => document.querySelector(name).getBoundingClientRect().width));
+  expect(widths).toEqual([960, 672]);
+});

@@ -1,0 +1,88 @@
+/* A footnote. It follows the block that holds its reference. In a narrow window and
+   in print, it stands below this block. In a wide window, it stands in the right
+   margin. */
+
+/* The mark takes no line height, so its line stays as high as the others. */
+.h-note-ref {
+  position: relative;
+  top: -0.6em;
+  margin-left: 0.08em;
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 0.6em;
+  font-style: normal;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+/* The color marks the link, so the underline shows only on hover and focus. */
+.h-note-ref > :where(a) {
+  color: var(--h-link-mark);
+  text-decoration-line: none;
+}
+
+/* The padding is the column of the number. */
+.h-note {
+  position: relative;
+  margin: 0 0 var(--h-block);
+  padding-left: 1.25rem;
+  font-family: var(--h-font-body);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--h-text-second);
+}
+
+.h-note > :where(:last-child) {
+  margin-bottom: 0;
+}
+
+.h-note :where(em, i, cite) {
+  font-style: normal;
+}
+
+.h-note-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 0.68em;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--h-link-mark);
+  text-decoration-line: none;
+}
+
+.h-note-ref > :where(a:hover, a:focus-visible),
+.h-note-number:where(a:hover, a:focus-visible) {
+  text-decoration-line: underline;
+}
+
+.h-note-ref > :where(a:focus-visible),
+.h-note-number:where(:focus-visible) {
+  outline: 1px solid var(--h-text);
+  outline-offset: 2px;
+}
+
+/* In the margin, the note is a float that stands past the code width, so a wide pane
+   leaves it free. The negative margin is wider than the note, so the text beside it
+   does not move. Two close notes stack, because each one clears the one before it.
+
+   The top margin lifts the note by the space below its block and by one line of the
+   text. So the note starts beside the last line of the block. The bottom margin gives
+   the same length back, and adds the gap to the next note.
+
+   The margin has space for the note from a window width of 87rem. The 20px are for a
+   scroll bar, as for the rail of contents.css. */
+@media screen and (min-width: calc(87rem + 20px)) {
+  .h-note {
+    float: right;
+    clear: right;
+    width: 12rem;
+    box-sizing: border-box;
+    margin-top: calc(-1 * var(--h-block) - 1.75rem);
+    margin-right: calc((100% - var(--h-code-width)) / 2 - 13.5rem);
+    margin-bottom: calc(var(--h-block) + 2.5rem);
+  }
+}

@@ -14,7 +14,7 @@ async function reports(code, name = "sample.css") {
 test("the source stylesheets have no lint finding", async () => {
   const { results } = await stylelint.lint({ files: "src/**/*.css", cwd: ROOT });
   const findings = results.flatMap(({ source, warnings }) => warnings.map(({ line, text }) => `${source}:${line}: ${text}`));
-  assert.equal(results.length, 16);
+  assert.equal(results.length, 19);
   assert.deepEqual(findings, []);
 });
 

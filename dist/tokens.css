@@ -172,8 +172,8 @@
 :where(:root) {
   /* The width of the text column: about 70 characters of the body text.
      A media query or a container query cannot read a token, so the queries in
-     code.css, table.css, contents.css, scene.css, and chart.css assume the
-     default widths. Change them together. */
+     code.css, table.css, contents.css, scene.css, chart.css, and note.css
+     assume the default widths. Change them together. */
   --h-measure: 42rem;
   /* The width of a code pane or a chart that is wider than the text column. */
   --h-code-width: min(60rem, 100vw - 32px);

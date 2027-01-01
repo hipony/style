@@ -23,6 +23,7 @@ const LAYER_CSS = {
   "fonts.css": (fonts) => fonts.css,
   "tokens.css": async () => [colorsCss(colors, palette), await sourceCss("type.css"), await sourceCss("sizes.css")].join("\n"),
   "prose.css": () => sourceCss("prose.css"),
+  "button.css": () => sourceCss("button.css"),
   "code.css": () => sourceCss("code.css"),
   "table.css": () => sourceCss("table.css"),
   "callout.css": () => sourceCss("callout.css"),
@@ -32,6 +33,8 @@ const LAYER_CSS = {
   "sigil.css": () => sourceCss("sigil.css"),
   "spinner.css": () => sourceCss("spinner.css"),
   "scene.css": () => sourceCss("scene.css"),
+  "note.css": () => sourceCss("note.css"),
+  "figure.css": () => sourceCss("figure.css"),
   "chart.css": () => sourceCss("chart.css"),
   "tag.css": () => sourceCss("tag.css"),
 };
@@ -40,7 +43,7 @@ const LAYER_CSS = {
 export const LAYERS = Object.keys(LAYER_CSS);
 
 // The files of dist/ that are copies from src/.
-const COPIES = ["theme.js", "chart.js", "grain.webp"];
+const COPIES = ["theme.js", "chart.js", "copy.js", "grain.webp"];
 
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 

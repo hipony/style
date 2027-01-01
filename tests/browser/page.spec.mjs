@@ -15,6 +15,7 @@ test.use({ colorScheme: "light", viewport: DESKTOP });
 const FRAMES = {
   header: { height: 120, widths: [390, 640, 641, 1440] },
   contents: { height: 900, widths: [390, 1411, 1412, 1440] },
+  note: { height: 700, widths: [390, 1411, 1412, 1440] },
   scene: { height: 900, widths: [390, 699, 700, 1440] },
 };
 
@@ -364,5 +365,91 @@ test.describe("forced colors", () => {
       };
     });
     expect(colors.drawn).toEqual([colors.text, colors.text, colors.text]);
+  });
+});
+
+test.describe("footnotes", () => {
+  const WIDE = { width: 1412, height: 900 };
+  const LONG = "A remark that needs many lines in the narrow column of the margin. ".repeat(4);
+  const mark = (n) => `<sup class="h-note-ref"><a href="#n${n}">${n}</a></sup>`;
+  const note = (n, text) => `<aside class="h-note" id="n${n}"><a class="h-note-number" href="#">${n}</a> ${text}</aside>`;
+  const text = (notes) => `
+    <main class="h-prose" style="max-width: 42rem; margin: 0 auto">
+      <p id="first">${"A paragraph with several lines. ".repeat(8)}${mark(1)}</p>${notes ? note(1, LONG) : ""}
+      <p id="second">A short paragraph.${mark(2)}</p>${notes ? note(2, "Short.") : ""}
+      <div style="height: 400px"></div>
+      <h2 id="heading">A heading</h2>
+      <p id="third">A third paragraph.${mark(3)}</p>${notes ? note(3, "Before a heading.") : ""}
+      <h2 id="last">Another heading</h2>
+      <pre class="h-wide" id="pane">code</pre>
+    </main>`;
+  const boxesOf = (page, ids) =>
+    page.evaluate(
+      (names) =>
+        names.map((id) => {
+          const { left, right, top, bottom } = document.getElementById(id).getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      ids,
+    );
+  const BLOCKS = ["first", "second", "heading", "third", "last", "pane"];
+
+  // Guards: a note that a wide pane covers, one that the window cuts off, and a
+  // note that starts far from its paragraph.
+  test("in a wide window, a note stands past the code width, beside the last line of its block", async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await openMarkup(page, `<style>body { margin: 0 }</style>${text(true)}`);
+    const [first, third, pane, n1, n3] = await boxesOf(page, ["first", "third", "pane", "n1", "n3"]);
+    for (const [box, block] of [[n1, first], [n3, third]]) {
+      expect(box.right - box.left).toBeCloseTo(192, 0);
+      expect(box.left - pane.right).toBeCloseTo(24, 0);
+      expect(box.top).toBeGreaterThan(block.bottom - 36);
+      expect(box.top).toBeLessThan(block.bottom - 20);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(WIDE.width);
+  });
+
+  // Guards: a float that moves the text beside it or the blocks below it.
+  test("in a wide window, the notes do not move the text", async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await openMarkup(page, text(false));
+    const plain = await boxesOf(page, BLOCKS);
+    await openMarkup(page, text(true));
+    expect(await boxesOf(page, BLOCKS)).toEqual(plain);
+  });
+
+  // Guards: a note that covers another one.
+  test("the second of two close notes starts below the first one", async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await openMarkup(page, text(true));
+    const [second, n1, n2] = await boxesOf(page, ["second", "n1", "n2"]);
+    expect(n1.bottom).toBeGreaterThan(second.bottom);
+    expect(n2.top - n1.bottom).toBeCloseTo(12, 0);
+  });
+
+  // Guards: a note in the margin of a window or a sheet with no space for it.
+  for (const [name, width, media] of [["one pixel narrower", 1411, "screen"], ["in print", 1440, "print"]]) {
+    test(`${name}, a note stands below its block with its number in a column`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ media });
+      await openMarkup(page, text(true));
+      const [first, second, n1] = await boxesOf(page, ["first", "second", "n1"]);
+      expect([n1.left, n1.right]).toEqual([first.left, first.right]);
+      expect(n1.top).toBeGreaterThanOrEqual(first.bottom);
+      expect(second.top).toBeGreaterThan(n1.bottom);
+      const lefts = await page.locator("#n1").evaluate((element) => {
+        const words = document.createRange();
+        words.selectNodeContents(element.lastChild);
+        return [...words.getClientRects()].map(({ left }) => Math.round(left - element.getBoundingClientRect().left));
+      });
+      expect(new Set(lefts)).toEqual(new Set([20]));
+    });
+  }
+
+  // Guards: a mark that makes its line higher than the other lines.
+  test("a mark does not change the height of its line", async ({ page }) => {
+    await openMarkup(page, `<div class="h-prose"><p id="plain">Text</p><p id="marked">Text${mark(1)}</p></div>`);
+    const [plain, marked] = await boxesOf(page, ["plain", "marked"]);
+    expect(marked.bottom - marked.top).toBe(plain.bottom - plain.top);
   });
 });

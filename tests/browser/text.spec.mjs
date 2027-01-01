@@ -145,7 +145,7 @@ test.describe("print", () => {
     });
 
     // check
-    expect(printed).toEqual({ blocks: 19, cutOff: 0, markers: 8, shownMarkers: 8 });
+    expect(printed).toEqual({ blocks: 21, cutOff: 0, markers: 8, shownMarkers: 8 });
   });
 
   test("the marks that are backgrounds print by default", async ({ page }) => {
@@ -594,5 +594,244 @@ test("a letter list marks its entries with letters, and a nested list keeps its 
     nestedIndent: "40px",
     nestedMark: "400",
     diamond: '""',
+  });
+});
+
+const DETAILS = "<details><summary>Title</summary><p>Text</p></details>";
+const triangle = (locator) =>
+  locator.evaluate((element) => {
+    const { width, backgroundColor, rotate } = getComputedStyle(element, "::before");
+    return { width: parseFloat(width), backgroundColor, rotate };
+  });
+
+// Guards: an open and a closed part that look the same, a text under the
+// triangle, and the marker of the browser beside the triangle.
+test("a triangle before the title of a details element turns when the text opens", async ({ page }) => {
+  // set up: a closed and an open part
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openMarkup(page, `<div class="h-prose">${DETAILS}${DETAILS.replace("<details", "<details open")}</div>`);
+
+  // act
+  const [closed, opened] = [0, 1].map((index) => page.locator("summary").nth(index));
+  const marker = await closed.evaluate((element) => getComputedStyle(element).listStyleType);
+  const lefts = await page.locator("details").nth(1).evaluate((part) =>
+    [...part.children].map((child) => {
+      const text = document.createRange();
+      text.selectNodeContents(child);
+      return text.getBoundingClientRect().left;
+    }),
+  );
+
+  // check
+  expect((await triangle(closed)).width).toBeGreaterThan(5);
+  expect((await triangle(closed)).rotate).toBe("none");
+  expect((await triangle(opened)).rotate).toBe("90deg");
+  expect(marker).toBe("none");
+  expect(lefts[0]).toBe(lefts[1]);
+});
+
+// Guards: a space at the end of an open part that adds to the space below it.
+test("the text below a details element starts one block space after it", async ({ page }) => {
+  await openMarkup(page, `<div class="h-prose">${DETAILS.replace("<details", "<details open")}<p id="next">Next</p></div>`);
+  const gap = await page.evaluate(() => {
+    const bottom = document.querySelector("details p").getBoundingClientRect().bottom;
+    return document.querySelector("#next").getBoundingClientRect().top - bottom;
+  });
+  expect(gap).toBeCloseTo(21, 0);
+});
+
+// Guards: a text below its term, a pair in a <div> that takes one cell of the grid,
+// and a second text in the column of the terms.
+test("a definition list has two columns, with and without groups", async ({ page }) => {
+  // set up: the same list in both forms, the second term with two texts
+  const pairs = ["<dt>Font</dt><dd>Arapey</dd>", "<dt>Sizes</dt><dd>30 px</dd><dd>25 px</dd>"];
+  const groups = pairs.map((pair) => `<div>${pair}</div>`).join("");
+  await openMarkup(page, `<div class="h-prose"><dl>${pairs.join("")}</dl><dl>${groups}</dl></div>`);
+
+  // act: the place of each term and each text in its list
+  const [plain, grouped] = await page.locator("dl").evaluateAll((lists) =>
+    lists.map((list) => {
+      const box = list.getBoundingClientRect();
+      return [...list.querySelectorAll("dt, dd")].map((element) => {
+        const { left, top } = element.getBoundingClientRect();
+        return { left: left - box.left, top: Math.round(top - box.top) };
+      });
+    }),
+  );
+
+  // check
+  expect(grouped).toEqual(plain);
+  const [term, text, secondTerm, secondText, thirdText] = plain;
+  expect(Math.abs(text.top - term.top)).toBeLessThan(16);
+  expect([term.left, secondTerm.left]).toEqual([0, 0]);
+  expect(text.left).toBeGreaterThan(24);
+  expect([secondText.left, thirdText.left]).toEqual([text.left, text.left]);
+  expect(thirdText.top).toBeGreaterThan(secondText.top);
+});
+
+// Guards: a long term that pushes the texts out of the page of a phone.
+test("a long term of a definition list wraps", async ({ page }) => {
+  const terms = ["The number of compilers in the comparison", "compiler".repeat(8)];
+  const pairs = terms.map((term) => `<dt>${term}</dt><dd>Four of them, each in its newest version</dd>`).join("");
+  await openMarkup(page, `<div class="h-prose" style="width: 358px"><dl>${pairs}</dl></div>`);
+  const list = await page.locator("dl").evaluate((element) => ({
+    overflow: element.scrollWidth - element.clientWidth,
+    terms: [...element.querySelectorAll("dt")].map((term) => term.getBoundingClientRect().width),
+  }));
+  expect(list.overflow).toBe(0);
+  for (const width of list.terms) expect(width).toBeLessThanOrEqual(192);
+});
+
+// Guards: a rule for a block that also changes the blocks of an item, a quote, or
+// a callout, and a key that loses its look there.
+test("only a key has its look in a list item, a quote, and a callout", async ({ page }) => {
+  const content = `${DETAILS}<dl><dt>Term</dt><dd>Text</dd></dl><kbd>K</kbd>`;
+  await openMarkup(
+    page,
+    `<div class="h-prose"><ul><li>${content}</li></ul><blockquote>${content}</blockquote><div class="h-callout">${content}</div></div>`,
+  );
+  const valuesOf = (selector, name) =>
+    page.locator(selector).evaluateAll((elements, key) => elements.map((element) => getComputedStyle(element)[key]), name);
+  expect(await valuesOf("dl", "display")).toEqual(["block", "block", "block"]);
+  expect(await valuesOf("dt", "textTransform")).toEqual(["none", "none", "none"]);
+  expect(await valuesOf("summary", "display")).toEqual(["list-item", "list-item", "list-item"]);
+  expect(await valuesOf("summary", "listStyleType")).toEqual(Array(3).fill("disclosure-closed"));
+  expect(await valuesOf("kbd", "borderBottomWidth")).toEqual(["3px", "3px", "3px"]);
+});
+
+// Guards: a marker that the browser drops with the background.
+test.describe("forced colors, details", () => {
+  test.use({ contextOptions: { forcedColors: "active" } });
+
+  test("the triangle of a details element has the system text color", async ({ page }) => {
+    await openMarkup(page, `<div class="h-prose">${DETAILS}</div><i style="forced-color-adjust: none; color: CanvasText"></i>`);
+    const text = await page.locator("i").evaluate((element) => getComputedStyle(element).color);
+    expect((await triangle(page.locator("summary"))).backgroundColor).toBe(text);
+  });
+});
+
+const HEADED = (parts, kind = "") =>
+  `<figure class="h-code${kind}"><figcaption class="h-code-header">${parts}</figcaption><pre><code>x</code></pre></figure>`;
+const CODE_NAME = '<span class="h-code-name">a.js</span>';
+const ANCHOR = '<a class="h-anchor" href="#a" aria-label="Link"></a>';
+
+// Guards: an anchor that moves the name, and a target that is hard to hit.
+test("the name of a code pane starts at the edge of the pane, with and without an anchor", async ({ page }) => {
+  await openMarkup(page, `<div class="h-prose" style="width: 600px; margin: 0 auto">${HEADED(CODE_NAME)}${HEADED(ANCHOR + CODE_NAME)}</div>`);
+  const lefts = (selector) => page.locator(selector).evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().left));
+  expect(await lefts(".h-code-name")).toEqual(await lefts("pre"));
+  const anchor = await page.locator(".h-anchor").boundingBox();
+  expect([anchor.width, anchor.height].map(Math.round)).toEqual([32, 32]);
+  expect(anchor.x + anchor.width).toBeCloseTo((await lefts("pre"))[1]);
+});
+
+// Guards: a header in the text column above a wide pane, a space between the header
+// and the pane, and a second space below the pane.
+test("a wide figure widens the header and the pane, and the space below a pane does not change", async ({ page }) => {
+  await openMarkup(page, `<div class="h-prose" style="width: 672px; margin: 0 auto"><pre>x</pre><p>1</p>${HEADED(CODE_NAME, " h-wide")}<p>2</p></div>`);
+  const boxes = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const [first, second] = [...document.querySelectorAll("p")].map((element) => element.getBoundingClientRect().top);
+    return {
+      widths: [box(".h-code-header").width, box(".h-code pre").width],
+      join: box(".h-code pre").top - box(".h-code-header").bottom,
+      spaces: [first - box(".h-prose > pre").bottom, second - box(".h-code pre").bottom].map(Math.round),
+    };
+  });
+  expect(boxes.widths).toEqual([960, 960]);
+  expect(boxes.join).toBe(4);
+  expect(boxes.spaces[1]).toBe(boxes.spaces[0]);
+});
+
+// Guards: a rule of the button that puts the copy button beside the name.
+test("the copy button stands at the right end of the header", async ({ page }) => {
+  await openMarkup(page, HEADED(`${CODE_NAME}<button class="h-button h-button-small h-code-copy">Copy</button>`));
+  const right = (selector) => page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().right));
+  expect(await right(".h-code-copy")).toBe(await right(".h-code-header"));
+});
+
+// Guards: a button that does nothing on paper.
+test("print keeps the name of a code pane and hides its button and its anchor", async ({ page }) => {
+  await openMarkup(page, HEADED(`${ANCHOR}${CODE_NAME}<button class="h-button h-button-small h-code-copy">Copy</button>`));
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".h-code-name")).toBeVisible();
+  await expect(page.locator(".h-code-copy")).toBeHidden();
+  await expect(page.locator(".h-anchor")).toBeHidden();
+});
+
+const FLAT = "h-callout h-callout-flat";
+const remark = (classes) =>
+  `<div class="${classes}"><span class="h-callout-label">Note</span><p>Text with <strong>bold</strong>, <code>code</code>, and a <a href="#">link</a></p><ol class="h-letters"><li>Item</li></ol></div>`;
+
+// Guards: a flat box whose label or text does not line up with a framed one.
+test("a flat callout has the geometry of a framed one", async ({ page }) => {
+  await openMarkup(page, `<div class="h-prose" style="width: 400px">${remark("h-callout")}${remark(FLAT)}</div>`);
+  const [framed, flat] = await page.locator(".h-callout").evaluateAll((callouts) =>
+    callouts.map((callout) => {
+      const box = callout.getBoundingClientRect();
+      return [callout, ...callout.children].map((element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return [left - box.left, top - box.top, width, height].map(Math.round);
+      });
+    }),
+  );
+  expect(flat).toEqual(framed);
+});
+
+// Guards: a rule for one of the two selectors of the dark theme only, and a text
+// of the page color that stays pale on the fill.
+for (const [system, theme, isDark] of [["light", null, false], ["dark", null, true], ["light", "dark", true], ["dark", "light", false]]) {
+  test(`a flat callout is readable on a ${system} system with the theme ${theme ?? "of the system"}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: system });
+    await openMarkup(page, `<div class="h-prose">${remark(FLAT)}</div>`);
+    if (theme) await page.evaluate((name) => (document.documentElement.dataset.theme = name), theme);
+    const colors = await page.evaluate(() => {
+      const styleOf = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+      return {
+        fill: styleOf(".h-callout").backgroundColor,
+        text: ["p", "strong", "code", "a"].map((name) => styleOf(`.h-callout ${name}`).color),
+        underline: styleOf("a").textDecorationColor,
+        number: styleOf("li", "::marker").color,
+        fills: [styleOf("strong").backgroundImage, styleOf("code").backgroundColor],
+        label: [styleOf(".h-callout-label").color, styleOf(".h-callout-label", "::before").backgroundColor],
+        outline: styleOf(".h-callout-label", "::before").outlineStyle,
+      };
+    });
+    const { light, dark } = tokens.themes;
+    const rgb = (hex) => `rgb(${hex.match(/[0-9a-f]{2}/gi).map((pair) => Number.parseInt(pair, 16)).join(", ")})`;
+    const ink = rgb(isDark ? dark["--h-background"] : light["--h-text"]);
+    expect(colors).toEqual({
+      fill: rgb((isDark ? dark : light)["--h-accent-soft"]),
+      text: [ink, ink, ink, ink],
+      underline: ink,
+      number: ink,
+      fills: ["none", "rgba(0, 0, 0, 0)"],
+      label: [rgb(isDark ? dark["--h-accent-soft"] : light["--h-background"]), ink],
+      outline: isDark ? "solid" : "none",
+    });
+  });
+}
+
+// Guards: a pale label on white paper.
+test("the fill and the label of a flat callout print by default", async ({ page }) => {
+  await openMarkup(page, remark(FLAT));
+  const adjusted = await page.evaluate(() => [
+    getComputedStyle(document.querySelector(".h-callout")).printColorAdjust,
+    getComputedStyle(document.querySelector(".h-callout-label"), "::before").printColorAdjust,
+  ]);
+  expect(adjusted).toEqual(["exact", "exact"]);
+});
+
+test.describe("forced colors, flat callout", () => {
+  test.use({ contextOptions: { forcedColors: "active" } });
+
+  // Guards: a box with no top line, because the rule of the flat form wins.
+  test("a flat callout keeps its top line", async ({ page }) => {
+    await openMarkup(page, `${remark(FLAT)}<i style="forced-color-adjust: none; color: CanvasText"></i>`);
+    const text = await page.locator("i").evaluate((element) => getComputedStyle(element).color);
+    const pieces = await page
+      .locator(".h-callout")
+      .evaluate((element) => ["::before", "::after"].map((pseudo) => getComputedStyle(element, pseudo).backgroundColor));
+    expect(pieces).toEqual([text, text]);
   });
 });

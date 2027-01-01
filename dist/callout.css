@@ -82,6 +82,69 @@
   margin-bottom: 1rem;
 }
 
+/* The flat form: a solid fill in place of the frame. The geometry does not change, so
+   it lines up with a framed callout beside it.
+
+   The box sets the text colors again for all its content, because the grays and the
+   link color of the page are hard to read on the fill. The band of bold text and the
+   fill of a name in code do not show on it. */
+.h-callout-flat {
+  --h-text-soft: var(--h-text);
+  --h-text-second: var(--h-text);
+  --h-link-mark: var(--h-text);
+  --h-window: transparent;
+
+  border-color: var(--h-accent-soft);
+  background: var(--h-accent-soft);
+  color: var(--h-text);
+  print-color-adjust: exact;
+}
+
+.h-callout-flat::before,
+.h-callout-flat::after {
+  background: var(--h-accent-soft);
+}
+
+.h-callout-flat :where(strong, b) {
+  background: none;
+}
+
+.h-callout-flat > :where(.h-callout-label) {
+  color: var(--h-background);
+}
+
+.h-callout-flat > :where(.h-callout-label)::before {
+  background: var(--h-text);
+}
+
+/* In the dark theme, the fill is strong, so its text and its label take the color of
+   the page. The outline keeps the edge of the label where it stands on the page. */
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) .h-callout-flat {
+    --h-text: var(--h-background);
+  }
+
+  :where(:root:not([data-theme="light"])) .h-callout-flat > :where(.h-callout-label) {
+    color: var(--h-accent-soft);
+  }
+
+  :where(:root:not([data-theme="light"])) .h-callout-flat > :where(.h-callout-label)::before {
+    outline: 1px solid var(--h-accent-soft);
+  }
+}
+
+:where(:root[data-theme="dark"]) .h-callout-flat {
+  --h-text: var(--h-background);
+}
+
+:where(:root[data-theme="dark"]) .h-callout-flat > :where(.h-callout-label) {
+  color: var(--h-accent-soft);
+}
+
+:where(:root[data-theme="dark"]) .h-callout-flat > :where(.h-callout-label)::before {
+  outline: 1px solid var(--h-accent-soft);
+}
+
 /* Forced colors replace a background with Canvas, so the two pieces would
    vanish. The label stays readable without its band. */
 @media (forced-colors: active) {

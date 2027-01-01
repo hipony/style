@@ -1,10 +1,19 @@
 <!doctype html>
 <!--
-  Each component has one <section id="<name>" data-specimen>. An example sits
-  in <div data-example>. The script at the end shows the markup of each example
-  below it. A component that the page itself uses has
-  <div data-example-of="<selector>"> instead, and the script shows the markup
-  of the matched element.
+  Each component has one <section id="<name>" class="entry" data-specimen>. A
+  plate shows one form of the component, with its name and its class. The mark
+  "Option" names a form that a page must ask for.
+
+  An example sits in <div data-example>, and the script at the end adds its
+  markup below it. A component that the page itself uses has
+  <div data-example-of="<selector>"> instead, and the script shows the markup of
+  the matched element.
+
+  A component whose look depends on the window has a page of its own in frames/.
+  This page shows it in frames of several widths, and the browser tests open it.
+
+  A chapter with data-tiles="<columns>" has a row of tiles in the overview. The
+  script builds each tile from the first plate of a component.
 -->
 <html lang="en">
   <head>
@@ -17,622 +26,910 @@
   </head>
   <body class="h-page">
     <header class="h-header">
-      <a class="h-header-title" href="#title">hipony-style</a>
+      <a class="h-header-title" href="#top">hipony-style</a>
       <button class="h-theme-toggle" type="button" aria-label="Switch the theme"><span class="h-theme-square"></span></button>
     </header>
-    <nav class="h-contents h-contents-box" aria-label="Contents">
-      <p class="h-contents-label" aria-hidden="true">Contents</p>
-      <ol>
-        <li><a href="#title" aria-current="location">Page title</a></li>
-        <li><a href="#prose">Prose</a></li>
-        <li><a href="#code">Code</a></li>
-        <li class="h-contents-sub"><a href="#diff">Diff</a></li>
-        <li><a href="#table">Table</a></li>
-        <li><a href="#callout">Callout</a></li>
-        <li><a href="#placement">Placement</a></li>
-        <li><a href="#page">Page</a></li>
-        <li><a href="#header">Header</a></li>
-        <li><a href="#contents">Contents</a></li>
-        <li><a href="#sigil">Sigil</a></li>
-        <li><a href="#glow">Glow</a></li>
-        <li class="h-contents-sub"><a href="#opening">Opening</a></li>
-        <li><a href="#spinner">Spinner</a></li>
-        <li><a href="#grain">Grain</a></li>
-        <li><a href="#square">Square</a></li>
-        <li><a href="#veil">Veil</a></li>
-        <li><a href="#chart">Chart</a></li>
-        <li><a href="#tag">Tag chip</a></li>
-      </ol>
-    </nav>
-    <main>
-      <section id="title" data-specimen>
-        <h2>Page title</h2>
-        <div data-example>
-          <h1 class="h-title">Notes on the <strong>shape</strong> of a printed page</h1>
-        </div>
-      </section>
-
-      <section id="prose" data-specimen>
-        <h2>Prose</h2>
-        <div data-example>
-          <article class="h-prose">
-            <p>
-              A paragraph holds plain text, <em>text in italics</em>, and <strong>bold text with a band in the lower
-              part of each line, also where the run wraps</strong>. A <a href="#prose">link</a> has an underline, and a
-              <a href="#title"><strong>bold link</strong></a> has both marks.
-            </p>
-            <h2>A section with a <strong>bold word</strong></h2>
-            <p>The size of a heading shows its level. Bold text in a heading has no band.</p>
-            <h3>A part of the section</h3>
-            <p>The space above a heading is about three times the space below it.</p>
-            <h4>A minor heading with <code>readPages</code></h4>
-            <p>The levels four to six take the voice of a label.</p>
-            <h5>A heading of level five</h5>
-            <h6>A heading of level six</h6>
-            <h1>A heading of level one in the text</h1>
-            <p>It looks like a heading of level two, because the page title is a class of its own.</p>
-          </article>
-        </div>
-        <div data-example>
-          <article class="h-prose">
-            <ul>
-              <li>A filled diamond marks an item of a list.</li>
-              <li>
-                An item can hold a list of its own.
-                <ul>
-                  <li>A hollow diamond marks a nested item.</li>
-                </ul>
-              </li>
-            </ul>
+    <main id="top">
+      <div class="overview"></div>
+      <div class="reference">
+        <div class="rail">
+          <nav class="h-contents h-contents-box" aria-label="Contents">
+            <p class="h-contents-label" aria-hidden="true">Contents</p>
+            <p class="group">Text</p>
             <ol>
-              <li>A number marks an item of an ordered list.</li>
-              <li>The number takes the label font.</li>
+              <li><a href="#title">Page title</a></li>
+              <li><a href="#prose">Prose</a></li>
+              <li><a href="#lists">Lists</a></li>
+              <li><a href="#quote">Quote and rule</a></li>
             </ol>
-          </article>
+            <p class="group">Blocks</p>
+            <ol>
+              <li><a href="#code">Code</a></li>
+              <li><a href="#diff">Diff</a></li>
+              <li><a href="#table">Table</a></li>
+              <li><a href="#callout">Callout</a></li>
+              <li><a href="#chart">Chart</a></li>
+              <li><a href="#tag">Tag chip</a></li>
+            </ol>
+            <p class="group">Page frame</p>
+            <ol>
+              <li><a href="#page">Page</a></li>
+              <li><a href="#header">Header</a></li>
+              <li><a href="#contents">Contents</a></li>
+            </ol>
+            <p class="group">Decoration</p>
+            <ol>
+              <li><a href="#sigil">Sigil</a></li>
+              <li><a href="#glow">Glow</a></li>
+              <li><a href="#spinner">Spinner</a></li>
+              <li><a href="#square">Square</a></li>
+              <li><a href="#grain">Grain</a></li>
+              <li><a href="#veil">Veil</a></li>
+            </ol>
+            <p class="group">Combinations</p>
+            <ol>
+              <li><a href="#placement">Placement</a></li>
+            </ol>
+          </nav>
         </div>
-        <div data-example>
-          <article class="h-prose">
-            <p>The next block is a quote.</p>
-            <blockquote>
-              <p>A quote is set in from the text, and a <strong>tint</strong> marks its whole height.</p>
-              <ul>
-                <li>A list in a quote keeps its marks.</li>
-              </ul>
-            </blockquote>
-            <p>Three asterisks separate two parts of a text.</p>
-            <hr>
-            <p>The next part starts here.</p>
-          </article>
-        </div>
-      </section>
 
-      <section id="code" data-specimen>
-        <h2>Code</h2>
-        <div data-example>
-          <article class="h-prose">
-            <p>The next pane is wider than the text column.</p>
-            <pre class="h-wide"><code><span class="hl-comment">// Reads the settings of a page. An unknown name stops the build, so a typo never reaches a reader.</span>
+        <section class="chapter" data-tiles="4">
+          <h2>Text</h2>
+          <p class="lead">The voice of a page: its title, its paragraphs, and the marks inside them.</p>
+
+          <section id="title" class="entry" data-specimen>
+            <div class="about">
+              <h3>Page title</h3>
+              <p><code>h-title</code></p>
+              <p>The title of a page. It stands inside or outside the prose.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Title</span> <code>h-title</code></p>
+              <div data-example>
+                <h1 class="h-title">Notes on the <strong>shape</strong> of a printed page</h1>
+              </div>
+            </div>
+          </section>
+
+          <section id="prose" class="entry" data-specimen>
+            <div class="about">
+              <h3>Prose</h3>
+              <p><code>h-prose</code></p>
+              <p>Body text, its marks, and six levels of heading.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Marks in the text</span> <code>h-prose</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>
+                    A paragraph holds plain text, <em>text in italics</em>, and <strong>bold text with a band in the lower
+                    part of each line, also where the run wraps</strong>. A <a href="#prose">link</a> has an underline, and a
+                    <a href="#title"><strong>bold link</strong></a> has both marks.
+                  </p>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Headings</span> <code>h1 to h6</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <h2>A section with a <strong>bold word</strong></h2>
+                  <p>The size of a heading shows its level. Bold text in a heading has no band.</p>
+                  <h3>A part of the section</h3>
+                  <p>The space above a heading is about three times the space below it.</p>
+                  <h4>A minor heading with <code>readPages</code></h4>
+                  <p>The levels four to six take the voice of a label.</p>
+                  <h5>A heading of level five</h5>
+                  <h6>A heading of level six</h6>
+                  <h1>A heading of level one in the text</h1>
+                  <p>It looks like a heading of level two, because the page title is a class of its own.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section id="lists" class="entry" data-specimen>
+            <div class="about">
+              <h3>Lists</h3>
+              <p><code>h-prose</code></p>
+              <p>Diamonds, numbers, and letters mark the items.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Bullets and numbers</span> <code>ul, ol</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <ul>
+                    <li>A filled diamond marks an item of a list.</li>
+                    <li>
+                      An item can hold a list of its own.
+                      <ul>
+                        <li>A hollow diamond marks a nested item.</li>
+                      </ul>
+                    </li>
+                  </ul>
+                  <ol>
+                    <li>A number marks an item of an ordered list.</li>
+                    <li>The number takes the label font.</li>
+                  </ol>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Letters</span> <code>h-letters</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <div class="h-callout">
+                    <span class="h-callout-label">Alternatives</span>
+                    <ol class="h-letters">
+                      <li>Keep the copies: each project changes its own copy, so the copies drift apart.</li>
+                      <li>Load the styles from a server: a page then needs the network.</li>
+                    </ol>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section id="quote" class="entry" data-specimen>
+            <div class="about">
+              <h3>Quote and rule</h3>
+              <p><code>h-prose</code></p>
+              <p>A tint for a quoted text, and a break between two parts.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Quote and section rule</span> <code>blockquote, hr</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>The next block is a quote.</p>
+                  <blockquote>
+                    <p>A quote is set in from the text, and a <strong>tint</strong> marks its whole height.</p>
+                    <ul>
+                      <li>A list in a quote keeps its marks.</li>
+                    </ul>
+                  </blockquote>
+                  <p>Three asterisks separate two parts of a text.</p>
+                  <hr>
+                  <p>The next part starts here.</p>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Rule outside the prose</span> <code>h-rule</code></p>
+              <div data-example>
+                <hr class="h-rule">
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="chapter" data-tiles="3">
+          <h2>Blocks</h2>
+          <p class="lead">The parts that interrupt a text: code, data, and remarks.</p>
+
+          <section id="code" class="entry" data-specimen>
+            <div class="about">
+              <h3>Code</h3>
+              <p><code>hl-*</code></p>
+              <p>Panes and inline names, with a color for each kind of token.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Pane</span> <code>pre</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>A pane has the width of the text.</p>
+                  <pre><code><span class="hl-punctuation">&lt;</span><span class="hl-tag">a</span> <span class="hl-attribute">href</span><span class="hl-operator">=</span><span class="hl-string">"/notes"</span><span class="hl-punctuation">&gt;</span>Notes<span class="hl-punctuation">&lt;/</span><span class="hl-tag">a</span><span class="hl-punctuation">&gt;</span></code></pre>
+                </article>
+              </div>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span><span class="option">Option</span> Wide pane</span> <code>h-wide</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>The next pane is wider than the text column.</p>
+                  <pre class="h-wide"><code><span class="hl-comment">// Reads the settings of a page. An unknown name stops the build, so a typo never reaches a reader.</span>
 <span class="hl-preprocessor">#[derive</span><span class="hl-punctuation">(</span>Clone<span class="hl-punctuation">)</span><span class="hl-preprocessor">]</span>
 <span class="hl-keyword">pub fn</span> <span class="hl-function">read_settings</span><span class="hl-punctuation">(</span><span class="hl-parameter">path</span><span class="hl-punctuation">:</span> <span class="hl-operator">&amp;</span><span class="hl-type">Path</span><span class="hl-punctuation">,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">:</span> <span class="hl-type">usize</span><span class="hl-punctuation">)</span> <span class="hl-operator">-&gt;</span> <span class="hl-type">Result</span><span class="hl-operator">&lt;</span><span class="hl-type">Settings</span><span class="hl-operator">&gt;</span> <span class="hl-punctuation">{</span>
     <span class="hl-control">if</span> <span class="hl-parameter">limit</span> <span class="hl-operator">==</span> <span class="hl-constant">0</span> <span class="hl-punctuation">{</span> <span class="hl-control">return</span> <span class="hl-type">Err</span><span class="hl-punctuation">(</span><span class="hl-type">Error</span><span class="hl-punctuation">::</span><span class="hl-function">new</span><span class="hl-punctuation">(</span><span class="hl-string">"the limit is zero</span><span class="hl-escape">\n</span><span class="hl-string">"</span><span class="hl-punctuation">));</span> <span class="hl-punctuation">}</span>
     <span class="hl-function">parse</span><span class="hl-punctuation">(</span><span class="hl-operator">&amp;</span><span class="hl-function">read_to_string</span><span class="hl-punctuation">(</span><span class="hl-parameter">path</span><span class="hl-punctuation">)?,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">)</span>
 <span class="hl-punctuation">}</span></code></pre>
-            <p>Another pane has the width of the text.</p>
-            <pre><code><span class="hl-punctuation">&lt;</span><span class="hl-tag">a</span> <span class="hl-attribute">href</span><span class="hl-operator">=</span><span class="hl-string">"/notes"</span><span class="hl-punctuation">&gt;</span>Notes<span class="hl-punctuation">&lt;/</span><span class="hl-tag">a</span><span class="hl-punctuation">&gt;</span></code></pre>
-            <p>
-              A text can name a <code>file.css</code> or a color such as
-              <code class="h-swatch" style="--h-swatch: #ff90bc">#ff90bc</code>.
-            </p>
-            <ul>
-              <li>
-                Code in a list item has no pane.
-                <pre><code><span class="hl-function">npm</span> <span class="hl-string">test</span></code></pre>
-              </li>
-            </ul>
-          </article>
-        </div>
-      </section>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Inline code and a color swatch</span> <code>h-swatch</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>
+                    A text can name a <code>file.css</code> or a color such as
+                    <code class="h-swatch" style="--h-swatch: #ff90bc">#ff90bc</code>.
+                  </p>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>In a list item</span> <code>pre</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <ul>
+                    <li>
+                      Code in a list item has no pane.
+                      <pre><code><span class="hl-function">npm</span> <span class="hl-string">test</span></code></pre>
+                    </li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
 
-      <section id="diff" data-specimen>
-        <h2>Diff</h2>
-        <div data-example>
-          <article class="h-prose">
-            <pre><code><span class="hl-line hl-meta">@@ -3,4 +3,4 @@ the settings</span>
+          <section id="diff" class="entry" data-specimen>
+            <div class="about">
+              <h3>Diff</h3>
+              <p><code>hl-line</code></p>
+              <p>A band marks each line that goes or comes.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Diff</span> <code>hl-add, hl-del, hl-meta</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <pre><code><span class="hl-line hl-meta">@@ -3,4 +3,4 @@ the settings</span>
 <span class="hl-line"><span class="hl-marker"> </span><span class="hl-keyword">const</span> <span class="hl-parameter">pages</span> <span class="hl-operator">=</span> <span class="hl-function">readPages</span><span class="hl-punctuation">();</span></span>
 <span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-keyword">const</span> <span class="hl-parameter">limit</span> <span class="hl-operator">=</span> <span class="hl-constant">10</span><span class="hl-punctuation">;</span> <span class="hl-comment">// too small</span></span>
 <span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-keyword">const</span> <span class="hl-parameter">limit</span> <span class="hl-operator">=</span> <span class="hl-constant">40</span><span class="hl-punctuation">;</span> <span class="hl-comment">// one screen of entries at the usual size of the window, on a wide display and on a phone</span></span>
 <span class="hl-line"><span class="hl-marker"> </span><span class="hl-function">show</span><span class="hl-punctuation">(</span><span class="hl-parameter">pages</span><span class="hl-punctuation">,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">);</span></span></code></pre>
-            <ul>
-              <li>
-                A diff in a list item has its bands too.
-                <pre><code><span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-function">npm</span> <span class="hl-string">install</span></span>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>In a list item</span> <code>hl-add, hl-del</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <ul>
+                    <li>
+                      A diff in a list item has its bands too.
+                      <pre><code><span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-function">npm</span> <span class="hl-string">install</span></span>
 <span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-function">npm</span> <span class="hl-string">ci</span></span></code></pre>
-              </li>
-            </ul>
-          </article>
-        </div>
-      </section>
+                    </li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
 
-      <section id="table" data-specimen>
-        <h2>Table</h2>
-        <div data-example>
-          <article class="h-prose">
-            <p>The text of a cell starts at the edge of the text column.</p>
-            <div class="h-table-box">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Component <code>readPages</code></th>
-                    <th class="h-cell-center">Theme</th>
-                    <th>Description of the <strong>component</strong></th>
-                    <th class="h-cell-right">Size</th>
-                    <th class="h-cell-right">Weight in the library</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><code>h-prose</code></td>
-                    <td class="h-cell-center">both</td>
-                    <td>The text of a page, with its <a href="#prose">headings and lists</a></td>
-                    <td class="h-cell-right">1,204 px</td>
-                    <td class="h-cell-right">6,180 bytes</td>
-                  </tr>
-                  <tr>
-                    <td><code>h-table-box</code></td>
-                    <td class="h-cell-center">both</td>
-                    <td>A table that scrolls in its own box</td>
-                    <td class="h-cell-right">87 px</td>
-                    <td class="h-cell-right">940 bytes</td>
-                  </tr>
-                  <tr>
-                    <td><code>h-callout</code></td>
-                    <td class="h-cell-center">both</td>
-                    <td>A note with a <strong>frame</strong></td>
-                    <td class="h-cell-right">316 px</td>
-                    <td class="h-cell-right">2,055 bytes</td>
-                  </tr>
-                </tbody>
-              </table>
+          <section id="table" class="entry" data-specimen>
+            <div class="about">
+              <h3>Table</h3>
+              <p><code>h-table-box</code></p>
+              <p>A table that scrolls in its own box.</p>
             </div>
-            <p>The text goes on below the table.</p>
-          </article>
-        </div>
-        <div data-example>
-          <article class="h-prose">
-            <p>A dense table shows more columns and rows in one view.</p>
-            <div class="h-table-box">
-              <table class="h-table-dense">
-                <thead>
-                  <tr>
-                    <th>Font</th>
-                    <th>Role</th>
-                    <th class="h-cell-center">Italic</th>
-                    <th class="h-cell-right">Size</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Arapey<small>by Eduardo Tunni</small></td>
-                    <td>headings</td>
-                    <td class="h-cell-center">yes</td>
-                    <td class="h-cell-right">30 px<small>22 px in level three</small></td>
-                  </tr>
-                  <tr>
-                    <td>Crimson Pro</td>
-                    <td>text</td>
-                    <td class="h-cell-center">yes</td>
-                    <td class="h-cell-right">21 px<small>18 px on a phone</small></td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="plate">
+              <p class="caption"><span>Standard</span> <code>h-table-box</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>The text of a cell starts at the edge of the text column.</p>
+                  <div class="h-table-box">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Component <code>readPages</code></th>
+                          <th class="h-cell-center">Theme</th>
+                          <th>Description of the <strong>component</strong></th>
+                          <th class="h-cell-right">Size</th>
+                          <th class="h-cell-right">Weight in the library</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><code>h-prose</code></td>
+                          <td class="h-cell-center">both</td>
+                          <td>The text of a page, with its <a href="#prose">headings and lists</a></td>
+                          <td class="h-cell-right">1,204 px</td>
+                          <td class="h-cell-right">6,180 bytes</td>
+                        </tr>
+                        <tr>
+                          <td><code>h-table-box</code></td>
+                          <td class="h-cell-center">both</td>
+                          <td>A table that scrolls in its own box</td>
+                          <td class="h-cell-right">87 px</td>
+                          <td class="h-cell-right">940 bytes</td>
+                        </tr>
+                        <tr>
+                          <td><code>h-callout</code></td>
+                          <td class="h-cell-center">both</td>
+                          <td>A note with a <strong>frame</strong></td>
+                          <td class="h-cell-right">316 px</td>
+                          <td class="h-cell-right">2,055 bytes</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>The text goes on below the table.</p>
+                </article>
+              </div>
             </div>
-          </article>
-        </div>
-      </section>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Dense</span> <code>h-table-dense</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>A dense table shows more columns and rows in one view.</p>
+                  <div class="h-table-box">
+                    <table class="h-table-dense">
+                      <thead>
+                        <tr>
+                          <th>Font</th>
+                          <th>Role</th>
+                          <th class="h-cell-center">Italic</th>
+                          <th class="h-cell-right">Size</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Arapey<small>by Eduardo Tunni</small></td>
+                          <td>headings</td>
+                          <td class="h-cell-center">yes</td>
+                          <td class="h-cell-right">30 px<small>22 px in level three</small></td>
+                        </tr>
+                        <tr>
+                          <td>Crimson Pro</td>
+                          <td>text</td>
+                          <td class="h-cell-center">yes</td>
+                          <td class="h-cell-right">21 px<small>18 px on a phone</small></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </section>
 
-      <section id="callout" data-specimen>
-        <h2>Callout</h2>
-        <div data-example>
-          <article class="h-prose">
-            <p>A callout holds a remark that stands beside the text.</p>
-            <div class="h-callout">
-              <span class="h-callout-label">Note</span>
-              <p>The label sits in the top line of the frame. The page shows through the callout.</p>
-              <ul>
-                <li>A list keeps its marks.</li>
-              </ul>
-              <pre><code><span class="hl-function">npm</span> <span class="hl-string">run dist</span> <span class="hl-comment"># code has no pane here</span></code></pre>
-              <p>The last block has its own space below it.</p>
+          <section id="callout" class="entry" data-specimen>
+            <div class="about">
+              <h3>Callout</h3>
+              <p><code>h-callout</code></p>
+              <p>A remark beside the text, with its label in the top line.</p>
             </div>
-            <p>The text goes on below the callout.</p>
-          </article>
-        </div>
-        <div data-example>
-          <article class="h-prose">
-            <div class="h-callout">
-              <span class="h-callout-label">Alternatives</span>
-              <ol class="h-letters">
-                <li>Keep the copies: each project changes its own copy, so the copies drift apart.</li>
-                <li>Load the styles from a server: a page then needs the network.</li>
-              </ol>
+            <div class="plate">
+              <p class="caption"><span>Callout</span> <code>h-callout</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>A callout holds a remark that stands beside the text.</p>
+                  <div class="h-callout">
+                    <span class="h-callout-label">Note</span>
+                    <p>The label sits in the top line of the frame. The page shows through the callout.</p>
+                    <ul>
+                      <li>A list keeps its marks.</li>
+                    </ul>
+                    <pre><code><span class="hl-function">npm</span> <span class="hl-string">run dist</span> <span class="hl-comment"># code has no pane here</span></code></pre>
+                    <p>The last block has its own space below it.</p>
+                  </div>
+                  <p>The text goes on below the callout.</p>
+                </article>
+              </div>
             </div>
-          </article>
-        </div>
-      </section>
+          </section>
 
-      <section id="placement" data-specimen>
-        <h2>Placement</h2>
-        <div data-example>
-          <article class="h-prose">
-            <h1 class="h-title">A page title in the text</h1>
-            <section>
-              <p>A paragraph in a section has its space below it.</p>
-              <p>The next paragraph starts here.</p>
-            </section>
-            <ul>
-              <li>
-                A wide pane and a table stay inside a list item.
-                <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
-                <div class="h-table-box">
-                  <table>
-                    <tbody>
-                      <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
-                    </tbody>
-                  </table>
+          <section id="chart" class="entry" data-specimen>
+            <div class="about">
+              <h3>Chart</h3>
+              <p><code>h-chart</code></p>
+              <p>A frame, a legend, and marks for inline SVG.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>In the text column</span> <code>h-chart</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <figure class="h-chart">
+                    <div class="h-chart-frame">
+                      <div class="h-chart-legend" aria-hidden="true">
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-1" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle></svg>
+                          <span class="h-chart-legend-name">Cotton</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-2" d="M1 8H15"></path><rect class="h-chart-mark h-chart-pt h-cs-2" x="4.5" y="4.5" width="7" height="7"></rect></svg>
+                          <span class="h-chart-legend-name">Linen</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-3" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-3" d="M8 4.5L11.5 11.5H4.5Z"></path></svg>
+                          <span class="h-chart-legend-name">Hemp</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-4" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-4" d="M8 4.5L11.5 8L8 11.5L4.5 8Z"></path></svg>
+                          <span class="h-chart-legend-name">Mulberry</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-5" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"></path></svg>
+                          <span class="h-chart-legend-name">Bamboo</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-6" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="8" cy="8" r="3.5"></circle></svg>
+                          <span class="h-chart-legend-name">Straw</span>
+                        </div>
+                      </div>
+                      <div class="h-chart-strip">
+                        <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
+                          <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
+                          <text x="28" y="222.5" dy="0.32em" text-anchor="end">20</text>
+                          <text x="28" y="169.5" dy="0.32em" text-anchor="end">40</text>
+                          <text x="28" y="115.5" dy="0.32em" text-anchor="end">60</text>
+                          <text x="28" y="62.5" dy="0.32em" text-anchor="end">80</text>
+                          <text x="28" y="8.5" dy="0.32em" text-anchor="end">100</text>
+                        </svg>
+                        <svg class="h-chart-plot" role="img" aria-labelledby="paper-caption" width="606" height="300">
+                          <line class="h-chart-grid" x1="0" y1="222.5" x2="606" y2="222.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="169.5" x2="606" y2="169.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="115.5" x2="606" y2="115.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="62.5" x2="606" y2="62.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="8.5" x2="606" y2="8.5"></line>
+                          <path class="h-chart-line h-cs-1" d="M75.75 34.8L227.25 56.24L378.75 45.52L530.25 24.08"></path>
+                          <path class="h-chart-line h-cs-2" d="M75.75 77.68L227.25 88.4L378.75 109.84L530.25 99.12"></path>
+                          <path class="h-chart-line h-cs-3" d="M75.75 115.2L227.25 131.28L378.75 147.36L530.25 125.92"></path>
+                          <path class="h-chart-line h-cs-4" d="M75.75 163.44L227.25 152.72L378.75 179.52L530.25 195.6"></path>
+                          <path class="h-chart-line h-cs-5" d="M75.75 200.96L227.25 217.04L378.75 206.32L530.25 227.76"></path>
+                          <path class="h-chart-line h-cs-6" d="M75.75 254.56L227.25 238.48L378.75 243.84L530.25 259.92"></path>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="75.75" cy="34.8" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="227.25" cy="56.24" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="378.75" cy="45.52" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="530.25" cy="24.08" r="3.5"></circle>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="72.25" y="74.18" width="7" height="7"></rect>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="223.75" y="84.9" width="7" height="7"></rect>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="375.25" y="106.34" width="7" height="7"></rect>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="526.75" y="95.62" width="7" height="7"></rect>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M75.75 111.7L79.25 118.7H72.25Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M227.25 127.78L230.75 134.78H223.75Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M378.75 143.86L382.25 150.86H375.25Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M530.25 122.42L533.75 129.42H526.75Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M75.75 159.94L79.25 163.44L75.75 166.94L72.25 163.44Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M227.25 149.22L230.75 152.72L227.25 156.22L223.75 152.72Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M378.75 176.02L382.25 179.52L378.75 183.02L375.25 179.52Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M530.25 192.1L533.75 195.6L530.25 199.1L526.75 195.6Z"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M72.25 197.46L79.25 204.46M79.25 197.46L72.25 204.46"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M223.75 213.54L230.75 220.54M230.75 213.54L223.75 220.54"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M375.25 202.82L382.25 209.82M382.25 202.82L375.25 209.82"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M526.75 224.26L533.75 231.26M533.75 224.26L526.75 231.26"></path>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="75.75" cy="254.56" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="227.25" cy="238.48" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="378.75" cy="243.84" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="530.25" cy="259.92" r="3.5"></circle>
+                          <line class="h-chart-base" x1="0" y1="276.5" x2="606" y2="276.5"></line>
+                          <text x="75.75" y="288" dy="0.32em" text-anchor="middle">2021</text>
+                          <text x="227.25" y="288" dy="0.32em" text-anchor="middle">2022</text>
+                          <text x="378.75" y="288" dy="0.32em" text-anchor="middle">2023</text>
+                          <text x="530.25" y="288" dy="0.32em" text-anchor="middle">2024</text>
+                        </svg>
+                      </div>
+                    </div>
+                    <figcaption id="paper-caption">The brightness of six papers over four years. Cotton is always above 80.</figcaption>
+                  </figure>
+                </article>
+              </div>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span><span class="option">Option</span> Wide</span> <code>h-wide</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <figure class="h-chart h-wide">
+                    <div class="h-chart-frame">
+                      <div class="h-chart-legend" aria-hidden="true">
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
+                          <span class="h-chart-legend-name">Pages</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-2" x="3" y="3" width="10" height="10"></rect></svg>
+                          <span class="h-chart-legend-name">Notes</span>
+                        </div>
+                      </div>
+                      <div class="h-chart-strip">
+                        <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
+                          <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
+                          <text x="28" y="209.5" dy="0.32em" text-anchor="end">10</text>
+                          <text x="28" y="142.5" dy="0.32em" text-anchor="end">20</text>
+                          <text x="28" y="75.5" dy="0.32em" text-anchor="end">30</text>
+                          <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
+                        </svg>
+                        <svg class="h-chart-plot" role="img" aria-labelledby="pages-caption" width="640" height="300">
+                          <line class="h-chart-grid" x1="0" y1="209.5" x2="640" y2="209.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="142.5" x2="640" y2="142.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="75.5" x2="640" y2="75.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="8.5" x2="640" y2="8.5"></line>
+                          <rect class="h-chart-mark h-cs-1" x="24" y="115.2" width="55" height="160.8"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="81" y="195.6" width="55" height="80.4"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="184" y="68.3" width="55" height="207.7"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="241" y="142" width="55" height="134"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="344" y="155.4" width="55" height="120.6"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="401" y="95.1" width="55" height="180.9"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="504" y="34.8" width="55" height="241.2"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="561" y="175.5" width="55" height="100.5"></rect>
+                          <line class="h-chart-base" x1="0" y1="276.5" x2="640" y2="276.5"></line>
+                          <text x="80" y="288" dy="0.32em" text-anchor="middle">Spring</text>
+                          <text x="240" y="288" dy="0.32em" text-anchor="middle">Summer</text>
+                          <text x="400" y="288" dy="0.32em" text-anchor="middle">Autumn</text>
+                          <text x="560" y="288" dy="0.32em" text-anchor="middle">Winter</text>
+                        </svg>
+                      </div>
+                    </div>
+                    <figcaption id="pages-caption">The pages and the notes of each season. The winter has the most pages, 36.</figcaption>
+                  </figure>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Legend beside the plot</span> <code>h-chart-beside</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <figure class="h-chart h-chart-beside">
+                    <div class="h-chart-frame">
+                      <div class="h-chart-legend" aria-hidden="true">
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
+                          <span class="h-chart-legend-name">Letters</span>
+                        </div>
+                      </div>
+                      <div class="h-chart-strip">
+                        <svg class="h-chart-axis" aria-hidden="true" width="32" height="200">
+                          <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
+                          <text x="28" y="92.5" dy="0.32em" text-anchor="end">20</text>
+                          <text x="28" y="176.5" dy="0.32em" text-anchor="end">0</text>
+                        </svg>
+                        <svg class="h-chart-plot" role="img" aria-labelledby="letters-caption" width="360" height="200">
+                          <line class="h-chart-grid" x1="0" y1="92.5" x2="360" y2="92.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="8.5" x2="360" y2="8.5"></line>
+                          <rect class="h-chart-mark h-cs-1" x="32" y="71.5" width="56" height="105"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="152" y="42.1" width="56" height="134.4"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="272" y="25.3" width="56" height="151.2"></rect>
+                          <line class="h-chart-base" x1="0" y1="176.5" x2="360" y2="176.5"></line>
+                          <line class="h-chart-ref" x1="0" y1="50.5" x2="360" y2="50.5"></line>
+                          <text x="4" y="40.5" dy="0.32em">Goal</text>
+                          <text x="60" y="188" dy="0.32em" text-anchor="middle">May</text>
+                          <text x="180" y="188" dy="0.32em" text-anchor="middle">June</text>
+                          <text x="300" y="188" dy="0.32em" text-anchor="middle">July</text>
+                        </svg>
+                      </div>
+                    </div>
+                    <figcaption id="letters-caption">25, 32 and 36 letters in three months. The goal is 30.</figcaption>
+                  </figure>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section id="tag" class="entry" data-specimen>
+            <div class="about">
+              <h3>Tag chip</h3>
+              <p><code>h-tag-chip</code></p>
+              <p>A small name for a category.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Six colors</span> <code>h-tag-*</code></p>
+              <div data-example>
+                <span class="h-tag-chip h-tag-rose">rose</span>
+                <span class="h-tag-chip h-tag-gold">gold</span>
+                <span class="h-tag-chip h-tag-jade">jade</span>
+                <span class="h-tag-chip h-tag-sky">sky</span>
+                <span class="h-tag-chip h-tag-lilac">lilac</span>
+                <span class="h-tag-chip h-tag-ember">ember</span>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> No color, own color, and a button</span> <code>--h-tag</code></p>
+              <div data-example>
+                <span class="h-tag-chip">no color</span>
+                <span class="h-tag-chip" style="--h-tag: var(--h-hl-type)">own color</span>
+                <button class="h-tag-chip h-tag-sky" type="button">button</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="chapter" data-tiles="3">
+          <h2>Page frame</h2>
+          <p class="lead">What stands around a text on every page.</p>
+
+          <section id="page" class="entry" data-specimen>
+            <div class="about">
+              <h3>Page</h3>
+              <p><code>h-page</code></p>
+              <p>The paper of the page, here with a scene behind the text.</p>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span>Page with a scene</span> <code>h-page</code></p>
+              <div class="frames frames-row">
+                <figure style="--width: 1440px; --height: 720px; --scale: 0.51">
+                  <div><iframe src="frames/scene.html" title="The page scene.html, 1440 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>1440 px</figcaption>
+                </figure>
+                <figure style="--width: 390px; --height: 720px; --scale: 0.51">
+                  <div><iframe src="frames/scene.html" title="The page scene.html, 390 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>390 px</figcaption>
+                </figure>
+              </div>
+              <p class="own-page">Its own page: <a href="frames/scene.html">frames/scene.html</a></p>
+              <div data-example-of="body"></div>
+            </div>
+          </section>
+
+          <section id="header" class="entry" data-specimen>
+            <div class="about">
+              <h3>Header</h3>
+              <p><code>h-header</code></p>
+              <p>The name of the site and the theme toggle.</p>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span>Header bar</span> <code>h-header</code></p>
+              <div class="frames">
+                <figure style="--width: 1440px; --height: 64px; --scale: 0.666">
+                  <div><iframe src="frames/header.html" title="The page header.html, 1440 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>1440 px</figcaption>
+                </figure>
+                <figure style="--width: 390px; --height: 56px; --scale: 1">
+                  <div><iframe src="frames/header.html" title="The page header.html, 390 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>390 px</figcaption>
+                </figure>
+              </div>
+              <p class="own-page">Its own page: <a href="frames/header.html">frames/header.html</a></p>
+              <div data-example-of=".h-header"></div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Small toggle</span> <code>--h-theme-square-size</code></p>
+              <div data-example>
+                <button class="h-theme-toggle" type="button" aria-label="Switch the theme" style="--h-theme-square-size: 10px"><span class="h-theme-square"></span></button>
+              </div>
+            </div>
+          </section>
+
+          <section id="contents" class="entry" data-specimen>
+            <div class="about">
+              <h3>Contents</h3>
+              <p><code>h-contents</code></p>
+              <p>A rail in a wide window. With <code>h-contents-box</code>, a framed list in a narrow one.</p>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span>Contents list</span> <code>h-contents, h-contents-box</code></p>
+              <div class="frames frames-row">
+                <figure style="--width: 1440px; --height: 720px; --scale: 0.51">
+                  <div><iframe src="frames/contents.html" title="The page contents.html, 1440 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>1440 px</figcaption>
+                </figure>
+                <figure style="--width: 390px; --height: 720px; --scale: 0.51">
+                  <div><iframe src="frames/contents.html" title="The page contents.html, 390 px wide" tabindex="-1" inert></iframe></div>
+                  <figcaption>390 px</figcaption>
+                </figure>
+              </div>
+              <p class="own-page">Its own page: <a href="frames/contents.html">frames/contents.html</a></p>
+              <div data-example-of=".h-contents"></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="chapter" data-tiles="6">
+          <h2>Decoration</h2>
+          <p class="lead">Quiet figures with no content. A page works without them.</p>
+
+          <section id="sigil" class="entry" data-specimen>
+            <div class="about">
+              <h3>Sigil</h3>
+              <p><code>h-sigil</code></p>
+              <p>A figure that turns slowly. Reload the page to see its opening again.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Sigil</span> <code>h-sigil</code></p>
+              <div data-example>
+                <div class="h-sigil" aria-hidden="true">
+                  <i class="h-sigil-frame"></i>
+                  <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
                 </div>
-              </li>
-            </ul>
-            <blockquote>
-              <p>They also stay inside a quote.</p>
-              <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
-              <div class="h-table-box">
-                <table>
-                  <tbody>
-                    <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </blockquote>
-            <div class="h-callout">
-              <span class="h-callout-label">Note</span>
-              <p>They also stay inside a callout.</p>
-              <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
-              <div class="h-table-box">
-                <table>
-                  <tbody>
-                    <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
-                  </tbody>
-                </table>
               </div>
             </div>
-          </article>
-        </div>
-        <div data-example>
-          <pre><code><span class="hl-line hl-meta">@@ -1 +1 @@ a diff outside the prose</span>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Opening</span> <code>h-opening</code></p>
+              <div data-example>
+                <div class="h-opening">
+                  <div class="h-sigil" aria-hidden="true">
+                    <i class="h-sigil-frame"></i>
+                    <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
+                  </div>
+                  <div class="h-glow" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="glow" class="entry" data-specimen>
+            <div class="about">
+              <h3>Glow</h3>
+              <p><code>h-glow</code></p>
+              <p>A soft light behind a figure, in the dark theme only.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Glow</span> <code>h-glow</code></p>
+              <div data-example>
+                <div class="h-glow" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="spinner" class="entry" data-specimen>
+            <div class="about">
+              <h3>Spinner</h3>
+              <p><code>h-spinner</code></p>
+              <p>Shows that a page loads.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Spinner</span> <code>h-spinner</code></p>
+              <div data-example>
+                <div class="h-spinner" role="status" aria-label="Loading"><span></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="square" class="entry" data-specimen>
+            <div class="about">
+              <h3>Square</h3>
+              <p><code>h-square</code></p>
+              <p>A square that drifts behind the content.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Outline</span> <code>h-square</code></p>
+              <div data-example>
+                <div class="h-square" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Own line and drift</span> <code>--h-square-*</code></p>
+              <div data-example>
+                <div class="h-square" aria-hidden="true" style="
+                  --h-square-line: 2px;
+                  --h-square-opacity: 0.24;
+                  --h-square-x: calc(100% * 30 / 300.3);
+                  --h-square-y: calc(100% * -22 / 300.3);
+                  --h-square-turn: 18deg;
+                  --h-square-time: 150s;
+                  --h-square-delay: -40s;
+                "></div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Solid</span> <code>h-square-solid</code></p>
+              <div data-example>
+                <div class="h-square h-square-solid" aria-hidden="true" style="
+                  --h-square-opacity: 0.8;
+                  --h-square-x: calc(100% * 14 / 52);
+                  --h-square-y: calc(100% * -16 / 52);
+                  --h-square-turn: 60deg;
+                  --h-square-time: 90s;
+                  --h-square-delay: -20s;
+                "></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="grain" class="entry" data-specimen>
+            <div class="about">
+              <h3>Grain</h3>
+              <p><code>h-grain</code></p>
+              <p>Paper noise, in the light theme only.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Grain</span> <code>h-grain</code></p>
+              <div data-example>
+                <div class="scene" aria-hidden="true">
+                  <div class="h-grain"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="veil" class="entry" data-specimen>
+            <div class="about">
+              <h3>Veil</h3>
+              <p><code>h-veil</code></p>
+              <p>Softens the scene behind a text. Below a window width of 700 px, it covers the full width.</p>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span>Veil</span> <code>h-veil</code></p>
+              <div data-example>
+                <div class="scene" aria-hidden="true">
+                  <div class="row">
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                  </div>
+                  <div class="h-veil"></div>
+                </div>
+              </div>
+            </div>
+            <div class="plate plate-wide">
+              <p class="caption"><span><span class="option">Option</span> Own edges</span> <code>--h-veil-*</code></p>
+              <div data-example>
+                <div class="scene" aria-hidden="true">
+                  <div class="row">
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                    <div class="h-square"></div>
+                  </div>
+                  <div class="h-veil" style="--h-veil-start: 0px; --h-veil-end: 200px; --h-veil-fade-start: 0px; --h-veil-top: 50px"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="chapter">
+          <h2>Combinations</h2>
+          <p class="lead">Components inside other components. They add no style.</p>
+
+          <section id="placement" class="entry" data-specimen>
+            <div class="about">
+              <h3>Placement</h3>
+              <p><code>h-prose</code></p>
+              <p>A wide part stays inside a list item, a quote, and a callout.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>In the prose</span> <code>h-prose</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <h1 class="h-title">A page title in the text</h1>
+                  <section>
+                    <p>A paragraph in a section has its space below it.</p>
+                    <p>The next paragraph starts here.</p>
+                  </section>
+                  <ul>
+                    <li>
+                      A wide pane and a table stay inside a list item.
+                      <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+                      <div class="h-table-box">
+                        <table>
+                          <tbody>
+                            <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </li>
+                  </ul>
+                  <blockquote>
+                    <p>They also stay inside a quote.</p>
+                    <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+                    <div class="h-table-box">
+                      <table>
+                        <tbody>
+                          <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </blockquote>
+                  <div class="h-callout">
+                    <span class="h-callout-label">Note</span>
+                    <p>They also stay inside a callout.</p>
+                    <pre class="h-wide"><code><span class="hl-function">npm</span> <span class="hl-string">ci</span></code></pre>
+                    <div class="h-table-box">
+                      <table>
+                        <tbody>
+                          <tr><td>Arapey</td><td class="h-cell-right">30 px</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Diff outside the prose</span> <code>hl-line</code></p>
+              <div data-example>
+                <pre><code><span class="hl-line hl-meta">@@ -1 +1 @@ a diff outside the prose</span>
 <span class="hl-line hl-del"><span class="hl-marker">-</span><span class="hl-function">npm</span> <span class="hl-string">install</span></span>
 <span class="hl-line hl-add"><span class="hl-marker">+</span><span class="hl-function">npm</span> <span class="hl-string">ci</span></span></code></pre>
-        </div>
-        <div data-example>
-          <hr class="h-rule">
-        </div>
-      </section>
-
-      <section id="page" data-specimen>
-        <h2>Page</h2>
-        <div data-example-of="body"></div>
-      </section>
-
-      <section id="header" data-specimen>
-        <h2>Header</h2>
-        <div data-example-of=".h-header"></div>
-        <div data-example>
-          <button class="h-theme-toggle" type="button" aria-label="Switch the theme" style="--h-theme-square-size: 10px"><span class="h-theme-square"></span></button>
-        </div>
-      </section>
-
-      <section id="contents" data-specimen>
-        <h2>Contents</h2>
-        <p class="note">Without the class h-contents-box, the list does not show in a window that has no space for the rail.</p>
-        <div data-example-of=".h-contents"></div>
-      </section>
-
-      <section id="sigil" data-specimen>
-        <h2>Sigil</h2>
-        <div data-example>
-          <div class="h-sigil" aria-hidden="true">
-            <i class="h-sigil-frame"></i>
-            <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="glow" data-specimen>
-        <h2>Glow</h2>
-        <p class="note">The glow shows in the dark theme only.</p>
-        <div data-example>
-          <div class="h-glow" aria-hidden="true"></div>
-        </div>
-      </section>
-
-      <section id="opening" data-specimen>
-        <h2>Opening</h2>
-        <p class="note">The opening plays when the page loads. Reload the page to see it again.</p>
-        <div data-example>
-          <div class="h-opening">
-            <div class="h-sigil" aria-hidden="true">
-              <i class="h-sigil-frame"></i>
-              <div class="h-sigil-heart"><i class="h-sigil-diamond"></i><i class="h-sigil-hand"></i><i class="h-sigil-core"></i></div>
-            </div>
-            <div class="h-glow" aria-hidden="true"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="spinner" data-specimen>
-        <h2>Spinner</h2>
-        <div data-example>
-          <div class="h-spinner" role="status" aria-label="Loading"><span></span></div>
-        </div>
-      </section>
-
-      <section id="grain" data-specimen>
-        <h2>Grain</h2>
-        <p class="note">The grain shows in the light theme only.</p>
-        <div data-example>
-          <div class="scene" aria-hidden="true">
-            <div class="h-grain"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="square" data-specimen>
-        <h2>Square</h2>
-        <div data-example>
-          <div class="h-square" aria-hidden="true"></div>
-        </div>
-        <div data-example>
-          <div class="h-square" aria-hidden="true" style="
-            --h-square-line: 2px;
-            --h-square-opacity: 0.24;
-            --h-square-x: calc(100% * 30 / 300.3);
-            --h-square-y: calc(100% * -22 / 300.3);
-            --h-square-turn: 18deg;
-            --h-square-time: 150s;
-            --h-square-delay: -40s;
-          "></div>
-        </div>
-        <div data-example>
-          <div class="h-square h-square-solid" aria-hidden="true" style="
-            --h-square-opacity: 0.8;
-            --h-square-x: calc(100% * 14 / 52);
-            --h-square-y: calc(100% * -16 / 52);
-            --h-square-turn: 60deg;
-            --h-square-time: 90s;
-            --h-square-delay: -20s;
-          "></div>
-        </div>
-      </section>
-
-      <section id="veil" data-specimen>
-        <h2>Veil</h2>
-        <p class="note">Below a window width of 700 px, the veil covers the full width.</p>
-        <div data-example>
-          <div class="scene" aria-hidden="true">
-            <div class="row">
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-            </div>
-            <div class="h-veil"></div>
-          </div>
-        </div>
-        <div data-example>
-          <div class="scene" aria-hidden="true">
-            <div class="row">
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-              <div class="h-square"></div>
-            </div>
-            <div class="h-veil" style="--h-veil-start: 0px; --h-veil-end: 200px; --h-veil-fade-start: 0px; --h-veil-top: 50px"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="chart" data-specimen>
-        <h2>Chart</h2>
-        <div data-example>
-          <article class="h-prose">
-            <figure class="h-chart h-wide">
-              <div class="h-chart-frame">
-                <div class="h-chart-legend" aria-hidden="true">
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
-                    <span class="h-chart-legend-name">Pages</span>
-                  </div>
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-2" x="3" y="3" width="10" height="10"></rect></svg>
-                    <span class="h-chart-legend-name">Notes</span>
-                  </div>
-                </div>
-                <div class="h-chart-strip">
-                  <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
-                    <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
-                    <text x="28" y="209.5" dy="0.32em" text-anchor="end">10</text>
-                    <text x="28" y="142.5" dy="0.32em" text-anchor="end">20</text>
-                    <text x="28" y="75.5" dy="0.32em" text-anchor="end">30</text>
-                    <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
-                  </svg>
-                  <svg class="h-chart-plot" role="img" aria-labelledby="pages-caption" width="640" height="300">
-                    <line class="h-chart-grid" x1="0" y1="209.5" x2="640" y2="209.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="142.5" x2="640" y2="142.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="75.5" x2="640" y2="75.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="8.5" x2="640" y2="8.5"></line>
-                    <rect class="h-chart-mark h-cs-1" x="24" y="115.2" width="55" height="160.8"></rect>
-                    <rect class="h-chart-mark h-cs-2" x="81" y="195.6" width="55" height="80.4"></rect>
-                    <rect class="h-chart-mark h-cs-1" x="184" y="68.3" width="55" height="207.7"></rect>
-                    <rect class="h-chart-mark h-cs-2" x="241" y="142" width="55" height="134"></rect>
-                    <rect class="h-chart-mark h-cs-1" x="344" y="155.4" width="55" height="120.6"></rect>
-                    <rect class="h-chart-mark h-cs-2" x="401" y="95.1" width="55" height="180.9"></rect>
-                    <rect class="h-chart-mark h-cs-1" x="504" y="34.8" width="55" height="241.2"></rect>
-                    <rect class="h-chart-mark h-cs-2" x="561" y="175.5" width="55" height="100.5"></rect>
-                    <line class="h-chart-base" x1="0" y1="276.5" x2="640" y2="276.5"></line>
-                    <text x="80" y="288" dy="0.32em" text-anchor="middle">Spring</text>
-                    <text x="240" y="288" dy="0.32em" text-anchor="middle">Summer</text>
-                    <text x="400" y="288" dy="0.32em" text-anchor="middle">Autumn</text>
-                    <text x="560" y="288" dy="0.32em" text-anchor="middle">Winter</text>
-                  </svg>
-                </div>
               </div>
-              <figcaption id="pages-caption">The pages and the notes of each season. The winter has the most pages, 36.</figcaption>
-            </figure>
-          </article>
-        </div>
-        <div data-example>
-          <article class="h-prose">
-            <figure class="h-chart">
-              <div class="h-chart-frame">
-                <div class="h-chart-legend" aria-hidden="true">
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-1" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle></svg>
-                    <span class="h-chart-legend-name">Cotton</span>
-                  </div>
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-2" d="M1 8H15"></path><rect class="h-chart-mark h-chart-pt h-cs-2" x="4.5" y="4.5" width="7" height="7"></rect></svg>
-                    <span class="h-chart-legend-name">Linen</span>
-                  </div>
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-3" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-3" d="M8 4.5L11.5 11.5H4.5Z"></path></svg>
-                    <span class="h-chart-legend-name">Hemp</span>
-                  </div>
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-4" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-4" d="M8 4.5L11.5 8L8 11.5L4.5 8Z"></path></svg>
-                    <span class="h-chart-legend-name">Mulberry</span>
-                  </div>
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-5" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"></path></svg>
-                    <span class="h-chart-legend-name">Bamboo</span>
-                  </div>
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-6" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="8" cy="8" r="3.5"></circle></svg>
-                    <span class="h-chart-legend-name">Straw</span>
-                  </div>
-                </div>
-                <div class="h-chart-strip">
-                  <svg class="h-chart-axis" aria-hidden="true" width="32" height="300">
-                    <text x="28" y="276.5" dy="0.32em" text-anchor="end">0</text>
-                    <text x="28" y="222.5" dy="0.32em" text-anchor="end">20</text>
-                    <text x="28" y="169.5" dy="0.32em" text-anchor="end">40</text>
-                    <text x="28" y="115.5" dy="0.32em" text-anchor="end">60</text>
-                    <text x="28" y="62.5" dy="0.32em" text-anchor="end">80</text>
-                    <text x="28" y="8.5" dy="0.32em" text-anchor="end">100</text>
-                  </svg>
-                  <svg class="h-chart-plot" role="img" aria-labelledby="paper-caption" width="606" height="300">
-                    <line class="h-chart-grid" x1="0" y1="222.5" x2="606" y2="222.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="169.5" x2="606" y2="169.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="115.5" x2="606" y2="115.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="62.5" x2="606" y2="62.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="8.5" x2="606" y2="8.5"></line>
-                    <path class="h-chart-line h-cs-1" d="M75.75 34.8L227.25 56.24L378.75 45.52L530.25 24.08"></path>
-                    <path class="h-chart-line h-cs-2" d="M75.75 77.68L227.25 88.4L378.75 109.84L530.25 99.12"></path>
-                    <path class="h-chart-line h-cs-3" d="M75.75 115.2L227.25 131.28L378.75 147.36L530.25 125.92"></path>
-                    <path class="h-chart-line h-cs-4" d="M75.75 163.44L227.25 152.72L378.75 179.52L530.25 195.6"></path>
-                    <path class="h-chart-line h-cs-5" d="M75.75 200.96L227.25 217.04L378.75 206.32L530.25 227.76"></path>
-                    <path class="h-chart-line h-cs-6" d="M75.75 254.56L227.25 238.48L378.75 243.84L530.25 259.92"></path>
-                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="75.75" cy="34.8" r="3.5"></circle>
-                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="227.25" cy="56.24" r="3.5"></circle>
-                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="378.75" cy="45.52" r="3.5"></circle>
-                    <circle class="h-chart-mark h-chart-pt h-cs-1" cx="530.25" cy="24.08" r="3.5"></circle>
-                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="72.25" y="74.18" width="7" height="7"></rect>
-                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="223.75" y="84.9" width="7" height="7"></rect>
-                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="375.25" y="106.34" width="7" height="7"></rect>
-                    <rect class="h-chart-mark h-chart-pt h-cs-2" x="526.75" y="95.62" width="7" height="7"></rect>
-                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M75.75 111.7L79.25 118.7H72.25Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M227.25 127.78L230.75 134.78H223.75Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M378.75 143.86L382.25 150.86H375.25Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-3" d="M530.25 122.42L533.75 129.42H526.75Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M75.75 159.94L79.25 163.44L75.75 166.94L72.25 163.44Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M227.25 149.22L230.75 152.72L227.25 156.22L223.75 152.72Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M378.75 176.02L382.25 179.52L378.75 183.02L375.25 179.52Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-cs-4" d="M530.25 192.1L533.75 195.6L530.25 199.1L526.75 195.6Z"></path>
-                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M72.25 197.46L79.25 204.46M79.25 197.46L72.25 204.46"></path>
-                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M223.75 213.54L230.75 220.54M230.75 213.54L223.75 220.54"></path>
-                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M375.25 202.82L382.25 209.82M382.25 202.82L375.25 209.82"></path>
-                    <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M526.75 224.26L533.75 231.26M533.75 224.26L526.75 231.26"></path>
-                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="75.75" cy="254.56" r="3.5"></circle>
-                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="227.25" cy="238.48" r="3.5"></circle>
-                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="378.75" cy="243.84" r="3.5"></circle>
-                    <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="530.25" cy="259.92" r="3.5"></circle>
-                    <line class="h-chart-base" x1="0" y1="276.5" x2="606" y2="276.5"></line>
-                    <text x="75.75" y="288" dy="0.32em" text-anchor="middle">2021</text>
-                    <text x="227.25" y="288" dy="0.32em" text-anchor="middle">2022</text>
-                    <text x="378.75" y="288" dy="0.32em" text-anchor="middle">2023</text>
-                    <text x="530.25" y="288" dy="0.32em" text-anchor="middle">2024</text>
-                  </svg>
-                </div>
-              </div>
-              <figcaption id="paper-caption">The brightness of six papers over four years. Cotton is always above 80.</figcaption>
-            </figure>
-          </article>
-        </div>
-        <div data-example>
-          <article class="h-prose">
-            <figure class="h-chart h-chart-beside">
-              <div class="h-chart-frame">
-                <div class="h-chart-legend" aria-hidden="true">
-                  <div class="h-chart-legend-row">
-                    <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
-                    <span class="h-chart-legend-name">Letters</span>
-                  </div>
-                </div>
-                <div class="h-chart-strip">
-                  <svg class="h-chart-axis" aria-hidden="true" width="32" height="200">
-                    <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
-                    <text x="28" y="92.5" dy="0.32em" text-anchor="end">20</text>
-                    <text x="28" y="176.5" dy="0.32em" text-anchor="end">0</text>
-                  </svg>
-                  <svg class="h-chart-plot" role="img" aria-labelledby="letters-caption" width="360" height="200">
-                    <line class="h-chart-grid" x1="0" y1="92.5" x2="360" y2="92.5"></line>
-                    <line class="h-chart-grid" x1="0" y1="8.5" x2="360" y2="8.5"></line>
-                    <rect class="h-chart-mark h-cs-1" x="32" y="71.5" width="56" height="105"></rect>
-                    <rect class="h-chart-mark h-cs-1" x="152" y="42.1" width="56" height="134.4"></rect>
-                    <rect class="h-chart-mark h-cs-1" x="272" y="25.3" width="56" height="151.2"></rect>
-                    <line class="h-chart-base" x1="0" y1="176.5" x2="360" y2="176.5"></line>
-                    <line class="h-chart-ref" x1="0" y1="50.5" x2="360" y2="50.5"></line>
-                    <text x="4" y="40.5" dy="0.32em">Goal</text>
-                    <text x="60" y="188" dy="0.32em" text-anchor="middle">May</text>
-                    <text x="180" y="188" dy="0.32em" text-anchor="middle">June</text>
-                    <text x="300" y="188" dy="0.32em" text-anchor="middle">July</text>
-                  </svg>
-                </div>
-              </div>
-              <figcaption id="letters-caption">25, 32 and 36 letters in three months. The goal is 30.</figcaption>
-            </figure>
-          </article>
-        </div>
-      </section>
-
-      <section id="tag" data-specimen>
-        <h2>Tag chip</h2>
-        <div data-example>
-          <span class="h-tag-chip h-tag-rose">rose</span>
-          <span class="h-tag-chip h-tag-gold">gold</span>
-          <span class="h-tag-chip h-tag-jade">jade</span>
-          <span class="h-tag-chip h-tag-sky">sky</span>
-          <span class="h-tag-chip h-tag-lilac">lilac</span>
-          <span class="h-tag-chip h-tag-ember">ember</span>
-        </div>
-        <div data-example>
-          <span class="h-tag-chip">no color</span>
-          <span class="h-tag-chip" style="--h-tag: var(--h-hl-type)">own color</span>
-          <button class="h-tag-chip h-tag-sky" type="button">button</button>
-        </div>
-      </section>
+            </div>
+          </section>
+        </section>
+      </div>
     </main>
     <script>
       {
@@ -656,20 +953,63 @@
           "exampleOf" in example.dataset ? elementOf(example.dataset.exampleOf) : contentOf(example),
         ]);
         for (const [example, markup] of examples) {
-          const display = document.createElement("pre");
+          const display = document.createElement("details");
           display.className = "markup";
-          display.textContent = markup;
+          display.innerHTML = "<summary>Markup</summary><pre></pre>";
+          display.lastChild.textContent = markup;
           example.after(display);
         }
 
-        const markCurrent = () => {
-          for (const entry of document.querySelectorAll(".h-contents a")) {
-            entry.toggleAttribute("aria-current", false);
-            if (entry.hash === location.hash) entry.setAttribute("aria-current", "location");
-          }
+        // A tile is a link to a component, with a small copy of its first plate.
+        const tileOf = (entry) => {
+          const tile = document.createElement("a");
+          tile.className = "tile";
+          tile.href = `#${entry.id}`;
+          const options = entry.querySelectorAll(".option").length;
+          tile.innerHTML = '<div class="preview" aria-hidden="true" inert></div><h3></h3><code></code><small></small>';
+          const [preview, name, className, count] = tile.children;
+          name.textContent = entry.querySelector("h3").textContent;
+          className.textContent = entry.querySelector(".about code").textContent;
+          count.textContent = options ? `+ ${options} option${options > 1 ? "s" : ""}` : "";
+          const first = entry.querySelector("iframe") ?? entry.querySelector("[data-example]").firstElementChild;
+          const siblings = first.localName === "iframe" ? [first] : first.parentElement.children;
+          preview.append(...[...siblings].map((element) => element.cloneNode(true)));
+          // The copy of an id would name two elements.
+          for (const element of preview.querySelectorAll("[id]")) element.removeAttribute("id");
+          return tile;
         };
-        addEventListener("hashchange", markCurrent);
-        if (location.hash) markCurrent();
+        for (const chapter of document.querySelectorAll("[data-tiles]")) {
+          const row = document.createElement("section");
+          row.style.setProperty("--columns", chapter.dataset.tiles);
+          row.append(...[...chapter.children].slice(0, 2).map((element) => element.cloneNode(true)));
+          const tiles = document.createElement("div");
+          tiles.className = "tiles";
+          tiles.append(...[...chapter.querySelectorAll(".entry")].map(tileOf));
+          row.append(tiles);
+          document.querySelector(".overview").append(row);
+        }
+
+        // A frame is a page of its own, so it does not see the theme of this page.
+        const frames = [...document.querySelectorAll("iframe")];
+        const darkSystem = matchMedia("(prefers-color-scheme: dark)");
+        const sendTheme = () => {
+          const theme = document.documentElement.dataset.theme ?? (darkSystem.matches ? "dark" : "light");
+          for (const frame of frames) frame.contentWindow.postMessage({ theme }, "*");
+        };
+        for (const frame of frames) frame.addEventListener("load", sendTheme);
+        new MutationObserver(sendTheme).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+        darkSystem.addEventListener("change", sendTheme);
+
+        // The current entry is the last component that starts above this line.
+        const LINE = 200;
+        const links = [...document.querySelectorAll(".h-contents a")];
+        const markCurrent = () => {
+          const started = links.filter(({ hash }) => document.querySelector(hash).getBoundingClientRect().top < LINE);
+          for (const link of links) link.removeAttribute("aria-current");
+          started.at(-1)?.setAttribute("aria-current", "location");
+        };
+        addEventListener("scroll", markCurrent, { passive: true });
+        markCurrent();
       }
     </script>
   </body>

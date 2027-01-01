@@ -1,0 +1,30 @@
+/* The rules of the pages in frames/ only. */
+body {
+  color: var(--h-text);
+}
+
+main {
+  position: relative;
+  box-sizing: border-box;
+  max-width: calc(var(--h-measure) + 32px);
+  margin: 0 auto;
+  padding: 0 16px 4rem;
+}
+
+/* A page sets the width of the narrow contents list and the space around it. */
+@media not (min-width: calc(87rem + 20px)) {
+  .h-contents {
+    width: min(var(--h-measure), 100% - 32px);
+    margin: 1rem auto 0;
+  }
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.place {
+  position: absolute;
+}

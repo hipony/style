@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
 
 export const SPECIMEN = new URL("../../specimen/index.html", import.meta.url);
+/** The page of a component whose look depends on the window. */
+export const framePage = (name) => new URL(`../../specimen/frames/${name}.html`, import.meta.url);
 const STYLESHEET = fileURLToPath(new URL("../../dist/hipony.css", import.meta.url));
 
 /** Opens a page from the disk and waits for its fonts. */

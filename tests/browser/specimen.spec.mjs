@@ -9,12 +9,12 @@ const VARIANTS = {
   forced: { colorScheme: "light", viewport: { width: 1440, height: 900 }, contextOptions: { forcedColors: "active" } },
 };
 
-// This style hides the fixed layers in the screenshot of a section. A fixed
-// layer stands at one place of a screenshot of the full page. With the layer,
-// the screenshot of a section would depend on the place of the section. The
-// style also hides the narrow contents list of the phone, which the screenshots
-// of the page frame show.
-const WITHOUT_FIXED_LAYERS = ".h-page::before, .h-contents { display: none; }";
+// This style hides the fixed layer in the screenshot of a section. The layer
+// stands at one place of a screenshot of the full page, so the screenshot of a
+// section would depend on the place of the section. The style also hides the
+// contents list, which can stand beside a section, and the frames, whose pages
+// have screenshots of their own.
+const ONLY_SECTIONS = ".h-page::before, .h-contents { display: none; } iframe { visibility: hidden; }";
 
 /**
  * Moves each section down to a whole pixel. The height of a section can have a
@@ -31,20 +31,17 @@ const alignSections = (page) =>
     }
   });
 
-/** The id of each section, with a box of its height and the code width. */
+/** The id of each section, with a box around the section and its plates. */
 const sectionClips = (page) =>
-  page.evaluate(() => {
-    const probe = document.body.appendChild(document.createElement("div"));
-    probe.style.width = "var(--h-code-width)";
-    const width = Math.round(probe.getBoundingClientRect().width);
-    probe.remove();
-    const x = Math.round((document.documentElement.clientWidth - width) / 2);
-    return [...document.querySelectorAll("[data-specimen]")].map((section) => {
-      const box = section.getBoundingClientRect();
-      const y = Math.floor(box.top + scrollY);
-      return { id: section.id, clip: { x, y, width, height: Math.ceil(box.bottom + scrollY) - y } };
-    });
-  });
+  page.evaluate(() =>
+    [...document.querySelectorAll("[data-specimen]")].map((section) => {
+      const boxes = [section, ...section.querySelectorAll(".plate")].map((element) => element.getBoundingClientRect());
+      const x = Math.floor(Math.min(...boxes.map(({ left }) => left)));
+      const y = Math.floor(boxes[0].top + scrollY);
+      const width = Math.ceil(Math.max(...boxes.map(({ right }) => right))) - x;
+      return { id: section.id, clip: { x, y, width, height: Math.ceil(boxes[0].bottom + scrollY) - y } };
+    }),
+  );
 
 for (const [variant, options] of Object.entries(VARIANTS)) {
   test.describe(variant, () => {
@@ -52,7 +49,7 @@ for (const [variant, options] of Object.entries(VARIANTS)) {
 
     test("each section equals its screenshot", async ({ page }) => {
       await open(page);
-      await page.addStyleTag({ content: WITHOUT_FIXED_LAYERS });
+      await page.addStyleTag({ content: ONLY_SECTIONS });
       await alignSections(page);
       const sections = await sectionClips(page);
       expect(sections.length).toBeGreaterThan(0);
@@ -80,11 +77,11 @@ test("one class of a consumer overrides a link, a heading, and a list mark", asy
       element.classList.add(name);
       return getComputedStyle(element, pseudo);
     };
-    const heading = styleOf(".h-prose h2", "my-heading");
+    const heading = styleOf("[data-example] .h-prose h2", "my-heading");
     return {
-      link: styleOf(".h-prose a", "my-link").textDecorationColor,
+      link: styleOf("[data-example] .h-prose a", "my-link").textDecorationColor,
       heading: [heading.fontSize, heading.marginTop],
-      mark: styleOf(".h-prose ul > li", "my-item", "::before").backgroundColor,
+      mark: styleOf("[data-example] .h-prose ul > li", "my-item", "::before").backgroundColor,
     };
   });
 
@@ -96,6 +93,50 @@ test("the page marks the entry of its address as the current one", async ({ page
   await open(page, new URL("#code", SPECIMEN));
   const current = page.locator(".h-contents a[aria-current]");
   await expect(current).toHaveText(["Code"]);
+});
+
+// Guards: a component with no tile or no entry in the contents list, and a copy
+// of an example that repeats an id.
+test("each component has a contents entry and, outside the combinations, a tile", async ({ page }) => {
+  await open(page);
+  const { sections, tiled, entries, tiles, repeated } = await page.evaluate(() => {
+    const idsOf = (selector) => [...document.querySelectorAll(selector)].map(({ id }) => id);
+    const hashesOf = (selector) => [...document.querySelectorAll(selector)].map(({ hash }) => hash.slice(1));
+    const ids = idsOf("[id]");
+    return {
+      sections: idsOf("[data-specimen]"),
+      tiled: idsOf("[data-tiles] [data-specimen]"),
+      entries: hashesOf(".h-contents a"),
+      tiles: hashesOf(".tile"),
+      repeated: ids.filter((id, index) => ids.indexOf(id) !== index),
+    };
+  });
+  expect(entries).toEqual(sections);
+  expect(tiles).toEqual(tiled);
+  expect(tiles.length).toBeGreaterThan(0);
+  expect(repeated).toEqual([]);
+});
+
+test("each frame takes the theme of the page", async ({ page }) => {
+  await open(page);
+  const themes = () =>
+    Promise.all(page.frames().slice(1).map((frame) => frame.evaluate(() => document.documentElement.dataset.theme)));
+  const count = await page.locator("iframe").count();
+  expect(count).toBeGreaterThan(0);
+  await expect.poll(themes).toEqual(Array(count).fill("light"));
+  await page.locator(".h-header > .h-theme-toggle").click();
+  await expect.poll(themes).toEqual(Array(count).fill("dark"));
+});
+
+test("on a phone, the contents list takes the place of the tiles", async ({ page }) => {
+  const shown = async () => [await page.locator(".overview").isVisible(), await page.locator(".h-contents").isVisible()];
+  await page.setViewportSize(VARIANTS.phone.viewport);
+  await open(page);
+  expect(await shown()).toEqual([false, true]);
+  await page.setViewportSize({ width: 641, height: 844 });
+  expect(await shown()).toEqual([true, false]);
+  await page.setViewportSize(VARIANTS.light.viewport);
+  expect(await shown()).toEqual([true, true]);
 });
 
 test.describe("reduced motion", () => {
@@ -126,10 +167,10 @@ test.describe("forced colors", () => {
       const canvasText = document.body.appendChild(document.createElement("div"));
       canvasText.style.cssText = "forced-color-adjust: none; color: CanvasText";
       const text = getComputedStyle(canvasText).color;
-      const mark = getComputedStyle(document.querySelector(".h-prose > ul > li"), "::before");
-      const nestedMark = getComputedStyle(document.querySelector(".h-prose li ul > li"), "::before");
-      const quote = getComputedStyle(document.querySelector(".h-prose > blockquote"));
-      const rule = getComputedStyle(document.querySelector(".h-prose > hr"), "::before");
+      const mark = getComputedStyle(document.querySelector("[data-example] > .h-prose > ul > li"), "::before");
+      const nestedMark = getComputedStyle(document.querySelector("[data-example] .h-prose li ul > li"), "::before");
+      const quote = getComputedStyle(document.querySelector("[data-example] > .h-prose > blockquote"));
+      const rule = getComputedStyle(document.querySelector("[data-example] > .h-prose > hr"), "::before");
       return {
         rule: rule.color === text,
         mark: mark.backgroundColor === text,

@@ -1,6 +1,6 @@
 // The page frame: the wash, the header bar, and the contents rail.
 import { expect, test } from "@playwright/test";
-import { open, openMarkup } from "./pages.mjs";
+import { framePage, open, openMarkup } from "./pages.mjs";
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
@@ -10,15 +10,26 @@ const WIDEST_LIST = { width: 1411, height: 900 };
 
 test.use({ colorScheme: "light", viewport: DESKTOP });
 
-for (const colorScheme of ["light", "dark"]) {
-  for (const [size, viewport] of Object.entries({ desktop: DESKTOP, phone: PHONE })) {
-    test.describe(`${colorScheme} ${size}`, () => {
-      test.use({ colorScheme, viewport });
+// Each page has a screenshot on both sides of its breakpoint, and one at the
+// width of a phone and of a desktop.
+const FRAMES = {
+  header: { height: 120, widths: [390, 640, 641, 1440] },
+  contents: { height: 900, widths: [390, 1411, 1412, 1440] },
+  scene: { height: 900, widths: [390, 699, 700, 1440] },
+};
 
-      test("the top of the page equals its screenshot", async ({ page }) => {
-        await open(page);
-        await expect(page).toHaveScreenshot(`frame-${colorScheme}-${size}.png`);
-      });
+for (const [name, { height, widths }] of Object.entries(FRAMES)) {
+  for (const colorScheme of ["light", "dark"]) {
+    test.describe(`${name} ${colorScheme}`, () => {
+      test.use({ colorScheme });
+
+      for (const width of widths) {
+        test(`the page equals its screenshot at ${width} px`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await open(page, framePage(name));
+          await expect(page).toHaveScreenshot(`frame-${name}-${colorScheme}-${width}.png`);
+        });
+      }
     });
   }
 }
@@ -63,11 +74,11 @@ test("the theme toggle stays at the right end of the header", async ({ page }) =
 const rail = (page) => page.locator("nav.h-contents");
 
 test("the rail stands left of a wide pane and below the header", async ({ page }) => {
-  await open(page);
+  await open(page, framePage("contents"));
   const boxOf = (selector) => page.locator(selector).first().boundingBox();
   const contents = await boxOf("nav.h-contents");
   const header = await boxOf(".h-header");
-  const pane = await boxOf("[data-example] pre.h-wide");
+  const pane = await boxOf("pre.h-wide");
   expect(contents.x).toBeGreaterThanOrEqual(0);
   expect(contents.x + contents.width).toBeLessThan(pane.x);
   expect(contents.y).toBeGreaterThan(header.y + header.height);
@@ -255,7 +266,7 @@ test.describe("the marks of the entries", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
   test("the mark turns on hover and on keyboard focus", async ({ page }) => {
-    await open(page);
+    await open(page, framePage("contents"));
     const entries = page.locator("nav.h-contents a:not([aria-current])");
     expect(await markOf(entries.nth(0))).toEqual(REST);
     await entries.nth(0).hover();
@@ -273,7 +284,7 @@ test.describe("touch screen", () => {
   test.use({ hasTouch: true });
 
   test("the hover state after a tap does not turn the mark", async ({ page }) => {
-    await open(page);
+    await open(page, framePage("contents"));
     expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
     const entry = page.locator("nav.h-contents a:not([aria-current])").first();
     await entry.hover();
@@ -285,7 +296,7 @@ test.describe("forced colors", () => {
   test.use({ contextOptions: { forcedColors: "active" } });
 
   test("the theme square and the mark of the current entry stay visible", async ({ page }) => {
-    await open(page);
+    await open(page, framePage("contents"));
     const visible = await page.evaluate(() => {
       const system = document.body.appendChild(document.createElement("div"));
       system.style.cssText = "forced-color-adjust: none; color: CanvasText";

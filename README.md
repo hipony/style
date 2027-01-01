@@ -703,8 +703,9 @@ npx playwright install firefox
 ```
 
 `specimen/index.html` shows each component with its markup. Open it from the
-disk. The browser tests compare it with the screenshots in
-`tests/browser/shots/`.
+disk. The header, the contents list, and the scene depend on the width of the
+window, so each has a page of its own in `specimen/frames/`. The browser tests
+compare all these pages with the screenshots in `tests/browser/shots/`.
 
 After an intended change of a component or of the specimen page, build `dist/`
 and write the screenshots again:

@@ -71,11 +71,17 @@ test("a wide pane has the code width and the center of the column, and another p
     };
     const wide = document.querySelector("[data-example] pre.h-wide");
     const plain = document.querySelector("[data-example] .h-prose > pre:not(.h-wide)");
-    return { column: boxOf(wide.parentElement), wide: boxOf(wide), plain: boxOf(plain) };
+    return {
+      column: boxOf(wide.parentElement),
+      wide: boxOf(wide),
+      plainColumn: boxOf(plain.parentElement),
+      plain: boxOf(plain),
+    };
   });
   expect(boxes.column.width).toBe(672);
   expect(boxes.wide).toEqual({ center: boxes.column.center, width: 960 });
-  expect(boxes.plain).toEqual(boxes.column);
+  expect(boxes.plainColumn.width).toBe(672);
+  expect(boxes.plain).toEqual(boxes.plainColumn);
 });
 
 test.describe("phone", () => {

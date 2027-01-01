@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>hipony-style: the contents list</title>
+    <link rel="stylesheet" href="../../dist/hipony.css">
+    <link rel="stylesheet" href="frame.css">
+    <script src="../../dist/theme.js"></script>
+    <script src="frame.js"></script>
+  </head>
+  <body class="h-page">
+    <header class="h-header">
+      <a class="h-header-title" href="#">hipony-style</a>
+      <button class="h-theme-toggle" type="button" aria-label="Switch the theme"><span class="h-theme-square"></span></button>
+    </header>
+    <nav class="h-contents h-contents-box" aria-label="Contents">
+      <p class="h-contents-label" aria-hidden="true">Contents</p>
+      <ol>
+        <li><a href="#first" aria-current="location">What the reader sees first</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li class="h-contents-sub"><a href="#limit">The limit</a></li>
+      </ol>
+    </nav>
+    <main class="h-prose">
+      <h2 id="first">What the reader sees first</h2>
+      <p>The size of a heading shows its level, and the space above it shows the group.</p>
+      <h2 id="settings">Settings</h2>
+      <p>The settings of a page come from one file.</p>
+      <pre class="h-wide"><code><span class="hl-keyword">const</span> <span class="hl-parameter">settings</span> <span class="hl-operator">=</span> <span class="hl-function">readSettings</span><span class="hl-punctuation">(</span><span class="hl-string">"page.json"</span><span class="hl-punctuation">);</span></code></pre>
+      <h3 id="limit">The limit</h3>
+      <p>A limit of zero stops the build.</p>
+    </main>
+  </body>
+</html>

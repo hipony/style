@@ -44,6 +44,43 @@
   print-color-adjust: exact;
 }
 
+/* The states of a chip on a <button>. A <span> names a tag and does not react. */
+.h-tag-chip:where(button:enabled) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .h-tag-chip:where(button:enabled:hover)::before {
+    background: color-mix(in srgb, currentColor 26%, transparent);
+  }
+
+  .h-tag-chip:where(button:enabled:hover)::after {
+    rotate: 90deg;
+    scale: 1.5;
+  }
+}
+
+/* A pressed chip swaps its two colors. Print drops a fill by default, and the
+   text has the color of the page. */
+.h-tag-chip:where(button[aria-pressed="true"]) {
+  color: var(--h-background);
+}
+
+.h-tag-chip:where(button[aria-pressed="true"])::before {
+  background: var(--h-tag, var(--h-text));
+  print-color-adjust: exact;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .h-tag-chip:where(button)::before {
+    transition: background-color 140ms ease;
+  }
+
+  .h-tag-chip:where(button)::after {
+    transition: rotate 200ms ease, scale 200ms ease;
+  }
+}
+
 /* The browser puts a plate of its own behind forced text, which would show as a
    patch on the fill. */
 @media (forced-colors: active) {
@@ -53,6 +90,21 @@
 
   .h-tag-chip::after {
     background: CanvasText;
+  }
+
+  /* The chip draws the system colors itself, so the browser puts no plate behind
+     the text. */
+  .h-tag-chip:where(button[aria-pressed="true"]) {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .h-tag-chip:where(button[aria-pressed="true"])::before {
+    background: Highlight;
+  }
+
+  .h-tag-chip:where(button[aria-pressed="true"])::after {
+    background: HighlightText;
   }
 }
 

@@ -40,7 +40,7 @@ const LAYER_CSS = {
 export const LAYERS = Object.keys(LAYER_CSS);
 
 // The files of dist/ that are copies from src/.
-const COPIES = ["theme.js", "grain.webp"];
+const COPIES = ["theme.js", "chart.js", "grain.webp"];
 
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 

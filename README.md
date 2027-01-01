@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.5.0"
+npm install "github:hipony/style#v1.6.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.5.0"
+bun add "github:hipony/style#v1.6.0"
 ```
 
 To change the tag later with npm, write the new tag into your `package.json`, and
@@ -61,10 +61,10 @@ declares them.
 | `tokens.css` | the color tokens of both themes, the type roles, and the sizes, as `--h-*` custom properties |
 | `prose.css` | the text of a page: the classes `h-prose`, `h-title`, `h-rule`, and `h-letters` |
 | `code.css` | inline code, code panes, color swatches, and the token and diff line classes `hl-*` |
-| `table.css` | the table in its box: the classes `h-table-box`, `h-table-dense`, `h-cell-right`, and `h-cell-center` |
+| `table.css` | the table in its box: the classes `h-table-box`, `h-table-dense`, `h-cell-right`, `h-cell-center`, and `h-cell-mark` |
 | `callout.css` | the frame with a label: the classes `h-callout` and `h-callout-label` |
 | `page.css` | the background of a page: the class `h-page` |
-| `header.css` | the header bar and the theme toggle: the classes `h-header`, `h-header-title`, `h-theme-toggle`, and `h-theme-square` |
+| `header.css` | the header bar and the theme toggle: the classes `h-header`, `h-header-title`, `h-header-pinned`, `h-theme-toggle`, and `h-theme-square` |
 | `contents.css` | the contents list: the classes `h-contents`, `h-contents-box`, `h-contents-label`, and `h-contents-sub` |
 | `sigil.css` | two decorations: the sigil, with the classes `h-sigil` and `h-sigil-*`, and the glow, with the class `h-glow`; the class `h-opening` unfolds them |
 | `spinner.css` | the loading spinner: the class `h-spinner` |
@@ -73,6 +73,7 @@ declares them.
 | `tag.css` | the chip that names a tag: the classes `h-tag-chip` and `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` |
 | `grain.webp` | the tile of the paper grain; a page loads it only when `h-grain` shows |
 | `theme.js` | the script that switches and stores the theme |
+| `chart.js` | the highlight of a chart column; see [Chart](#chart) |
 | `tokens.json` | the color tokens of both themes as hex values, and the class names of highlighted code |
 | `t3code/magnolia.json` | the theme for T3 Code, see [T3 Code theme](#t3-code-theme) |
 
@@ -104,10 +105,12 @@ component, so the library does not change the rest of your page.
 | `h-table-box` | `<div>` around one `<table>` | styles the table, and scrolls when the table is too wide |
 | `h-table-dense` | `<table>` in `h-table-box` | tight cells and smaller text, for many columns or rows |
 | `h-cell-right`, `h-cell-center` | `<th>` or `<td>` in `h-table-box` | aligns a cell |
+| `h-cell-mark` | `<th>` or `<td>` in `h-table-box` | marks a cell with a tint |
 | `h-callout` | `<div>` | a frame around a remark, inside or outside `h-prose` |
 | `h-callout-label` | `<span>`, the first child of `h-callout` | the word in the top line of the frame |
 | `h-page` | `<body>` | the page background with the paper wash, the focus outline, and the selection color |
 | `h-header` | `<header>` | the bar at the top of a page |
+| `h-header-pinned` | `h-header` | a header whose toggle stays in the window while the page scrolls |
 | `h-header-title` | `<span>` or `<a>` in `h-header` | the title in the bar; a long title ends with an ellipsis |
 | `h-theme-toggle` | `<button>` | the button that switches the theme, with `theme.js` |
 | `h-theme-square` | `<span>` in `h-theme-toggle` | the square that the button shows |
@@ -135,13 +138,21 @@ component, so the library does not change the rest of your page.
 | `h-chart-axis`, `h-chart-plot` | `<svg>` in `h-chart-strip` | the values of the grid lines, and the plot |
 | `h-chart-grid`, `h-chart-base` | `<line>` in `h-chart-plot` | a grid line, and the line at the value 0 |
 | `h-chart-ref` | `<line>` in `h-chart-plot` | a reference line, such as a goal or a floor |
+| `h-chart-ref-gap` | `<line>` right before `h-chart-ref`, at the same place | a gap that separates the reference line from the bars |
+| `h-chart-ref-label` | `<text>` in `h-chart-plot` | the name of the reference line |
 | `h-chart-mark` | an SVG shape | a bar or a marker |
 | `h-chart-line` | `<path>` | the line of a series |
 | `h-chart-pt` | `h-chart-mark` | the marker of a point on a line |
 | `h-chart-pt-cross`, `h-chart-pt-ring` | `h-chart-pt` | a marker with no fill |
 | `h-cs-1` to `h-cs-6` | `h-chart-mark` or `h-chart-line` | the color of the series |
+| `h-chart-interactive` | `h-chart` | a chart whose columns the reader can select; it needs `chart.js` |
+| `h-chart-band` | `<rect>`, the first child of `h-chart-plot` | the band behind the selected column |
+| `h-chart-legend-title`, `h-chart-legend-value` | `<div>` in `h-chart-legend`, and `<span>` in `h-chart-legend-row` | the name of the column, and the value of the series in it |
+| `h-chart-data` | `<table>` in `h-chart` | the values of the chart; it shows only to a screen reader |
+| `h-chart-live` | `<p>` in `h-chart` | the line in which a screen reader hears the values of the column |
+| `h-chart-focus`, `h-chart-dim` | set by `chart.js` | a chart with a selected column, and a mark or a label outside this column |
 | `h-tag-chip` | `<span>` or `<button>` | a chip that names a tag |
-| `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` | `h-tag-chip` | the color of the chip |
+| `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` | `h-tag-chip` or `h-cell-mark` | the color of the chip or of the tint |
 | `hl-*` | `<span>` in `<pre><code>` | a token or a line of highlighted code, inside or outside `h-prose` |
 
 Each rule of the library has the specificity of one class. To override a rule,
@@ -212,6 +223,20 @@ The token classes are `hl-comment`, `hl-keyword`, `hl-control`, `hl-operator`,
 `hl-parameter`, `hl-preprocessor`, `hl-tag`, `hl-attribute`, and
 `hl-punctuation`.
 
+Assembly needs no class of its own. Write the operands and the comments in columns,
+and use these classes:
+
+| Part of a line | Class |
+|---|---|
+| mnemonic | `hl-keyword` |
+| register | `hl-parameter` |
+| label | `hl-function` |
+| size of an operand, such as `DWORD PTR` | `hl-type` |
+| number | `hl-constant` |
+| operator in an address | `hl-operator` |
+| comma, bracket, or colon | `hl-punctuation` |
+| comment | `hl-comment` |
+
 Each line of a diff is an `hl-line`, with `hl-add`, `hl-del`, or `hl-meta` for
 its kind. The `hl-marker` holds the sign of the line, or a space. Write one line
 break between two lines.
@@ -251,10 +276,27 @@ A table with the class `h-table-dense` has tight cells and smaller text. In a ce
 <div class="h-table-box">
   <table class="h-table-dense">
     ...
-    <tr><td>Arapey</td><td class="h-cell-right">30 px<small>22 px in level three</small></td></tr>
+    <tr><td>Arapey</td><td class="h-cell-right">30 px<small>25 px in level three</small></td></tr>
   </table>
 </div>
 ```
+
+The class `h-cell-mark` marks a cell with a tint. The cell takes one of the color
+classes of a tag chip, such as `h-tag-jade`. Without one, the tint has the accent
+color. To build a heat scale, set the strength on each cell:
+
+```html
+<td class="h-cell-right h-cell-mark h-tag-jade">112</td>
+<td class="h-cell-right h-cell-mark" style="--h-cell-strength: 30%">151</td>
+```
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-cell-strength` | `18%` | the share of the color in the tint. The value needs its `%` |
+
+Do not go above `44%`: the text is hard to read on a stronger tint in the dark
+theme. Write a word or a value in each marked cell, because a reader can miss the
+color, and forced colors drop it.
 
 ### Callout
 
@@ -287,7 +329,7 @@ Set this property on the callout or on an ancestor:
 
 | Property | Default | Meaning |
 |---|---|---|
-| `--h-callout-line` | `var(--h-text-second)` | the color of the frame line; the label and its diamond keep their colors |
+| `--h-callout-line` | `var(--h-text-second)` | the color of the frame line; the label and its band keep their colors |
 
 ### Page and header
 
@@ -310,6 +352,12 @@ or on an ancestor:
 | Property | Default | Meaning |
 |---|---|---|
 | `--h-theme-square-size` | `20px` | the width and the height of the square |
+
+With the class `h-header-pinned` on the header, the toggle stays at its place in the
+window while the page scrolls, and the rest of the header scrolls away. Use it only
+for a header at the top of the page that is as wide as the window. On a phone, the
+toggle can cover a corner of the content. To change the size of the square there,
+set the property on the header or on an ancestor.
 
 ### Theme script
 
@@ -513,8 +561,8 @@ edge. Only `--h-veil-top` applies there.
 
 ### Chart
 
-The library sets the colors, the strokes, and the fonts of a chart. It has no
-script, so your page or your build step computes the geometry. One SVG unit is
+The library sets the colors, the strokes, and the fonts of a chart. It does not
+draw a chart, so your page or your build step computes the geometry. One SVG unit is
 one pixel: give each `<svg>` a `width` and a `height`, and no `viewBox`.
 
 ```html
@@ -544,7 +592,7 @@ one pixel: give each `<svg>` a `width` and a `height`, and no `viewBox`.
 ```
 
 A later shape covers an earlier one, so write the plot in this order: the grid,
-the marks, the base line, the reference line, the labels. In a line chart, write
+the marks, the base line, the reference line with its gap, the labels. In a line chart, write
 each line before the first marker.
 
 The series n takes the class `h-cs-<n>`, on each of its marks and in the legend.
@@ -571,6 +619,25 @@ series:
   <circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle>
 </svg>
 ```
+
+A reference line has the text color. Write the gap before it, so the line stands out
+on each bar:
+
+```html
+<line class="h-chart-ref-gap" x1="0" y1="50.5" x2="360" y2="50.5"></line>
+<line class="h-chart-ref" x1="0" y1="50.5" x2="360" y2="50.5"></line>
+<text class="h-chart-ref-label" x="4" y="40.5" dy="0.32em">Goal</text>
+```
+
+Set these properties on the chart or on an ancestor, for example on a slide:
+
+| Property | Default | Meaning |
+|---|---|---|
+| `--h-chart-text` | `12px` | the text size of the axis and of the plot; the text of the legend is 1 px larger |
+| `--h-chart-ref-width` | `3px` | the width of a reference line; its gap is 2 px wider |
+
+The caption keeps its size. Your page computes the geometry, so reserve the space
+for larger labels: a wider axis, and more height below the base line.
 
 To make a mark paler, for example each mark that the reader does not point at, set
 this property on the mark, on the line, or on an ancestor:
@@ -599,8 +666,73 @@ property to `100%` there.
   left edge. `h-chart-axis` is optional: you can draw the axis and the plot in
   one `h-chart-plot`, and then the values scroll with the plot.
 - Print cuts a plot that is wider than the paper.
-- A screen reader gets only the caption. State the numbers in the caption or in a
-  table near the chart.
+- Without the markup of the next section, a screen reader gets only the caption.
+  State the numbers in the caption or in a table near the chart.
+
+#### Highlight of a column
+
+With the class `h-chart-interactive` and the script `chart.js`, the reader selects
+a column of the chart with the pointer, a tap, or a key. The chart then shows a
+band behind the column, makes the marks of the other columns paler, and writes the
+values of the column into the legend. Load the script once:
+
+```html
+<script src="chart.js"></script>
+```
+
+With a bundler, write `import "hipony-style/chart.js"`. The script also serves a
+chart that enters the page later. It changes only these parts, which your page
+writes:
+
+```html
+<figure class="h-chart h-chart-interactive" tabindex="0" role="group"
+  aria-labelledby="pages-caption" aria-describedby="pages-data">
+  ...
+      <div class="h-chart-legend-title">Summer</div>
+      <div class="h-chart-legend-row">
+        ...
+        <span class="h-chart-legend-name">Pages</span>
+        <span class="h-chart-legend-value">31</span>
+      </div>
+  ...
+      <svg class="h-chart-plot" role="img" aria-labelledby="pages-caption" width="640" height="300">
+        <rect class="h-chart-band" width="320" height="276"></rect>
+        ...
+        <rect class="h-chart-mark h-cs-1" data-i="0" x="48" y="115.2" width="224" height="160.8"></rect>
+        <rect class="h-chart-mark h-cs-1" data-i="1" x="368" y="68.3" width="224" height="207.7"></rect>
+        ...
+        <text data-i="0" x="160" y="288" dy="0.32em" text-anchor="middle">Spring</text>
+        <text data-i="1" x="480" y="288" dy="0.32em" text-anchor="middle">Summer</text>
+      </svg>
+  ...
+  <table class="h-chart-data" id="pages-data">
+    <thead><tr><th scope="col">Season</th><th scope="col">Pages</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Spring</th><td>24</td></tr>
+      <tr><th scope="row">Summer</th><td>31</td></tr>
+    </tbody>
+  </table>
+  <p class="h-chart-live" aria-live="polite"></p>
+</figure>
+```
+
+- All columns have the same width. The table has one row for each column, in the
+  order of the plot. The cells after the name of the column have the order of the
+  rows in the legend.
+- `data-i` is the number of the column, from 0. Write it on each mark and on each
+  label of a column. A line across the columns has no `data-i` and keeps its color.
+- `h-chart-band` has the width of one column.
+- At rest, the legend shows the last column. Write its name and its values into the
+  legend.
+- The left and right arrow keys move by one column. Home and End select the first
+  and the last column. A key also writes the values to `h-chart-live`.
+- Without the table, the script changes nothing. Without another part, only that
+  part does not show.
+- To turn off the highlight of a chart, remove the class `h-chart-interactive`.
+
+The script sets `--h-chart-band-x`, the position of the band. The class
+`h-chart-dim` sets `--h-chart-shade` to `0.52`. The library multiplies
+`--h-chart-strength` by this number, so a strength of your page stays in effect.
 
 ### Tag chip
 
@@ -610,13 +742,24 @@ A chip has one of the six tag colors, the text color, or a color of your own in
 ```html
 <span class="h-tag-chip h-tag-rose">css</span>
 <span class="h-tag-chip" style="--h-tag: var(--h-hl-type)">css</span>
-<button class="h-tag-chip" type="button">css</button>
+<button class="h-tag-chip" type="button" aria-pressed="false">css</button>
 ```
+
+A chip on a `<button>` has these states. A chip on another element does not react.
+
+| State | Look |
+|---|---|
+| at rest | as on a `<span>`, with a pointer |
+| under the pointer | a stronger fill, and a larger diamond that turns |
+| `aria-pressed="true"` | a solid fill in the color of the chip, and the text in `--h-background` |
+
+Your page sets `aria-pressed`. For a button that is not a switch, leave the
+attribute out. With a color of your own in `--h-tag`, check its contrast to
+`--h-background`.
 
 The chip draws its fill with `::before` and its diamond with `::after`. To change
 one of them, for example the fill on hover, write a rule for the pseudo-element of
-a class of your own. The library has no hover state, no pressed state, and no
-cursor for a chip on a `<button>`.
+a class of your own.
 
 Each tag color has a contrast of at least 4.5 to 1 on its chip, over
 `--h-background` and over `--h-paper`. At the dark edge of the paper wash of

@@ -2,8 +2,7 @@
 /* Code in the text, code panes, and highlighted code. The classes of the tokens
    and of the diff lines also work outside .h-prose. */
 
-/* A small heading and a header cell show their text in capitals. A name in code
-   keeps its case. */
+/* A header cell shows its text in capitals. A name in code keeps its case. */
 .h-prose :where(code) {
   padding: 0.1em 0.3em;
   border-radius: 2px;

@@ -1,11 +1,12 @@
 /* A thin frame with its label in the top line. Its top line is two pieces:
-   ::before is left of the label, and ::after is right of it. So nothing paints
-   behind the label, and the page shows through. Print keeps the pieces and the
-   diamond of the label, although they are backgrounds.
+   ::before is left of the label, and ::after is right of it. So no line
+   runs behind the label, and the page shows through. Print keeps the pieces and the
+   band of the label, although they are backgrounds.
 
    The label row is 13px high and starts 6px above the box, so the pieces of 1px
-   meet the side borders. The narrow list of contents.css holds the same frame.
-   Change the two together. Only the callout reads --h-callout-line.
+   meet the side borders. The narrow list of contents.css holds the same frame,
+   but its label has no band. Change the two frames together. Only the
+   callout reads --h-callout-line.
 
    The margins of neighbors collapse, so the top margin includes --h-block. A
    page where they do not collapse sets --h-block-above to 0px. */
@@ -39,30 +40,31 @@
   margin-right: -1px;
 }
 
+/* The band is a layer behind the text, so the row keeps its height. The padding
+   on each side is 5px for the gap and 5px in the band. The right one is shorter by
+   the space after the last letter. */
 .h-callout-label {
   grid-row: 1;
   grid-column: 2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  position: relative;
+  isolation: isolate;
   height: 13px;
   margin-top: -6px;
-  padding: 0 8px;
+  padding: 0 calc(10px - 0.13em) 0 10px;
   font-family: var(--h-font-label);
   font-size: 12px;
   line-height: 13px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--h-text-second);
+  color: var(--h-text);
 }
 
 .h-callout-label::before {
   content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  rotate: 45deg;
-  background: var(--h-accent-mark);
+  position: absolute;
+  inset: -3px 5px;
+  z-index: -1;
+  background: var(--h-mark-band);
   print-color-adjust: exact;
 }
 
@@ -79,12 +81,11 @@
   margin-bottom: 1rem;
 }
 
-/* Forced colors replace a background with Canvas, so the two pieces and the
-   diamond would vanish. */
+/* Forced colors replace a background with Canvas, so the two pieces would
+   vanish. The label stays readable without its band. */
 @media (forced-colors: active) {
   .h-callout::before,
-  .h-callout::after,
-  .h-callout-label::before {
+  .h-callout::after {
     background: CanvasText;
   }
 }

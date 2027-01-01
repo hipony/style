@@ -71,6 +71,48 @@ test("the theme toggle stays at the right end of the header", async ({ page }) =
   ]);
 });
 
+test.describe("a pinned toggle", () => {
+  const TITLE = `<span class="h-header-title">${"A long title ".repeat(20)}</span>`;
+  const TOGGLE = '<button class="h-theme-toggle" type="button"><span class="h-theme-square"></span></button>';
+  const header = (classes) => `<header class="h-header ${classes}">${TITLE}${TOGGLE}</header><div style="height: 3000px"></div>`;
+  const boxesOf = (page) =>
+    page.evaluate(() =>
+      [".h-header", ".h-header-title", ".h-theme-toggle"].map((part) => document.querySelector(part).getBoundingClientRect().toJSON()),
+    );
+
+  // Guards: a toggle that jumps on the first scroll, and a title that runs under the toggle.
+  for (const width of [390, 640, 641, 1440]) {
+    test(`it has the place of a toggle that is not pinned, ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openPage(page, header(""));
+      const plain = await boxesOf(page);
+      await openPage(page, header("h-header-pinned"));
+      expect(await boxesOf(page)).toEqual(plain);
+      // A larger square stays in the middle of the bar too.
+      await openPage(page, `<div style="--h-theme-square-size: 30px">${header("")}</div>`);
+      const large = await boxesOf(page);
+      await openPage(page, `<div style="--h-theme-square-size: 30px">${header("h-header-pinned")}</div>`);
+      expect(await boxesOf(page)).toEqual(large);
+    });
+  }
+
+  test("it stays in the window after a scroll, and a toggle without the class scrolls away", async ({ page }) => {
+    for (const [classes, top] of [["h-header-pinned", 18], ["", 18 - 1000]]) {
+      await openPage(page, header(classes));
+      await page.evaluate(() => scrollTo(0, 1000));
+      const [bar, , toggle] = await boxesOf(page);
+      expect(bar.top, classes).toBe(-1000);
+      expect(toggle.top, classes).toBe(top);
+    }
+  });
+
+  test("it does not print", async ({ page }) => {
+    await openPage(page, header("h-header-pinned"));
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".h-theme-toggle")).toBeHidden();
+  });
+});
+
 const rail = (page) => page.locator("nav.h-contents");
 
 test("the rail stands left of a wide pane and below the header", async ({ page }) => {

@@ -71,8 +71,8 @@
 }
 
 /* The narrow list: the outline in the text flow, in the frame of a callout. The
-   page sets its width and the space around it. callout.css holds the same frame.
-   Change the two together. */
+   page sets its width and the space around it. callout.css holds the same frame,
+   with a band behind its label. Change the two frames together. */
 @media not (min-width: calc(87rem + 20px)) {
   .h-contents-box {
     box-sizing: border-box;

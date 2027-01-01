@@ -34,7 +34,8 @@ const SIZES = ["--h-block", "--h-code-width", "--h-header-bar", "--h-measure"];
 
 // A color class declares one of these properties. The class h-cs-<n> declares
 // --h-cs for a mark of a chart. The class h-tag-<name> declares --h-tag for a chip.
-const COMPONENT_COLORS = ["--h-cs", "--h-tag"];
+// The class h-chart-dim declares --h-chart-shade for a mark of a chart.
+const COMPONENT_PROPERTIES = ["--h-chart-shade", "--h-cs", "--h-tag"];
 
 // A consumer sets these properties in its markup, and the stylesheet only reads
 // them.
@@ -42,7 +43,11 @@ const INPUTS = [
   "--h-band",
   "--h-block-above",
   "--h-callout-line",
+  "--h-cell-strength",
+  "--h-chart-band-x",
+  "--h-chart-ref-width",
   "--h-chart-strength",
+  "--h-chart-text",
   "--h-clock",
   "--h-halo",
   "--h-sigil-turn",
@@ -66,24 +71,35 @@ const CLASSES = [
   "h-callout",
   "h-callout-label",
   "h-cell-center",
+  "h-cell-mark",
   "h-cell-right",
   "h-chart",
   "h-chart-axis",
+  "h-chart-band",
   "h-chart-base",
   "h-chart-beside",
+  "h-chart-data",
+  "h-chart-dim",
+  "h-chart-focus",
   "h-chart-frame",
   "h-chart-grid",
+  "h-chart-interactive",
   "h-chart-legend",
   "h-chart-legend-key",
   "h-chart-legend-name",
   "h-chart-legend-row",
+  "h-chart-legend-title",
+  "h-chart-legend-value",
   "h-chart-line",
+  "h-chart-live",
   "h-chart-mark",
   "h-chart-plot",
   "h-chart-pt",
   "h-chart-pt-cross",
   "h-chart-pt-ring",
   "h-chart-ref",
+  "h-chart-ref-gap",
+  "h-chart-ref-label",
   "h-chart-strip",
   "h-contents",
   "h-contents-box",
@@ -98,6 +114,7 @@ const CLASSES = [
   "h-glow",
   "h-grain",
   "h-header",
+  "h-header-pinned",
   "h-header-title",
   "h-letters",
   "h-opening",
@@ -152,6 +169,7 @@ const CLASSES = [
 const FILES = [
   "callout.css",
   "chart.css",
+  "chart.js",
   "code.css",
   "contents.css",
   "fonts.css",
@@ -243,7 +261,7 @@ test("tokens.css and hipony.css declare the color tokens, the type roles, and th
   const tokens = await read("tokens.css");
   const library = await read("hipony.css");
   assert.deepEqual(customProperties(tokens), expected);
-  assert.deepEqual(customProperties(library), [...expected, ...COMPONENT_COLORS].sort());
+  assert.deepEqual(customProperties(library), [...expected, ...COMPONENT_PROPERTIES].sort());
 });
 
 test("hipony.css reads the pinned properties that a consumer sets", async () => {

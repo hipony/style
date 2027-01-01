@@ -73,6 +73,40 @@
   }
 }
 
+/* The header scrolls away, and its toggle stays at the same place of the window,
+   above the value axis of a chart. The toggle is 8px larger than its square. */
+.h-header-pinned > :where(.h-theme-toggle) {
+  position: fixed;
+  top: max(16px, (var(--h-header-bar) - var(--h-theme-square-size, 20px) - 8px) / 2);
+  right: 24px;
+  z-index: 2;
+}
+
+/* The fixed toggle takes no space in the bar. So the bar reserves the height of
+   the toggle, and its width with the gap to the title. */
+.h-header-pinned {
+  min-height: max(var(--h-header-bar), var(--h-theme-square-size, 20px) + 8px + 32px);
+  padding-right: calc(24px + var(--h-theme-square-size, 20px) + 8px + 20px);
+}
+
+@media (max-width: 640px) {
+  .h-header-pinned > :where(.h-theme-toggle) {
+    top: max(12px, (var(--h-header-bar) - var(--h-theme-square-size, 20px) - 8px) / 2);
+    right: 16px;
+  }
+
+  .h-header-pinned {
+    min-height: max(var(--h-header-bar), var(--h-theme-square-size, 20px) + 8px + 24px);
+    padding-right: calc(16px + var(--h-theme-square-size, 20px) + 8px + 12px);
+  }
+}
+
+@media print {
+  .h-header-pinned > :where(.h-theme-toggle) {
+    display: none;
+  }
+}
+
 /* Forced colors drop the background that draws the square. */
 @media (forced-colors: active) {
   .h-theme-square {

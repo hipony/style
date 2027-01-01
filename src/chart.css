@@ -1,6 +1,7 @@
 /* A chart that a page writes as inline SVG. The page computes the geometry, and
    this file sets each color, stroke, and font. The frame, the axis text, and the
-   legend are parts of a drawing, so they have px sizes.
+   legend are parts of a drawing, so they have px sizes. --h-chart-text scales the
+   text of both, and the page then reserves the space for it.
 
    In .h-prose, the class .h-wide of code.css sets the width of a chart and its
    side margins, so this file sets neither there. */
@@ -86,7 +87,7 @@
 
 .h-chart-strip :where(text) {
   font-family: var(--h-font-label);
-  font-size: 12px;
+  font-size: var(--h-chart-text, 12px);
   font-variant-numeric: tabular-nums;
   fill: var(--h-text-second);
 }
@@ -96,8 +97,8 @@
   align-content: start;
   row-gap: 6px;
   font-family: var(--h-font-label);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: calc(var(--h-chart-text, 12px) + 1px);
+  line-height: calc(var(--h-chart-text, 12px) + 8px);
 }
 
 .h-chart-legend-row {
@@ -158,9 +159,10 @@
 }
 
 /* A bar, or a filled marker. Each mark and each line mixes its series color with
-   the color of the frame, so a pale mark stays opaque. */
+   the color of the frame, so a pale mark stays opaque. The page sets the strength,
+   and .h-chart-dim sets the shade. Only one of the two factors can have a unit. */
 .h-chart-mark {
-  fill: color-mix(in srgb, var(--h-cs) var(--h-chart-strength, 100%), var(--h-window));
+  fill: color-mix(in srgb, var(--h-cs) calc(var(--h-chart-strength, 100%) * var(--h-chart-shade, 1)), var(--h-window));
 }
 
 /* The edge around a marker has the color of the frame, so the marker stands
@@ -175,7 +177,7 @@
 .h-chart-pt-ring,
 .h-chart-line {
   fill: none;
-  stroke: color-mix(in srgb, var(--h-cs) var(--h-chart-strength, 100%), var(--h-window));
+  stroke: color-mix(in srgb, var(--h-cs) calc(var(--h-chart-strength, 100%) * var(--h-chart-shade, 1)), var(--h-window));
   stroke-linecap: round;
 }
 
@@ -194,10 +196,112 @@
   stroke-width: 1px;
 }
 
-/* A goal or a floor. It has no series color, so it does not look like a series. */
+/* A goal or a floor. It has the text color, so it does not look like a series. On
+   some series colors, its contrast is low. The gap is a second, wider line below
+   it: it separates the line from the bars. */
 .h-chart-ref {
-  stroke: var(--h-text-second);
-  stroke-width: 1px;
+  stroke: var(--h-text);
+  stroke-width: var(--h-chart-ref-width, 3px);
+}
+
+.h-chart-ref-gap {
+  stroke: var(--h-window);
+  stroke-width: calc(var(--h-chart-ref-width, 3px) + 2px);
+}
+
+.h-chart-ref-label {
+  font-weight: 500;
+  fill: var(--h-text);
+}
+
+/* The highlight of a column, which chart.js turns on. The rules apply only inside
+   .h-chart-interactive, so a chart without the class has no state.
+
+   A table takes the width of its content, also with a width of 1px. The clip
+   keeps the hidden table from widening the page. */
+.h-chart-interactive {
+  position: relative;
+  overflow: clip;
+}
+
+.h-chart-data,
+.h-chart-live {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Above the strip, a legend with values is as wide as at its right side, so each
+   value stands near its name. */
+:where(.h-chart-interactive) .h-chart-legend {
+  justify-self: start;
+  min-width: min(200px, 100%);
+}
+
+.h-chart-legend-title {
+  padding-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--h-text) 10%, transparent);
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--h-text);
+}
+
+.h-chart-legend-value {
+  grid-column: 3;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--h-text);
+}
+
+/* The script sets the position of the band. */
+.h-chart-band {
+  visibility: hidden;
+  fill: var(--h-chart-band);
+  transform: translateX(var(--h-chart-band-x, 0px));
+}
+
+.h-chart-focus:where(.h-chart-interactive) :where(.h-chart-band) {
+  visibility: visible;
+}
+
+:where(.h-chart-interactive) .h-chart-pt {
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media screen {
+  :where(.h-chart-interactive) .h-chart-dim {
+    --h-chart-shade: 0.52;
+  }
+
+  /* A marker of the column grows from 7px to 10px. */
+  .h-chart-focus:where(.h-chart-interactive) :where(.h-chart-pt[data-i]:not(.h-chart-dim)) {
+    scale: calc(10 / 7);
+  }
+
+  .h-chart-focus:where(.h-chart-interactive) :where(text[data-i]:not(.h-chart-dim)) {
+    fill: var(--h-text);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :where(.h-chart-interactive) .h-chart-mark {
+    transition: fill 140ms ease, stroke 140ms ease, scale 140ms ease;
+  }
+
+  .h-chart-focus:where(.h-chart-interactive) :where(.h-chart-band) {
+    transition: transform 140ms ease;
+  }
 }
 
 /* The color of a mark is the information, so a mark keeps it. The browser forces
@@ -214,8 +318,15 @@
     background: Canvas;
   }
 
-  .h-chart-strip :where(text) {
+  .h-chart-strip :where(text),
+  .h-chart-focus:where(.h-chart-interactive) :where(text) {
     fill: CanvasText;
+  }
+
+  .h-chart-band {
+    fill: Canvas;
+    stroke: Highlight;
+    stroke-width: 1px;
   }
 
   .h-chart-grid {
@@ -226,9 +337,17 @@
   .h-chart-ref {
     stroke: CanvasText;
   }
+
+  .h-chart-ref-gap {
+    stroke: Canvas;
+  }
 }
 
 @media print {
+  .h-chart-band {
+    display: none;
+  }
+
   .h-chart-frame,
   .h-chart-axis {
     background: none;

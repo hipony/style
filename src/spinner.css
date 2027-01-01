@@ -66,15 +66,15 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
   .h-spinner::before {
-    animation: h-spinner-first 3s cubic-bezier(0.4, 0, 0.565, 1) var(--h-clock, 0s) infinite;
+    animation: h-spinner-first 4.5s cubic-bezier(0.4, 0, 0.565, 1) var(--h-clock, 0s) infinite;
   }
 
   .h-spinner::after {
-    animation: h-spinner-second 3s cubic-bezier(0.4, 0, 0.565, 1) var(--h-clock, 0s) infinite;
+    animation: h-spinner-second 4.5s cubic-bezier(0.4, 0, 0.565, 1) var(--h-clock, 0s) infinite;
   }
 
   .h-spinner > :where(span) {
-    animation: h-spinner-center 3s ease-in-out var(--h-clock, 0s) infinite;
+    animation: h-spinner-center 4.5s ease-in-out var(--h-clock, 0s) infinite;
   }
 }
 

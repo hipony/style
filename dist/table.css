@@ -103,6 +103,13 @@
   text-align: center;
 }
 
+/* A marked cell takes the color classes of tag.css. Without one, it has the
+   accent color. Its tint is translucent, so the tint of the row stays below it. */
+.h-table-box :where(.h-cell-mark) {
+  background: color-mix(in srgb, var(--h-tag, var(--h-accent-mark)) var(--h-cell-strength, 18%), transparent);
+  print-color-adjust: exact;
+}
+
 /* The first body row has no tint, so one line separates it from the header. */
 .h-table-box :where(thead tr) {
   border-bottom: 1px solid var(--h-code-border);

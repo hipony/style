@@ -145,7 +145,7 @@ test.describe("print", () => {
     });
 
     // check
-    expect(printed).toEqual({ blocks: 15, cutOff: 0, markers: 8, shownMarkers: 8 });
+    expect(printed).toEqual({ blocks: 19, cutOff: 0, markers: 8, shownMarkers: 8 });
   });
 
   test("the marks that are backgrounds print by default", async ({ page }) => {
@@ -176,7 +176,7 @@ test.describe("print", () => {
 test.describe("forced colors", () => {
   test.use({ contextOptions: { forcedColors: "active" } });
 
-  test("the callout keeps its frame and its diamond, and a line separates the table rows", async ({ page }) => {
+  test("the callout keeps its frame and a readable label, and a line separates the table rows", async ({ page }) => {
     await open(page);
     const styles = await page.evaluate(() => {
       const canvasText = document.body.appendChild(document.createElement("div"));
@@ -186,16 +186,16 @@ test.describe("forced colors", () => {
       const callout = styleOf(".h-callout");
       const left = styleOf(".h-callout", "::before");
       const right = styleOf(".h-callout", "::after");
-      const label = styleOf(".h-callout-label", "::before");
+      const label = styleOf(".h-callout-label");
       const rows = [...document.querySelectorAll("[data-example] .h-table-box tbody tr")].map((row) => getComputedStyle(row));
       return {
         frame: ["top", "right", "bottom", "left"].map((side) => callout.getPropertyValue(`border-${side}-width`)),
         pieces: [left, right].map(({ height, backgroundColor }) => backgroundColor === text && height),
-        diamond: label.backgroundColor === text,
+        label: label.color === text,
         rows: rows.length > 1 && rows.every((row) => row.borderTopWidth === "1px" && row.borderTopColor === text),
       };
     });
-    expect(styles).toEqual({ frame: ["0px", "1px", "1px", "1px"], pieces: ["1px", "1px"], diamond: true, rows: true });
+    expect(styles).toEqual({ frame: ["0px", "1px", "1px", "1px"], pieces: ["1px", "1px"], label: true, rows: true });
   });
 
   // Guards: a top line that vanishes, because the browser drops the background
@@ -216,6 +216,42 @@ test.describe("forced colors", () => {
     const mark = await page.locator("hr").evaluate((element) => getComputedStyle(element, "::before").color);
     expect(mark).toBe(text);
   });
+});
+
+test("each heading below the second level is smaller than the one above it, and a gray marks the last two", async ({ page }) => {
+  const colors = ["text", "text-soft", "text-second"].map((name) => `<i style="color: var(--h-${name})"></i>`).join("");
+  await openMarkup(page, `<div class="h-prose"><h2>2</h2><h3>3</h3><h4>4</h4><h5>5</h5><h6>6</h6></div>${colors}`);
+  const valuesOf = (selector, name) =>
+    page.locator(selector).evaluateAll((elements, key) => elements.map((element) => getComputedStyle(element)[key]), name);
+  const [text, soft, second] = await valuesOf("i", "color");
+  expect(await valuesOf(".h-prose > *", "fontSize")).toEqual(["30px", "25px", "23px", "21px", "19px"]);
+  expect(await valuesOf(".h-prose > *", "color")).toEqual([text, text, text, soft, second]);
+});
+
+// Guards: a top line that runs under the band, and a label with no band.
+test("the label of a callout stands on the band, with the page in a gap on both sides", async ({ page }) => {
+  // set up: a callout whose line and band have plain colors
+  await openMarkup(
+    page,
+    `<style>body { margin: 0; background: rgb(255, 255, 255); } :root { --h-callout-line: rgb(0, 0, 255); --h-mark-band: rgb(255, 0, 0); }</style>
+    <div class="h-callout" style="margin: 20px"><span class="h-callout-label">I</span><p>Text</p></div>`,
+  );
+
+  // act: read the color runs in the row of the top line. The other colors are the text on the band.
+  const { x, y, width } = await page.locator(".h-callout").boundingBox();
+  const shot = await page.screenshot({ clip: { x, y, width, height: 1 } });
+  const runs = await page.evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, 1).getContext("2d");
+    canvas.drawImage(image, 0, 0);
+    const { data: pixels } = canvas.getImageData(0, 0, image.width, 1);
+    const names = { "0,0,255": "line", "255,0,0": "band", "255,255,255": "page" };
+    const row = Array.from({ length: image.width }, (_, i) => names[pixels.slice(i * 4, i * 4 + 3).join()] ?? "band");
+    return row.filter((name, i) => name !== row[i - 1]);
+  }, shot.toString("base64"));
+
+  // check
+  expect(runs).toEqual(["line", "page", "band", "page", "line"]);
 });
 
 test("the line color of a page reaches the whole frame of a callout and not its label", async ({ page }) => {
@@ -326,9 +362,9 @@ test("a page without collapsing margins can remove the block space from each top
     ["32px", "16px"],
     ["32px", "16px"],
     ["20px", "12px"],
-    ["8px", "8px"],
-    ["8px", "8px"],
-    ["8px", "8px"],
+    ["11px", "6px"],
+    ["7px", "4px"],
+    ["3px", "4px"],
     ["21px", "21px"],
     ["28px", "24px"],
   ]);
@@ -336,9 +372,9 @@ test("a page without collapsing margins can remove the block space from each top
     ["53px", "16px"],
     ["53px", "16px"],
     ["41px", "12px"],
-    ["29px", "8px"],
-    ["29px", "8px"],
-    ["29px", "8px"],
+    ["32px", "6px"],
+    ["28px", "4px"],
+    ["24px", "4px"],
     ["42px", "21px"],
     ["49px", "24px"],
   ]);
@@ -414,6 +450,59 @@ test("a dense table has tight cells and smaller text, and a plain table keeps it
   expect(plain).toEqual({ header: "7.2px 12px", padding: "7.2px 12px", fontSize: "18px", lineHeight: "26.1px" });
 });
 
+/** The color of the middle of the top edge of each cell in the second row, as red, green, and blue. */
+async function cellColors(page) {
+  const boxes = await page.locator("tr:nth-child(2) > td").evaluateAll((cells) =>
+    cells.map((cell) => {
+      const { x, y, width } = cell.getBoundingClientRect();
+      return { x: Math.round(x + width / 2), y: Math.ceil(y) + 1, width: 1, height: 1 };
+    }),
+  );
+  const colors = [];
+  for (const clip of boxes) {
+    const shot = (await page.screenshot({ clip })).toString("base64");
+    colors.push(
+      await page.evaluate(async (data) => {
+        const canvas = new OffscreenCanvas(1, 1).getContext("2d");
+        canvas.drawImage(await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), 0, 0);
+        return [...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)].join();
+      }, shot),
+    );
+  }
+  return colors;
+}
+
+const MARKED_ROW = `
+  <tr><td>Text</td></tr>
+  <tr>
+    <td>Text</td>
+    <td class="h-cell-mark">Text</td>
+    <td class="h-cell-mark h-tag-jade">Text</td>
+    <td class="h-cell-mark h-tag-jade" style="--h-cell-strength: 50%">Text</td>
+  </tr>`;
+// Plain colors: the row is white with 20 % black, the accent is red, and jade is blue.
+const MARK_COLORS = `<style>
+  body { background: rgb(255, 255, 255); }
+  :root { --h-row-tint: rgb(0 0 0 / 20%); --h-accent-mark: rgb(255, 0, 0); --h-tag-jade: rgb(0, 0, 255); }
+</style>`;
+
+for (const form of ["", "h-table-dense"]) {
+  // Guards: a tint that ignores its class or its strength, and a row tint that
+  // covers the cell.
+  test(`a marked cell lays its color over the tint of the row ${form}`, async ({ page }) => {
+    await openMarkup(page, `${MARK_COLORS}<div class="h-table-box"><table class="${form}"><tbody>${MARKED_ROW}</tbody></table></div>`);
+    expect(await cellColors(page)).toEqual(["204,204,204", "213,167,167", "167,167,213", "102,102,230"]);
+  });
+}
+
+test("the tint of a marked cell prints by default, and forced colors drop it", async ({ page }) => {
+  await openMarkup(page, `${MARK_COLORS}<div class="h-table-box"><table><tbody>${MARKED_ROW}</tbody></table></div>`);
+  const adjust = await page.locator(".h-cell-mark").first().evaluate((cell) => getComputedStyle(cell).printColorAdjust);
+  expect(adjust).toBe("exact");
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(new Set(await cellColors(page)).size).toBe(1);
+});
+
 test("the text of a dense table starts at the edge of the column, and its box stays inside a list item", async ({ page }) => {
   // set up: a dense and a plain table in the column and in each block without a pane
   const tables = boxOfTable("h-table-dense") + boxOfTable("plain");
@@ -467,7 +556,7 @@ test("a letter list looks the same inside and outside the prose", async ({ page 
   const letters = { list: { type: "h-letter", indent: "24px", margins: "8px" }, mark };
   const numbers = {
     list: { type: "decimal", indent: "40px", margins: "0px" },
-    mark: { ...mark, fontWeight: "400", fontSize: "18.3833px" },
+    mark: { ...mark, font: "Crimson Pro", fontWeight: "400", fontSize: "21px" },
   };
   expect(styles).toEqual([letters, letters, numbers]);
 });

@@ -9,12 +9,12 @@ const VARIANTS = {
   forced: { colorScheme: "light", viewport: { width: 1440, height: 900 }, contextOptions: { forcedColors: "active" } },
 };
 
-// This style hides the fixed layer in the screenshot of a section. The layer
-// stands at one place of a screenshot of the full page, so the screenshot of a
+// This style hides the fixed layers in the screenshot of a section: the scene and
+// the pinned toggle. Each stands at one place of a screenshot of the full page, so the screenshot of a
 // section would depend on the place of the section. The style also hides the
 // contents list, which can stand beside a section, and the frames, whose pages
 // have screenshots of their own.
-const ONLY_SECTIONS = ".h-page::before, .h-contents { display: none; } iframe { visibility: hidden; }";
+const ONLY_SECTIONS = ".h-page::before, .h-header-pinned > .h-theme-toggle, .h-contents { display: none; } iframe { visibility: hidden; }";
 
 /**
  * Moves each section down to a whole pixel. The height of a section can have a
@@ -126,6 +126,30 @@ test("each frame takes the theme of the page", async ({ page }) => {
   await expect.poll(themes).toEqual(Array(count).fill("light"));
   await page.locator(".h-header > .h-theme-toggle").click();
   await expect.poll(themes).toEqual(Array(count).fill("dark"));
+});
+
+// Guards: a toggle that lies under a chart or another part of the page.
+test("the toggle of the specimen stays in reach at the end of the page", async ({ page }) => {
+  await open(page);
+  const toggle = page.locator(".h-header > .h-theme-toggle");
+  const first = await toggle.boundingBox();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator(".h-header-title").first()).not.toBeInViewport();
+  expect(await toggle.boundingBox()).toEqual(first);
+  await page.mouse.click(first.x + first.width / 2, first.y + first.height / 2);
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+});
+
+// Guards: a button of the specimen that does nothing on a click.
+test("a click on a tag button of the specimen switches its pressed state", async ({ page }) => {
+  await open(page);
+  const button = page.locator("#tag button").first();
+  const pressed = () => button.getAttribute("aria-pressed");
+  expect(await pressed()).toBe("false");
+  await button.click();
+  expect(await pressed()).toBe("true");
+  await button.click();
+  expect(await pressed()).toBe("false");
 });
 
 test("on a phone, the contents list takes the place of the tiles", async ({ page }) => {

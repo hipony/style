@@ -23,9 +23,10 @@
     <link rel="stylesheet" href="../dist/hipony.css">
     <link rel="stylesheet" href="specimen.css">
     <script src="../dist/theme.js"></script>
+    <script src="../dist/chart.js"></script>
   </head>
   <body class="h-page">
-    <header class="h-header">
+    <header class="h-header h-header-pinned">
       <a class="h-header-title" href="#top">hipony-style</a>
       <button class="h-theme-toggle" type="button" aria-label="Switch the theme"><span class="h-theme-square"></span></button>
     </header>
@@ -116,9 +117,9 @@
                   <h2>A section with a <strong>bold word</strong></h2>
                   <p>The size of a heading shows its level. Bold text in a heading has no band.</p>
                   <h3>A part of the section</h3>
-                  <p>The space above a heading is about three times the space below it.</p>
+                  <p>The space above a heading is at least three times the space below it.</p>
                   <h4>A minor heading with <code>readPages</code></h4>
-                  <p>The levels four to six take the voice of a label.</p>
+                  <p>The levels five and six turn to gray.</p>
                   <h5>A heading of level five</h5>
                   <h6>A heading of level six</h6>
                   <h1>A heading of level one in the text</h1>
@@ -149,7 +150,7 @@
                   </ul>
                   <ol>
                     <li>A number marks an item of an ordered list.</li>
-                    <li>The number takes the label font.</li>
+                    <li>The number takes the font of the text.</li>
                   </ol>
                 </article>
               </div>
@@ -232,6 +233,28 @@
     <span class="hl-control">if</span> <span class="hl-parameter">limit</span> <span class="hl-operator">==</span> <span class="hl-constant">0</span> <span class="hl-punctuation">{</span> <span class="hl-control">return</span> <span class="hl-type">Err</span><span class="hl-punctuation">(</span><span class="hl-type">Error</span><span class="hl-punctuation">::</span><span class="hl-function">new</span><span class="hl-punctuation">(</span><span class="hl-string">"the limit is zero</span><span class="hl-escape">\n</span><span class="hl-string">"</span><span class="hl-punctuation">));</span> <span class="hl-punctuation">}</span>
     <span class="hl-function">parse</span><span class="hl-punctuation">(</span><span class="hl-operator">&amp;</span><span class="hl-function">read_to_string</span><span class="hl-punctuation">(</span><span class="hl-parameter">path</span><span class="hl-punctuation">)?,</span> <span class="hl-parameter">limit</span><span class="hl-punctuation">)</span>
 <span class="hl-punctuation">}</span></code></pre>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Assembly</span> <code>pre</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>The operands and the comments of an assembly listing stand in columns.</p>
+                  <pre><code><span class="hl-function">sum</span><span class="hl-punctuation">:</span>
+        <span class="hl-keyword">test</span>    <span class="hl-parameter">rsi</span><span class="hl-punctuation">,</span> <span class="hl-parameter">rsi</span>                 <span class="hl-comment">; an empty range</span>
+        <span class="hl-keyword">je</span>      <span class="hl-function">.L4</span>
+        <span class="hl-keyword">lea</span>     <span class="hl-parameter">rdx</span><span class="hl-punctuation">,</span> <span class="hl-punctuation">[</span><span class="hl-parameter">rdi</span><span class="hl-operator">+</span><span class="hl-parameter">rsi</span><span class="hl-operator">*</span><span class="hl-constant">4</span><span class="hl-punctuation">]</span>         <span class="hl-comment">; the end of the range</span>
+        <span class="hl-keyword">xor</span>     <span class="hl-parameter">eax</span><span class="hl-punctuation">,</span> <span class="hl-parameter">eax</span>
+<span class="hl-function">.L3</span><span class="hl-punctuation">:</span>
+        <span class="hl-keyword">add</span>     <span class="hl-parameter">eax</span><span class="hl-punctuation">,</span> <span class="hl-type">DWORD PTR</span> <span class="hl-punctuation">[</span><span class="hl-parameter">rdi</span><span class="hl-punctuation">]</span>
+        <span class="hl-keyword">add</span>     <span class="hl-parameter">rdi</span><span class="hl-punctuation">,</span> <span class="hl-constant">4</span>
+        <span class="hl-keyword">cmp</span>     <span class="hl-parameter">rdi</span><span class="hl-punctuation">,</span> <span class="hl-parameter">rdx</span>
+        <span class="hl-keyword">jne</span>     <span class="hl-function">.L3</span>
+        <span class="hl-keyword">ret</span>
+<span class="hl-function">.L4</span><span class="hl-punctuation">:</span>
+        <span class="hl-keyword">xor</span>     <span class="hl-parameter">eax</span><span class="hl-punctuation">,</span> <span class="hl-parameter">eax</span>
+        <span class="hl-keyword">ret</span></code></pre>
                 </article>
               </div>
             </div>
@@ -350,29 +373,348 @@
               <p class="caption"><span><span class="option">Option</span> Dense</span> <code>h-table-dense</code></p>
               <div data-example>
                 <article class="h-prose">
-                  <p>A dense table shows more columns and rows in one view.</p>
+                  <p>A dense table shows many columns and rows in one view. The numbers are invented.</p>
                   <div class="h-table-box">
                     <table class="h-table-dense">
                       <thead>
                         <tr>
-                          <th>Font</th>
-                          <th>Role</th>
-                          <th class="h-cell-center">Italic</th>
-                          <th class="h-cell-right">Size</th>
+                          <th>Compiler</th>
+                          <th>Flag</th>
+                          <th class="h-cell-right">Build, ms</th>
+                          <th class="h-cell-right">Peak, GB</th>
+                          <th class="h-cell-right">Text, KB</th>
+                          <th class="h-cell-right">Run, ms</th>
+                          <th class="h-cell-right">Instr., M</th>
+                          <th class="h-cell-right">Miss, K</th>
+                          <th class="h-cell-right">IPC</th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr>
-                          <td>Arapey<small>by Eduardo Tunni</small></td>
-                          <td>headings</td>
-                          <td class="h-cell-center">yes</td>
-                          <td class="h-cell-right">30 px<small>22 px in level three</small></td>
+                          <td>clang 19</td>
+                          <td><code>-O0</code></td>
+                          <td class="h-cell-right">412</td>
+                          <td class="h-cell-right">1.8</td>
+                          <td class="h-cell-right">96</td>
+                          <td class="h-cell-right">212</td>
+                          <td class="h-cell-right">1,840</td>
+                          <td class="h-cell-right">31</td>
+                          <td class="h-cell-right">2.9</td>
                         </tr>
                         <tr>
-                          <td>Crimson Pro</td>
-                          <td>text</td>
-                          <td class="h-cell-center">yes</td>
-                          <td class="h-cell-right">21 px<small>18 px on a phone</small></td>
+                          <td>clang 19</td>
+                          <td><code>-O1</code></td>
+                          <td class="h-cell-right">655</td>
+                          <td class="h-cell-right">2.4</td>
+                          <td class="h-cell-right">71</td>
+                          <td class="h-cell-right">148</td>
+                          <td class="h-cell-right">912</td>
+                          <td class="h-cell-right">24</td>
+                          <td class="h-cell-right">3.4</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O2</code></td>
+                          <td class="h-cell-right">871</td>
+                          <td class="h-cell-right">3.1</td>
+                          <td class="h-cell-right">64</td>
+                          <td class="h-cell-right">121</td>
+                          <td class="h-cell-right">604</td>
+                          <td class="h-cell-right">19</td>
+                          <td class="h-cell-right">4.1</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O3</code></td>
+                          <td class="h-cell-right">904</td>
+                          <td class="h-cell-right">3.3</td>
+                          <td class="h-cell-right">68</td>
+                          <td class="h-cell-right">119</td>
+                          <td class="h-cell-right">588</td>
+                          <td class="h-cell-right">18</td>
+                          <td class="h-cell-right">4.2</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O0</code></td>
+                          <td class="h-cell-right">388</td>
+                          <td class="h-cell-right">1.6</td>
+                          <td class="h-cell-right">102</td>
+                          <td class="h-cell-right">220</td>
+                          <td class="h-cell-right">1,905</td>
+                          <td class="h-cell-right">33</td>
+                          <td class="h-cell-right">2.7</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O1</code></td>
+                          <td class="h-cell-right">702</td>
+                          <td class="h-cell-right">2.5</td>
+                          <td class="h-cell-right">70</td>
+                          <td class="h-cell-right">151</td>
+                          <td class="h-cell-right">934</td>
+                          <td class="h-cell-right">25</td>
+                          <td class="h-cell-right">3.3</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O2</code></td>
+                          <td class="h-cell-right">946</td>
+                          <td class="h-cell-right">3.4</td>
+                          <td class="h-cell-right">61</td>
+                          <td class="h-cell-right">117</td>
+                          <td class="h-cell-right">611</td>
+                          <td class="h-cell-right">20</td>
+                          <td class="h-cell-right">4.0</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O3</code></td>
+                          <td class="h-cell-right">1,012</td>
+                          <td class="h-cell-right">3.7</td>
+                          <td class="h-cell-right">66</td>
+                          <td class="h-cell-right">112</td>
+                          <td class="h-cell-right">579</td>
+                          <td class="h-cell-right">17</td>
+                          <td class="h-cell-right">4.3</td>
+                        </tr>
+                        <tr>
+                          <td>msvc 19.4<small>debug build</small></td>
+                          <td><code>/Od</code></td>
+                          <td class="h-cell-right">530</td>
+                          <td class="h-cell-right">2.2</td>
+                          <td class="h-cell-right">118</td>
+                          <td class="h-cell-right">240</td>
+                          <td class="h-cell-right">2,011</td>
+                          <td class="h-cell-right">36</td>
+                          <td class="h-cell-right">2.5</td>
+                        </tr>
+                        <tr>
+                          <td>msvc 19.4</td>
+                          <td><code>/O2</code></td>
+                          <td class="h-cell-right">1,120</td>
+                          <td class="h-cell-right">3.9</td>
+                          <td class="h-cell-right">77</td>
+                          <td class="h-cell-right">133</td>
+                          <td class="h-cell-right">698</td>
+                          <td class="h-cell-right">22</td>
+                          <td class="h-cell-right">3.7</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Marked cells</span> <code>h-cell-mark</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>A tint marks the best and the worst value of each column. The numbers are invented.</p>
+                  <div class="h-table-box">
+                    <table class="h-table-dense">
+                      <thead>
+                        <tr>
+                          <th>Compiler</th>
+                          <th>Flag</th>
+                          <th class="h-cell-right">Build, ms</th>
+                          <th class="h-cell-right">Run, ms</th>
+                          <th class="h-cell-right">Instr., M</th>
+                          <th class="h-cell-right">IPC</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O0</code></td>
+                          <td class="h-cell-right">412</td>
+                          <td class="h-cell-right">212</td>
+                          <td class="h-cell-right">1,840</td>
+                          <td class="h-cell-right">2.9</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O1</code></td>
+                          <td class="h-cell-right">655</td>
+                          <td class="h-cell-right">148</td>
+                          <td class="h-cell-right">912</td>
+                          <td class="h-cell-right">3.4</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O2</code></td>
+                          <td class="h-cell-right">871</td>
+                          <td class="h-cell-right">121</td>
+                          <td class="h-cell-right">604</td>
+                          <td class="h-cell-right">4.1</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O3</code></td>
+                          <td class="h-cell-right">904</td>
+                          <td class="h-cell-right">119</td>
+                          <td class="h-cell-right">588</td>
+                          <td class="h-cell-right">4.2</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O0</code></td>
+                          <td class="h-cell-right h-cell-mark h-tag-jade">388</td>
+                          <td class="h-cell-right h-cell-mark h-tag-rose">220</td>
+                          <td class="h-cell-right h-cell-mark h-tag-rose">1,905</td>
+                          <td class="h-cell-right h-cell-mark h-tag-rose">2.7</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O1</code></td>
+                          <td class="h-cell-right">702</td>
+                          <td class="h-cell-right">151</td>
+                          <td class="h-cell-right">934</td>
+                          <td class="h-cell-right">3.3</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O2</code></td>
+                          <td class="h-cell-right">946</td>
+                          <td class="h-cell-right">117</td>
+                          <td class="h-cell-right">611</td>
+                          <td class="h-cell-right">4.0</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O3</code></td>
+                          <td class="h-cell-right h-cell-mark h-tag-rose">1,012</td>
+                          <td class="h-cell-right h-cell-mark h-tag-jade">112</td>
+                          <td class="h-cell-right h-cell-mark h-tag-jade">579</td>
+                          <td class="h-cell-right h-cell-mark h-tag-jade">4.3</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Heat scale</span> <code>--h-cell-strength</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>The strength of the tint follows the value. The numbers are invented.</p>
+                  <div class="h-table-box">
+                    <table class="h-table-dense">
+                      <thead>
+                        <tr>
+                          <th>Compiler</th>
+                          <th>Flag</th>
+                          <th class="h-cell-right">Build, ms</th>
+                          <th class="h-cell-right">Run, ms</th>
+                          <th class="h-cell-right">Instr., M</th>
+                          <th class="h-cell-right">Miss, K</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O0</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 6%">412</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 41%">212</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 42%">1,840</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 39%">31</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O1</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 21%">655</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 17%">148</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 14%">912</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 22%">24</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O2</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 35%">871</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 7%">121</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 5%">604</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 9%">19</td>
+                        </tr>
+                        <tr>
+                          <td>clang 19</td>
+                          <td><code>-O3</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 37%">904</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 7%">119</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 4%">588</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 6%">18</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O0</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 4%">388</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 44%">220</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 44%">1,905</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 44%">33</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O1</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 24%">702</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 18%">151</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 15%">934</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 24%">25</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O2</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 40%">946</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 6%">117</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 5%">611</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 12%">20</td>
+                        </tr>
+                        <tr>
+                          <td>gcc 15</td>
+                          <td><code>-O3</code></td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 44%">1,012</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 4%">112</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 4%">579</td>
+                          <td class="h-cell-right h-cell-mark" style="--h-cell-strength: 4%">17</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Marked cells in a standard table</span> <code>h-cell-mark</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <p>Each word has the color of its state.</p>
+                  <div class="h-table-box">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Check</th>
+                          <th class="h-cell-center">Linux</th>
+                          <th class="h-cell-center">macOS</th>
+                          <th class="h-cell-center">Windows</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Unit tests</td>
+                          <td class="h-cell-center h-cell-mark h-tag-jade">pass</td>
+                          <td class="h-cell-center h-cell-mark h-tag-jade">pass</td>
+                          <td class="h-cell-center h-cell-mark h-tag-gold">slow</td>
+                        </tr>
+                        <tr>
+                          <td>Fonts</td>
+                          <td class="h-cell-center h-cell-mark h-tag-jade">pass</td>
+                          <td class="h-cell-center h-cell-mark h-tag-rose">fail</td>
+                          <td class="h-cell-center h-cell-mark h-tag-jade">pass</td>
+                        </tr>
+                        <tr>
+                          <td>Print</td>
+                          <td class="h-cell-center h-cell-mark h-tag-sky">new</td>
+                          <td class="h-cell-center">none</td>
+                          <td class="h-cell-center h-cell-mark h-tag-lilac">by hand</td>
                         </tr>
                       </tbody>
                     </table>
@@ -413,37 +755,45 @@
               <h3>Chart</h3>
               <p><code>h-chart</code></p>
               <p>A frame, a legend, and marks for inline SVG.</p>
+              <p>With <code>h-chart-interactive</code>, the pointer, a tap, or an arrow key shows the values of a column.</p>
             </div>
             <div class="plate">
               <p class="caption"><span>In the text column</span> <code>h-chart</code></p>
               <div data-example>
                 <article class="h-prose">
-                  <figure class="h-chart">
+                  <figure class="h-chart h-chart-interactive" tabindex="0" role="group" aria-labelledby="paper-caption" aria-describedby="paper-data">
                     <div class="h-chart-frame">
                       <div class="h-chart-legend" aria-hidden="true">
+                        <div class="h-chart-legend-title">2024</div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-1" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-cs-1" cx="8" cy="8" r="3.5"></circle></svg>
                           <span class="h-chart-legend-name">Cotton</span>
+                          <span class="h-chart-legend-value">94</span>
                         </div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-2" d="M1 8H15"></path><rect class="h-chart-mark h-chart-pt h-cs-2" x="4.5" y="4.5" width="7" height="7"></rect></svg>
                           <span class="h-chart-legend-name">Linen</span>
+                          <span class="h-chart-legend-value">66</span>
                         </div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-3" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-3" d="M8 4.5L11.5 11.5H4.5Z"></path></svg>
                           <span class="h-chart-legend-name">Hemp</span>
+                          <span class="h-chart-legend-value">56</span>
                         </div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-4" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-cs-4" d="M8 4.5L11.5 8L8 11.5L4.5 8Z"></path></svg>
                           <span class="h-chart-legend-name">Mulberry</span>
+                          <span class="h-chart-legend-value">30</span>
                         </div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-5" d="M1 8H15"></path><path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"></path></svg>
                           <span class="h-chart-legend-name">Bamboo</span>
+                          <span class="h-chart-legend-value">18</span>
                         </div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><path class="h-chart-line h-cs-6" d="M1 8H15"></path><circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="8" cy="8" r="3.5"></circle></svg>
                           <span class="h-chart-legend-name">Straw</span>
+                          <span class="h-chart-legend-value">6</span>
                         </div>
                       </div>
                       <div class="h-chart-strip">
@@ -456,6 +806,7 @@
                           <text x="28" y="8.5" dy="0.32em" text-anchor="end">100</text>
                         </svg>
                         <svg class="h-chart-plot" role="img" aria-labelledby="paper-caption" width="606" height="300">
+                          <rect class="h-chart-band" width="151.5" height="276"></rect>
                           <line class="h-chart-grid" x1="0" y1="222.5" x2="606" y2="222.5"></line>
                           <line class="h-chart-grid" x1="0" y1="169.5" x2="606" y2="169.5"></line>
                           <line class="h-chart-grid" x1="0" y1="115.5" x2="606" y2="115.5"></line>
@@ -467,39 +818,51 @@
                           <path class="h-chart-line h-cs-4" d="M75.75 163.44L227.25 152.72L378.75 179.52L530.25 195.6"></path>
                           <path class="h-chart-line h-cs-5" d="M75.75 200.96L227.25 217.04L378.75 206.32L530.25 227.76"></path>
                           <path class="h-chart-line h-cs-6" d="M75.75 254.56L227.25 238.48L378.75 243.84L530.25 259.92"></path>
-                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="75.75" cy="34.8" r="3.5"></circle>
-                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="227.25" cy="56.24" r="3.5"></circle>
-                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="378.75" cy="45.52" r="3.5"></circle>
-                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="530.25" cy="24.08" r="3.5"></circle>
-                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="72.25" y="74.18" width="7" height="7"></rect>
-                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="223.75" y="84.9" width="7" height="7"></rect>
-                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="375.25" y="106.34" width="7" height="7"></rect>
-                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="526.75" y="95.62" width="7" height="7"></rect>
-                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M75.75 111.7L79.25 118.7H72.25Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M227.25 127.78L230.75 134.78H223.75Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M378.75 143.86L382.25 150.86H375.25Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M530.25 122.42L533.75 129.42H526.75Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M75.75 159.94L79.25 163.44L75.75 166.94L72.25 163.44Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M227.25 149.22L230.75 152.72L227.25 156.22L223.75 152.72Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M378.75 176.02L382.25 179.52L378.75 183.02L375.25 179.52Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M530.25 192.1L533.75 195.6L530.25 199.1L526.75 195.6Z"></path>
-                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M72.25 197.46L79.25 204.46M79.25 197.46L72.25 204.46"></path>
-                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M223.75 213.54L230.75 220.54M230.75 213.54L223.75 220.54"></path>
-                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M375.25 202.82L382.25 209.82M382.25 202.82L375.25 209.82"></path>
-                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M526.75 224.26L533.75 231.26M533.75 224.26L526.75 231.26"></path>
-                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="75.75" cy="254.56" r="3.5"></circle>
-                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="227.25" cy="238.48" r="3.5"></circle>
-                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="378.75" cy="243.84" r="3.5"></circle>
-                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="530.25" cy="259.92" r="3.5"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="75.75" cy="34.8" r="3.5" data-i="0"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="227.25" cy="56.24" r="3.5" data-i="1"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="378.75" cy="45.52" r="3.5" data-i="2"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-cs-1" cx="530.25" cy="24.08" r="3.5" data-i="3"></circle>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="72.25" y="74.18" width="7" height="7" data-i="0"></rect>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="223.75" y="84.9" width="7" height="7" data-i="1"></rect>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="375.25" y="106.34" width="7" height="7" data-i="2"></rect>
+                          <rect class="h-chart-mark h-chart-pt h-cs-2" x="526.75" y="95.62" width="7" height="7" data-i="3"></rect>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M75.75 111.7L79.25 118.7H72.25Z" data-i="0"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M227.25 127.78L230.75 134.78H223.75Z" data-i="1"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M378.75 143.86L382.25 150.86H375.25Z" data-i="2"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-3" d="M530.25 122.42L533.75 129.42H526.75Z" data-i="3"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M75.75 159.94L79.25 163.44L75.75 166.94L72.25 163.44Z" data-i="0"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M227.25 149.22L230.75 152.72L227.25 156.22L223.75 152.72Z" data-i="1"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M378.75 176.02L382.25 179.52L378.75 183.02L375.25 179.52Z" data-i="2"></path>
+                          <path class="h-chart-mark h-chart-pt h-cs-4" d="M530.25 192.1L533.75 195.6L530.25 199.1L526.75 195.6Z" data-i="3"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M72.25 197.46L79.25 204.46M79.25 197.46L72.25 204.46" data-i="0"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M223.75 213.54L230.75 220.54M230.75 213.54L223.75 220.54" data-i="1"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M375.25 202.82L382.25 209.82M382.25 202.82L375.25 209.82" data-i="2"></path>
+                          <path class="h-chart-mark h-chart-pt h-chart-pt-cross h-cs-5" d="M526.75 224.26L533.75 231.26M533.75 224.26L526.75 231.26" data-i="3"></path>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="75.75" cy="254.56" r="3.5" data-i="0"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="227.25" cy="238.48" r="3.5" data-i="1"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="378.75" cy="243.84" r="3.5" data-i="2"></circle>
+                          <circle class="h-chart-mark h-chart-pt h-chart-pt-ring h-cs-6" cx="530.25" cy="259.92" r="3.5" data-i="3"></circle>
                           <line class="h-chart-base" x1="0" y1="276.5" x2="606" y2="276.5"></line>
-                          <text x="75.75" y="288" dy="0.32em" text-anchor="middle">2021</text>
-                          <text x="227.25" y="288" dy="0.32em" text-anchor="middle">2022</text>
-                          <text x="378.75" y="288" dy="0.32em" text-anchor="middle">2023</text>
-                          <text x="530.25" y="288" dy="0.32em" text-anchor="middle">2024</text>
+                          <text x="75.75" y="288" dy="0.32em" text-anchor="middle" data-i="0">2021</text>
+                          <text x="227.25" y="288" dy="0.32em" text-anchor="middle" data-i="1">2022</text>
+                          <text x="378.75" y="288" dy="0.32em" text-anchor="middle" data-i="2">2023</text>
+                          <text x="530.25" y="288" dy="0.32em" text-anchor="middle" data-i="3">2024</text>
                         </svg>
                       </div>
                     </div>
                     <figcaption id="paper-caption">The brightness of six papers over four years. Cotton is always above 80.</figcaption>
+                    <table class="h-chart-data" id="paper-data">
+                      <thead>
+                        <tr><th scope="col">Year</th><th scope="col">Cotton</th><th scope="col">Linen</th><th scope="col">Hemp</th><th scope="col">Mulberry</th><th scope="col">Bamboo</th><th scope="col">Straw</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row">2021</th><td>90</td><td>74</td><td>60</td><td>42</td><td>28</td><td>8</td></tr>
+                        <tr><th scope="row">2022</th><td>82</td><td>70</td><td>54</td><td>46</td><td>22</td><td>14</td></tr>
+                        <tr><th scope="row">2023</th><td>86</td><td>62</td><td>48</td><td>36</td><td>26</td><td>12</td></tr>
+                        <tr><th scope="row">2024</th><td>94</td><td>66</td><td>56</td><td>30</td><td>18</td><td>6</td></tr>
+                      </tbody>
+                    </table>
+                    <p class="h-chart-live" aria-live="polite"></p>
                   </figure>
                 </article>
               </div>
@@ -508,16 +871,19 @@
               <p class="caption"><span><span class="option">Option</span> Wide</span> <code>h-wide</code></p>
               <div data-example>
                 <article class="h-prose">
-                  <figure class="h-chart h-wide">
+                  <figure class="h-chart h-chart-interactive h-wide" tabindex="0" role="group" aria-labelledby="pages-caption" aria-describedby="pages-data">
                     <div class="h-chart-frame">
                       <div class="h-chart-legend" aria-hidden="true">
+                        <div class="h-chart-legend-title">Winter</div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
                           <span class="h-chart-legend-name">Pages</span>
+                          <span class="h-chart-legend-value">36</span>
                         </div>
                         <div class="h-chart-legend-row">
                           <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-2" x="3" y="3" width="10" height="10"></rect></svg>
                           <span class="h-chart-legend-name">Notes</span>
+                          <span class="h-chart-legend-value">15</span>
                         </div>
                       </div>
                       <div class="h-chart-strip">
@@ -529,27 +895,40 @@
                           <text x="28" y="8.5" dy="0.32em" text-anchor="end">40</text>
                         </svg>
                         <svg class="h-chart-plot" role="img" aria-labelledby="pages-caption" width="640" height="300">
+                          <rect class="h-chart-band" width="160" height="276"></rect>
                           <line class="h-chart-grid" x1="0" y1="209.5" x2="640" y2="209.5"></line>
                           <line class="h-chart-grid" x1="0" y1="142.5" x2="640" y2="142.5"></line>
                           <line class="h-chart-grid" x1="0" y1="75.5" x2="640" y2="75.5"></line>
                           <line class="h-chart-grid" x1="0" y1="8.5" x2="640" y2="8.5"></line>
-                          <rect class="h-chart-mark h-cs-1" x="24" y="115.2" width="55" height="160.8"></rect>
-                          <rect class="h-chart-mark h-cs-2" x="81" y="195.6" width="55" height="80.4"></rect>
-                          <rect class="h-chart-mark h-cs-1" x="184" y="68.3" width="55" height="207.7"></rect>
-                          <rect class="h-chart-mark h-cs-2" x="241" y="142" width="55" height="134"></rect>
-                          <rect class="h-chart-mark h-cs-1" x="344" y="155.4" width="55" height="120.6"></rect>
-                          <rect class="h-chart-mark h-cs-2" x="401" y="95.1" width="55" height="180.9"></rect>
-                          <rect class="h-chart-mark h-cs-1" x="504" y="34.8" width="55" height="241.2"></rect>
-                          <rect class="h-chart-mark h-cs-2" x="561" y="175.5" width="55" height="100.5"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="24" y="115.2" width="55" height="160.8" data-i="0"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="81" y="195.6" width="55" height="80.4" data-i="0"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="184" y="68.3" width="55" height="207.7" data-i="1"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="241" y="142" width="55" height="134" data-i="1"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="344" y="155.4" width="55" height="120.6" data-i="2"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="401" y="95.1" width="55" height="180.9" data-i="2"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="504" y="34.8" width="55" height="241.2" data-i="3"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="561" y="175.5" width="55" height="100.5" data-i="3"></rect>
                           <line class="h-chart-base" x1="0" y1="276.5" x2="640" y2="276.5"></line>
-                          <text x="80" y="288" dy="0.32em" text-anchor="middle">Spring</text>
-                          <text x="240" y="288" dy="0.32em" text-anchor="middle">Summer</text>
-                          <text x="400" y="288" dy="0.32em" text-anchor="middle">Autumn</text>
-                          <text x="560" y="288" dy="0.32em" text-anchor="middle">Winter</text>
+                          <text x="80" y="288" dy="0.32em" text-anchor="middle" data-i="0">Spring</text>
+                          <text x="240" y="288" dy="0.32em" text-anchor="middle" data-i="1">Summer</text>
+                          <text x="400" y="288" dy="0.32em" text-anchor="middle" data-i="2">Autumn</text>
+                          <text x="560" y="288" dy="0.32em" text-anchor="middle" data-i="3">Winter</text>
                         </svg>
                       </div>
                     </div>
                     <figcaption id="pages-caption">The pages and the notes of each season. The winter has the most pages, 36.</figcaption>
+                    <table class="h-chart-data" id="pages-data">
+                      <thead>
+                        <tr><th scope="col">Season</th><th scope="col">Pages</th><th scope="col">Notes</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row">Spring</th><td>24</td><td>12</td></tr>
+                        <tr><th scope="row">Summer</th><td>31</td><td>20</td></tr>
+                        <tr><th scope="row">Autumn</th><td>18</td><td>27</td></tr>
+                        <tr><th scope="row">Winter</th><td>36</td><td>15</td></tr>
+                      </tbody>
+                    </table>
+                    <p class="h-chart-live" aria-live="polite"></p>
                   </figure>
                 </article>
               </div>
@@ -579,8 +958,9 @@
                           <rect class="h-chart-mark h-cs-1" x="152" y="42.1" width="56" height="134.4"></rect>
                           <rect class="h-chart-mark h-cs-1" x="272" y="25.3" width="56" height="151.2"></rect>
                           <line class="h-chart-base" x1="0" y1="176.5" x2="360" y2="176.5"></line>
+                          <line class="h-chart-ref-gap" x1="0" y1="50.5" x2="360" y2="50.5"></line>
                           <line class="h-chart-ref" x1="0" y1="50.5" x2="360" y2="50.5"></line>
-                          <text x="4" y="40.5" dy="0.32em">Goal</text>
+                          <text class="h-chart-ref-label" x="4" y="40.5" dy="0.32em">Goal</text>
                           <text x="60" y="188" dy="0.32em" text-anchor="middle">May</text>
                           <text x="180" y="188" dy="0.32em" text-anchor="middle">June</text>
                           <text x="300" y="188" dy="0.32em" text-anchor="middle">July</text>
@@ -588,6 +968,64 @@
                       </div>
                     </div>
                     <figcaption id="letters-caption">25, 32 and 36 letters in three months. The goal is 30.</figcaption>
+                  </figure>
+                </article>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Larger text</span> <code>--h-chart-text</code></p>
+              <div data-example>
+                <article class="h-prose">
+                  <figure class="h-chart h-chart-interactive" tabindex="0" role="group" aria-labelledby="drafts-caption" aria-describedby="drafts-data" style="--h-chart-text: 18px">
+                    <div class="h-chart-frame">
+                      <div class="h-chart-legend" aria-hidden="true">
+                        <div class="h-chart-legend-title">July</div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-1" x="3" y="3" width="10" height="10"></rect></svg>
+                          <span class="h-chart-legend-name">Drafts</span>
+                          <span class="h-chart-legend-value">21</span>
+                        </div>
+                        <div class="h-chart-legend-row">
+                          <svg class="h-chart-legend-key" width="16" height="16"><rect class="h-chart-mark h-cs-2" x="3" y="3" width="10" height="10"></rect></svg>
+                          <span class="h-chart-legend-name">Letters</span>
+                          <span class="h-chart-legend-value">36</span>
+                        </div>
+                      </div>
+                      <div class="h-chart-strip">
+                        <svg class="h-chart-axis" aria-hidden="true" width="40" height="220">
+                          <text x="34" y="12.5" dy="0.32em" text-anchor="end">40</text>
+                          <text x="34" y="98.5" dy="0.32em" text-anchor="end">20</text>
+                          <text x="34" y="184.5" dy="0.32em" text-anchor="end">0</text>
+                        </svg>
+                        <svg class="h-chart-plot" role="img" aria-labelledby="drafts-caption" width="597" height="220">
+                          <rect class="h-chart-band" width="199" height="184"></rect>
+                          <line class="h-chart-grid" x1="0" y1="98.5" x2="597" y2="98.5"></line>
+                          <line class="h-chart-grid" x1="0" y1="12.5" x2="597" y2="12.5"></line>
+                          <rect class="h-chart-mark h-cs-1" x="42.5" y="21.1" width="56" height="163.4" data-i="0"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="100.5" y="77" width="56" height="107.5" data-i="0"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="241.5" y="55.5" width="56" height="129" data-i="1"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="299.5" y="46.9" width="56" height="137.6" data-i="1"></rect>
+                          <rect class="h-chart-mark h-cs-1" x="440.5" y="94.2" width="56" height="90.3" data-i="2"></rect>
+                          <rect class="h-chart-mark h-cs-2" x="498.5" y="29.7" width="56" height="154.8" data-i="2"></rect>
+                          <line class="h-chart-base" x1="0" y1="184.5" x2="597" y2="184.5"></line>
+                          <text x="99.5" y="204" dy="0.32em" text-anchor="middle" data-i="0">May</text>
+                          <text x="298.5" y="204" dy="0.32em" text-anchor="middle" data-i="1">June</text>
+                          <text x="497.5" y="204" dy="0.32em" text-anchor="middle" data-i="2">July</text>
+                        </svg>
+                      </div>
+                    </div>
+                    <figcaption id="drafts-caption">38, 30 and 21 drafts, and 25, 32 and 36 letters in three months. The numbers are invented.</figcaption>
+                    <table class="h-chart-data" id="drafts-data">
+                      <thead>
+                        <tr><th scope="col">Month</th><th scope="col">Drafts</th><th scope="col">Letters</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><th scope="row">May</th><td>38</td><td>25</td></tr>
+                        <tr><th scope="row">June</th><td>30</td><td>32</td></tr>
+                        <tr><th scope="row">July</th><td>21</td><td>36</td></tr>
+                      </tbody>
+                    </table>
+                    <p class="h-chart-live" aria-live="polite"></p>
                   </figure>
                 </article>
               </div>
@@ -612,11 +1050,18 @@
               </div>
             </div>
             <div class="plate">
-              <p class="caption"><span><span class="option">Option</span> No color, own color, and a button</span> <code>--h-tag</code></p>
+              <p class="caption"><span><span class="option">Option</span> No color and own color</span> <code>--h-tag</code></p>
               <div data-example>
                 <span class="h-tag-chip">no color</span>
                 <span class="h-tag-chip" style="--h-tag: var(--h-hl-type)">own color</span>
-                <button class="h-tag-chip h-tag-sky" type="button">button</button>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Button: point at it, or click it</span> <code>aria-pressed</code></p>
+              <div data-example>
+                <button class="h-tag-chip h-tag-sky" type="button" aria-pressed="false">button</button>
+                <button class="h-tag-chip h-tag-rose" type="button" aria-pressed="true">pressed</button>
+                <button class="h-tag-chip" type="button" aria-pressed="false">no color</button>
               </div>
             </div>
           </section>
@@ -654,6 +1099,7 @@
               <h3>Header</h3>
               <p><code>h-header</code></p>
               <p>The name of the site and the theme toggle.</p>
+              <p>With <code>h-header-pinned</code>, as on this page, the toggle stays in the window.</p>
             </div>
             <div class="plate plate-wide">
               <p class="caption"><span>Header bar</span> <code>h-header</code></p>
@@ -987,6 +1433,13 @@
           tiles.append(...[...chapter.querySelectorAll(".entry")].map(tileOf));
           row.append(tiles);
           document.querySelector(".overview").append(row);
+        }
+
+        // The page owns the pressed state of a chip, for example to filter a list.
+        for (const button of document.querySelectorAll("button.h-tag-chip")) {
+          button.addEventListener("click", () => {
+            button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true");
+          });
         }
 
         // A frame is a page of its own, so it does not see the theme of this page.

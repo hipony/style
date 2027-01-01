@@ -14,6 +14,8 @@ const MINIMUMS = [
   { min: 3, tokens: ["link-mark"], on: ["paper", "paper-edge"] },
   // Bold text has a translucent band behind it.
   { min: 4.5, tokens: ["text"], on: ["mark-band"] },
+  // The reference line of a chart, between its bars.
+  { min: 3, tokens: ["text"], on: ["window"] },
   // The axis and the legend of a chart, the caption, and the meta lines of a diff.
   { min: 4.5, tokens: ["text-second"], on: ["window", "code-fill"] },
   // Comments and punctuation take this color on the bands of a diff.
@@ -34,11 +36,17 @@ const tagCss = await readFile(new URL("../dist/tag.css", import.meta.url), "utf8
 const tagFill = Number(/color-mix\(in srgb, currentColor (\d+)%, transparent\)/.exec(tagCss)[1]) / 100;
 const TAG_ALPHA = Math.round(tagFill * 255).toString(16).padStart(2, "0");
 
+// The strengths of the tint of a marked cell: the default, and the limit that the
+// README gives for a heat scale of the accent color.
+const tableCss = await readFile(new URL("../dist/table.css", import.meta.url), "utf8");
+const CELL_MARK = Number(/--h-cell-strength, (\d+)%\)/.exec(tableCss)?.[1]);
+const HEAT_LIMIT = 44;
+
 const SERIES = ["cs-1", "cs-2", "cs-3", "cs-4", "cs-5", "cs-6"];
 // The OKLCH lightness band per theme.
-const SERIES_LIGHTNESS = { light: [0.43, 0.77], dark: [0.48, 0.67] };
+const SERIES_LIGHTNESS = { light: [0.43, 0.77], dark: [0.48, 0.87] };
 const SERIES_CONTRAST = 3;
-const SERIES_CHROMA = 0.1;
+const SERIES_CHROMA = 0.075;
 // The smallest OKLab distance × 100 between two series colors, in normal
 // vision and under the simulation of each color blindness.
 const SERIES_DISTANCE = { normal: 15, protan: 8, deutan: 8, tritan: 8 };
@@ -85,6 +93,27 @@ for (const [theme, values] of Object.entries(tokens.themes)) {
         return ratio < 4.5 ? [`${theme}: --h-${name} on its chip over --h-${page} is ${ratio.toFixed(2)} to 1, under 4.5 to 1`] : [];
       }),
     );
+    assert.deepEqual(low, []);
+  });
+
+  // Guards: a tag color that is too pale for the solid fill of a pressed chip.
+  test(`${theme}: the text of a pressed chip is readable on each tag color`, () => {
+    const low = [...TAGS, "text"].flatMap((name) => {
+      const ratio = contrast(opaque("background"), opaque(name));
+      return ratio < 4.5 ? [`${theme}: --h-background on --h-${name} is ${ratio.toFixed(2)} to 1, under 4.5 to 1`] : [];
+    });
+    assert.deepEqual(low, []);
+  });
+
+  // Guards: a tint that makes the value of a cell hard to read.
+  test(`${theme}: the text is readable on the tint of a marked cell`, () => {
+    const marks = [...TAGS.map((name) => [name, CELL_MARK]), ["accent-mark", HEAT_LIMIT]];
+    const rows = PAGE_COLORS.flatMap((page) => [opaque(page), composite(color("row-tint"), opaque(page))]);
+    const low = marks.flatMap(([name, strength]) => {
+      const alpha = Math.round((strength / 100) * 255).toString(16).padStart(2, "0");
+      const ratio = Math.min(...rows.map((row) => contrast(opaque("text"), composite(opaque(name) + alpha, row))));
+      return ratio >= 4.5 ? [] : [`${theme}: the text on --h-${name} at ${strength} % is ${ratio.toFixed(2)} to 1, under 4.5 to 1`];
+    });
     assert.deepEqual(low, []);
   });
 

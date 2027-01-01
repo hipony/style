@@ -693,16 +693,44 @@ test("the class h-chart-beside changes nothing in a wide figure", async ({ page 
   expect(await chartBoxes(page)).toEqual(plain);
 });
 
-const REFERENCE = '<svg class="h-chart-plot"><line class="h-chart-ref" x1="0" y1="20.5" x2="80" y2="20.5"></line></svg>';
+const REFERENCE = `
+  <svg class="h-chart-plot">
+    <line class="h-chart-ref-gap" x1="0" y1="20.5" x2="80" y2="20.5"></line>
+    <line class="h-chart-ref" x1="0" y1="20.5" x2="80" y2="20.5"></line>
+  </svg>`;
+const REFERENCE_LINES = [".h-chart-ref", ".h-chart-ref-gap"];
 
 for (const theme of ["light", "dark"]) {
-  test(`a reference line has the second text color, ${theme}`, async ({ page }) => {
+  test(`a reference line has the text color, and a gap of the frame color around it, ${theme}`, async ({ page }) => {
     await openMarkup(page, REFERENCE);
     await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
-    const second = await tokenColor(page, "--h-text-second");
-    expect(await stylesOf(page, [".h-chart-ref"], ["stroke", "strokeWidth"])).toEqual({ ".h-chart-ref": [second, "1px"] });
+    expect(await stylesOf(page, REFERENCE_LINES, ["stroke", "strokeWidth"])).toEqual({
+      ".h-chart-ref": [await tokenColor(page, "--h-text"), "3px"],
+      ".h-chart-ref-gap": [await tokenColor(page, "--h-window"), "5px"],
+    });
   });
 }
+
+test("the gap of a reference line grows with the width of the line", async ({ page }) => {
+  await openMarkup(page, `<div style="--h-chart-ref-width: 6px">${REFERENCE}</div>`);
+  expect(await stylesOf(page, REFERENCE_LINES, ["strokeWidth"])).toEqual({ ".h-chart-ref": ["6px"], ".h-chart-ref-gap": ["8px"] });
+});
+
+test("--h-chart-text sets the text of the drawing and of the legend, and not of the caption", async ({ page }) => {
+  await openMarkup(page, chart());
+  const parts = ["text", ".h-chart-legend", "figcaption"];
+  expect(await stylesOf(page, parts, ["fontSize", "lineHeight"])).toMatchObject({
+    text: ["12px", expect.anything()],
+    ".h-chart-legend": ["13px", "20px"],
+    figcaption: ["17px", "25.5px"],
+  });
+  await page.locator(".h-chart").evaluate((figure) => figure.style.setProperty("--h-chart-text", "18px"));
+  expect(await stylesOf(page, parts, ["fontSize", "lineHeight"])).toMatchObject({
+    text: ["18px", expect.anything()],
+    ".h-chart-legend": ["19px", "26px"],
+    figcaption: ["17px", "25.5px"],
+  });
+});
 
 test("the value axis stays under a header of the page", async ({ page }) => {
   const header = '<header style="position: fixed; inset: 0 0 auto; height: 100px; z-index: 1"></header>';
@@ -781,10 +809,12 @@ test.describe("a chart in forced colors", () => {
     expect(styles[".h-chart-base"][1]).toBe(system);
   });
 
-  test("a reference line has the system text color", async ({ page }) => {
+  test("a reference line has the system text color, and its gap the color of the system page", async ({ page }) => {
     await openMarkup(page, REFERENCE);
-    const system = await systemColor(page, "CanvasText");
-    expect(await stylesOf(page, [".h-chart-ref"], ["stroke"])).toEqual({ ".h-chart-ref": [system] });
+    expect(await stylesOf(page, REFERENCE_LINES, ["stroke"])).toEqual({
+      ".h-chart-ref": [await systemColor(page, "CanvasText")],
+      ".h-chart-ref-gap": [await systemColor(page, "Canvas")],
+    });
   });
 });
 
@@ -857,6 +887,68 @@ test("a chip on a button looks as a chip on a span", async ({ page }) => {
   expect(span.backgroundColor).toMatch(NO_FILL);
   expect(span.fill).not.toMatch(NO_FILL);
   expect(button).toEqual(span);
+});
+
+/** The look of each chip: the color of its text, its fill, and its diamond, the turn of the diamond, and the pointer. */
+const chipLooks = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll(".h-tag-chip")].map((chip) => {
+      const { color, cursor } = getComputedStyle(chip);
+      const { rotate, scale, backgroundColor } = getComputedStyle(chip, "::after");
+      return { color, cursor, fill: getComputedStyle(chip, "::before").backgroundColor, diamond: backgroundColor, rotate, scale };
+    }),
+  );
+
+const CHIPS = `
+  <span class="h-tag-chip h-tag-sky">css</span>
+  <button class="h-tag-chip h-tag-sky" type="button" aria-pressed="false">css</button>
+  <button class="h-tag-chip h-tag-sky" type="button" aria-pressed="true">css</button>
+  <button class="h-tag-chip" type="button" aria-pressed="true">css</button>`;
+
+test.describe("the states of a chip", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("a chip on a button reacts to the pointer, and a chip on a span does not", async ({ page }) => {
+    await openMarkup(page, CHIPS);
+    const [span, button] = await chipLooks(page);
+    expect(button).toEqual({ ...span, cursor: "pointer" });
+    expect(span.cursor).not.toBe("pointer");
+    await page.locator("span.h-tag-chip").hover();
+    expect((await chipLooks(page))[0]).toEqual(span);
+    await page.locator("button").first().hover();
+    const hovered = (await chipLooks(page))[1];
+    expect(hovered).toMatchObject({ rotate: "90deg", scale: "1.5" });
+    expect(hovered.fill).toBe(await systemColor(page, "color-mix(in srgb, var(--h-tag-sky) 26%, transparent)"));
+  });
+
+  test("a pressed button has a solid fill, also under the pointer and in print", async ({ page }) => {
+    await openMarkup(page, CHIPS);
+    const [ground, sky, text] = [await tokenColor(page, "--h-background"), await tokenColor(page, "--h-tag-sky"), await tokenColor(page, "--h-text")];
+    const pressed = async (i) => {
+      const { color, fill, diamond } = (await chipLooks(page))[i];
+      return [color, fill, diamond];
+    };
+    expect(await pressed(2)).toEqual([ground, sky, ground]);
+    expect(await pressed(3)).toEqual([ground, text, ground]);
+    await page.locator("button").nth(1).hover();
+    expect(await pressed(2)).toEqual([ground, sky, ground]);
+    // Print drops a fill by default, and the pale text would then stand on white paper.
+    const adjust = await page.locator("button").nth(1).evaluate((chip) => getComputedStyle(chip, "::before").printColorAdjust);
+    expect(adjust).toBe("exact");
+  });
+});
+
+test.describe("the states of a chip in forced colors", () => {
+  test.use({ contextOptions: { forcedColors: "active", reducedMotion: "reduce" } });
+
+  test("a pressed button has the colors of a selection", async ({ page }) => {
+    await openMarkup(page, CHIPS);
+    const highlight = await systemColor(page, "Highlight");
+    const onHighlight = await systemColor(page, "HighlightText");
+    const looks = await chipLooks(page);
+    expect(looks[1].fill).toMatch(NO_FILL);
+    expect(looks[2]).toMatchObject({ color: onHighlight, fill: highlight, diamond: onHighlight });
+  });
 });
 
 test("the fill of a chip shows on a card", async ({ page }) => {

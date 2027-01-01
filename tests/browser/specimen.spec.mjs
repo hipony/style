@@ -37,7 +37,9 @@ const sectionClips = (page) =>
     [...document.querySelectorAll("[data-specimen]")].map((section) => {
       const boxes = [section, ...section.querySelectorAll(".plate")].map((element) => element.getBoundingClientRect());
       const x = Math.floor(Math.min(...boxes.map(({ left }) => left)));
-      const y = Math.floor(boxes[0].top + scrollY);
+      // The browser stores a length in steps of a part of a pixel, so an aligned
+      // section can stand a little above its whole pixel.
+      const y = Math.round(boxes[0].top + scrollY);
       const width = Math.ceil(Math.max(...boxes.map(({ right }) => right))) - x;
       return { id: section.id, clip: { x, y, width, height: Math.ceil(boxes[0].bottom + scrollY) - y } };
     }),

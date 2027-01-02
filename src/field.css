@@ -1,0 +1,288 @@
+/* A field: a name, a frame around one control of the browser, and a text for a wrong
+   value. The control fills the whole frame, and the signs in the frame let the pointer
+   through. So each place of the frame is a part of the control.
+
+   The frame is an outline at the inner edge, because a border takes no click for the
+   control. Its height is the height of the button. */
+.h-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.h-field > :where(label) {
+  justify-self: start;
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--h-text-second);
+}
+
+.h-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 46px;
+  overflow: clip;
+  outline: 1px solid var(--h-text-second);
+  outline-offset: -1px;
+  color: var(--h-text);
+}
+
+.h-input:where(:has(> [aria-invalid="true"])) {
+  outline-color: var(--h-link-mark);
+}
+
+.h-input:where(:focus-within) {
+  outline: 2px solid var(--h-text);
+  outline-offset: -2px;
+}
+
+.h-input:where(:has(> :disabled)) {
+  opacity: 0.45;
+}
+
+.h-input > :where(input, select) {
+  flex: 1;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
+  background: none;
+  font-family: var(--h-font-body);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.h-input > :where(input)::placeholder {
+  color: var(--h-text-second);
+  opacity: 1;
+}
+
+.h-input > :where(select) {
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+.h-input > :where(:disabled) {
+  cursor: default;
+}
+
+/* Some browsers draw the list of a select in the colors of the option. */
+.h-input > :where(select) > :where(option) {
+  background: var(--h-background);
+  color: var(--h-text);
+}
+
+/* The arrow of a select. */
+.h-input:where(:has(> select))::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+/* The diamond of a search field. It opens and turns when the field gets the focus. */
+.h-input > :where([type="search"]) {
+  padding-left: 35px;
+}
+
+.h-input > :where([type="search"])::-webkit-search-cancel-button {
+  display: none;
+}
+
+.h-input:where(:has(> [type="search"]))::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 1px solid var(--h-text-second);
+  background: var(--h-text-second);
+  rotate: 45deg;
+  scale: 0.45;
+  pointer-events: none;
+  print-color-adjust: exact;
+}
+
+.h-input:where(:focus-within:has(> [type="search"]))::before {
+  border-color: var(--h-text);
+  background: transparent;
+  rotate: 135deg;
+  scale: 1;
+}
+
+/* A key has the look of a key in the prose. The control reaches behind the keys, and
+   its padding keeps the text before them. The frame cuts off the rest of the 12rem. */
+.h-input:where(:has(> kbd)) > :where(input) {
+  margin-right: -12rem;
+  padding-right: calc(12rem + 6px);
+}
+
+.h-input > :where(kbd) {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  min-width: 24px;
+  padding: 4px 6px;
+  border: 1px solid var(--h-window-border);
+  border-bottom-width: 3px;
+  background: var(--h-window);
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1;
+  text-align: center;
+  color: var(--h-text);
+  pointer-events: none;
+}
+
+.h-input > :where(kbd:last-child) {
+  margin-right: 12px;
+}
+
+/* The diamond shows the error beside its color. It is a border with no box in it,
+   because forced colors and print drop a background. */
+.h-field-error {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  font-family: var(--h-font-label);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--h-text);
+}
+
+.h-field-error::before {
+  content: "";
+  flex: none;
+  margin-left: 2px;
+  border: 3px solid var(--h-link-mark);
+  translate: 0 -2px;
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .h-input:where(:has(> [type="search"]))::before {
+    transition:
+      rotate 300ms ease,
+      scale 300ms ease,
+      background-color 300ms ease,
+      border-color 300ms ease;
+  }
+}
+
+/* A checkbox is a square, and a radio is a diamond. Both stay controls of the browser.
+   The class is on the label, so a click on the text works. The control stands in the
+   middle of the first line, and outside the flow, so the text can hold other elements. */
+.h-check {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  padding-left: 32px;
+  font-family: var(--h-font-body);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--h-text);
+  cursor: pointer;
+}
+
+.h-check:where(:has(> :disabled)) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.h-check > :where(input) {
+  position: absolute;
+  top: calc(0.7em - 8px);
+  left: 2px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--h-text-second);
+  border-radius: 0;
+  appearance: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: inherit;
+}
+
+.h-check > :where([type="radio"]) {
+  top: calc(0.7em - 7px);
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  rotate: 45deg;
+}
+
+/* The mark is a border with no box in it, because forced colors and print drop a
+   background. */
+.h-check > :where(input)::after {
+  content: "";
+  border: 4px solid currentColor;
+  scale: 0;
+}
+
+.h-check > :where([type="radio"])::after {
+  border-width: 3px;
+}
+
+.h-check > :where(:checked) {
+  border-color: currentColor;
+}
+
+.h-check > :where(:checked)::after {
+  scale: 1;
+}
+
+/* The partial choice is a line. A radio group with no choice also matches
+   :indeterminate, so the rule names the checkbox. */
+.h-check > :where([type="checkbox"]:indeterminate)::after {
+  border-width: 1px 4px;
+  scale: 1;
+}
+
+.h-check > :where(:focus-visible) {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .h-check:where(:hover) > :where(:enabled) {
+    border-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .h-check > :where(input)::after {
+    transition: scale 150ms ease;
+  }
+}

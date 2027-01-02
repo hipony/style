@@ -1,0 +1,47 @@
+/* A large number in a callout, with its note. The name is the label of the callout, and
+   the flat callout is for the number that counts more.
+
+   The sizes are in em, so the font size of the row changes the numbers, the notes, and
+   the spaces. The label keeps its size, because it must fit in the top line.
+
+   The label stands 6px above its callout, and its band 3px above the label. The row
+   holds these 9px, and its space above is then the one of a callout. */
+.h-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12em, 100%), 1fr));
+  gap: 1.75em 1.25em;
+  margin: calc(var(--h-block-above, var(--h-block)) + 1.75rem - 9px) 0 1.5rem;
+  padding-top: 9px;
+  font-size: 16px;
+}
+
+/* A row gives its callouts one height, so the content stays at the top. */
+.h-stat-row > :where(.h-callout) {
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+}
+
+.h-stat {
+  margin: 0.3em 16px 0;
+  font-family: var(--h-font-title);
+  font-variant-numeric: lining-nums;
+  font-weight: 400;
+  font-size: 4em;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--h-text);
+}
+
+/* The unit. */
+.h-stat > :where(small) {
+  font-size: 0.45em;
+}
+
+.h-stat-note {
+  margin: 0.15em 20px 1em;
+  font-family: var(--h-font-body);
+  font-size: 1.0625em;
+  line-height: 1.45;
+  color: var(--h-text-second);
+}

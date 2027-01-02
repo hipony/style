@@ -10,8 +10,11 @@ const DIFF_BANDS = ["diff-add", "diff-del"];
 // WCAG 1.4.3 asks for 4.5 to 1 for text, and WCAG 1.4.11 asks for 3 to 1 for
 // a mark. Each token stands on each background of its row.
 const MINIMUMS = [
-  // A body link has the text color, so its underline is the only mark.
-  { min: 3, tokens: ["link-mark"], on: ["paper", "paper-edge"] },
+  // A body link has the text color, so its underline is the only mark. The frame of a
+  // field with a wrong value has the same color.
+  { min: 3, tokens: ["link-mark"], on: PAGE_COLORS },
+  // The name and the placeholder of a field, and its frame.
+  { min: 4.5, tokens: ["text-second"], on: PAGE_COLORS },
   // Bold text has a translucent band behind it.
   { min: 4.5, tokens: ["text"], on: ["mark-band"] },
   // The reference line of a chart, between its bars.

@@ -15,7 +15,7 @@ because `dist/` is committed.
 With npm:
 
 ```sh
-npm install "github:hipony/style#v1.7.0"
+npm install "github:hipony/style#v1.8.0"
 ```
 
 npm 12 refuses git dependencies by default. Put this line into the `.npmrc` of
@@ -29,7 +29,7 @@ allow-git=root
 With Bun, which needs no setting:
 
 ```sh
-bun add "github:hipony/style#v1.7.0"
+bun add "github:hipony/style#v1.8.0"
 ```
 
 To change the tag later with npm, write the new tag into your `package.json`, and
@@ -73,11 +73,18 @@ declares them.
 | `figure.css` | an image with its caption: the class `h-figure` |
 | `chart.css` | the frame, the legend, and the marks of a chart in inline SVG: the classes `h-chart`, `h-chart-*`, and `h-cs-1` to `h-cs-6` |
 | `tag.css` | the chip that names a tag: the classes `h-tag-chip` and `h-tag-rose`, `h-tag-gold`, `h-tag-jade`, `h-tag-sky`, `h-tag-lilac`, `h-tag-ember` |
-| `button.css` | the button: the classes `h-button`, `h-button-primary`, and `h-button-small` |
+| `button.css` | the button and the group of buttons: the classes `h-button`, `h-button-primary`, `h-button-small`, and `h-button-group` |
+| `label.css` | the name above a group: the classes `h-section-label` and `h-section-label-center` |
+| `field.css` | the field, the checkbox, and the radio of a form: the classes `h-field`, `h-field-error`, `h-input`, and `h-check` |
+| `stat.css` | the key figure in a callout: the classes `h-stat-row`, `h-stat`, and `h-stat-note` |
+| `link.css` | the link outside the text: the classes `h-quiet-link`, `h-quiet-link-back`, `h-pager`, and `h-pager-label` |
+| `steps.css` | the numbered steps: the classes `h-steps` and `h-steps-across` |
+| `task.css` | the state of some work: the classes `h-tasks`, `h-task-done`, `h-task-text`, and `h-progress` |
 | `grain.webp` | the tile of the paper grain; a page loads it only when `h-grain` shows |
 | `theme.js` | the script that switches and stores the theme |
 | `chart.js` | the highlight of a chart column; see [Chart](#chart) |
 | `copy.js` | the copy button of a code pane; see [Code](#code) |
+| `steps.js` | the motion of the fill between two steps; see [Steps](#steps) |
 | `tokens.json` | the color tokens of both themes as hex values, and the class names of highlighted code |
 | `t3code/magnolia.json` | the theme for T3 Code, see [T3 Code theme](#t3-code-theme) |
 
@@ -171,6 +178,26 @@ component, so the library does not change the rest of your page.
 | `h-button` | `<button>` or `<a>` | an action |
 | `h-button-primary` | `h-button` | the main action of a page |
 | `h-button-small` | `h-button` | a small control, for example in the header of a block |
+| `h-section-label` | a heading or `<p>` | a quiet name above a group, inside or outside `h-prose` |
+| `h-section-label-center` | `h-section-label` | a name in the center, which divides two parts of a text |
+| `h-field` | `<div>` | a field of a form: a `<label>`, an `h-input`, and an optional `h-field-error` |
+| `h-input` | `<div>` in `h-field`, or alone | the frame of one `<input>` or `<select>`, with optional `<kbd>` elements after it |
+| `h-field-error` | `<p>` in `h-field` | what is wrong with the value |
+| `h-check` | `<label>` | a checkbox or a radio, which is the `<input>` in the label |
+| `h-button-group` | `<div role="group">` | joined `<button>` elements for one choice of a few |
+| `h-stat-row` | `<div>` | a row of callouts with one width, and as many in a line as fit |
+| `h-stat` | `<p>` in `h-callout` | a large number; a `<small>` in it is the unit |
+| `h-stat-note` | `<p>` after `h-stat` | what the number means |
+| `h-quiet-link` | `<a>` | a link outside the text, with a diamond at the right |
+| `h-quiet-link-back` | `h-quiet-link` | a link back, with the diamond at the left |
+| `h-pager` | `<nav>` | one or two links with `rel="prev"` and `rel="next"` |
+| `h-pager-label` | `<span>` in a link of `h-pager` | the small line above the title |
+| `h-steps` | `<ol>` | numbered steps, each with a heading and a text |
+| `h-steps-across` | `h-steps` | the steps beside each other, and below each other on a phone |
+| `h-tasks` | `<ol>` or `<ul>` | a list that shows the state of some work |
+| `h-task-done` | `<li>` in `h-tasks`, `<i>` in `h-progress` | a step that is done |
+| `h-task-text` | `<span>` in a line of `h-tasks` | a short text at the right, for example a date |
+| `h-progress` | `<span>` | the same state in one line, with an `<i>` for each step |
 | `hl-*` | `<span>` in `<pre><code>` | a token or a line of highlighted code, inside or outside `h-prose` |
 
 Each rule of the library has the specificity of one class. To override a rule,
@@ -409,6 +436,79 @@ Set this property on the callout or on an ancestor:
 | Property | Default | Meaning |
 |---|---|---|
 | `--h-callout-line` | `var(--h-text-second)` | the color of the frame line; the label and its band keep their colors. A flat callout does not read it |
+
+### Key figure
+
+```html
+<div class="h-stat-row">
+  <div class="h-callout">
+    <span class="h-callout-label">GCC</span>
+    <p class="h-stat">+15<small>%</small></p>
+    <p class="h-stat-note">Folded or not</p>
+  </div>
+  <div class="h-callout h-callout-flat">
+    <span class="h-callout-label">Clang</span>
+    <p class="h-stat">+9<small>%</small></p>
+    <p class="h-stat-note">Even as a builtin</p>
+  </div>
+</div>
+```
+
+Use the flat callout for one figure of a row at most. In the text column, three figures
+stand in one line. On a phone, they stand below each other.
+
+To change the size, for example on a slide, set `font-size` on the row. The numbers, the
+notes, and the spaces follow it. The label keeps its size. A single callout with an
+`h-stat` needs no row. Its font size is then the one of the text around it.
+
+### Steps
+
+```html
+<ol class="h-steps">
+  <li>
+    <h3>Build without the call</h3>
+    <p>Replace it with a cast, and change nothing else.</p>
+  </li>
+  <li aria-current="step">
+    <h3>Run both builds ten times</h3>
+    <p>Keep the lowest time of each one.</p>
+  </li>
+</ol>
+```
+
+The page marks the current step with `aria-current="step"`. This step has the fill, and the
+numbers before it are gray. With no current step, all numbers look the same. The numbers
+come from the list, so the attribute `start` works.
+
+When the page moves the mark to another step, the script `steps.js` moves the fill there:
+
+```html
+<script src="node_modules/hipony-style/dist/steps.js"></script>
+```
+
+In a project with a bundler, write `import "hipony-style/steps.js"`. The script sets no
+`aria-current`. It also finds a list that enters the page later. Without the script, and
+for a reader who asked for less motion, the fill is at the new step at once.
+
+### State of work
+
+```html
+<ol class="h-tasks">
+  <li class="h-task-done">Write the benchmark <span class="h-task-text">28 Dec</span></li>
+  <li aria-current="step">Read the traces <span class="h-task-text">now</span></li>
+  <li>Draw the chart</li>
+</ol>
+
+<span class="h-progress" aria-hidden="true"><i class="h-task-done"></i><i></i><i></i></span> 1 of 3
+```
+
+A filled square is done, a square in a square is now, and an empty square is next. The page
+sets the states. Put the two parts of a line into a `<span>` each when the name contains
+other elements, for example code.
+
+A screen reader does not read the squares. So write a word or a date on each line that is
+done, as in the example, or a hidden text. Write the count beside `h-progress`, and give
+`h-progress` the attribute `aria-hidden="true"`.
 
 ### Page and header
 
@@ -849,6 +949,22 @@ The script sets `--h-chart-band-x`, the position of the band. The class
 `h-chart-dim` sets `--h-chart-shade` to `0.52`. The library multiplies
 `--h-chart-strength` by this number, so a strength of your page stays in effect.
 
+### Section label
+
+```html
+<h2 class="h-section-label">Waiting <b>2</b></h2>
+<p class="h-section-label h-section-label-center">Part two</p>
+```
+
+The `<b>` holds the count of the entries, and it is optional. Use a heading when
+the name belongs to the outline of the page, and a `<p>` when it does not.
+
+Use the form at the left for a group that starts at a left edge, and the form in
+the center for a break between two parts of a text. On slides, use the form at the
+left only, so that the label has the same place on each slide.
+
+To change the size, set `font-size`. The spaces follow it.
+
 ### Tag chip
 
 A chip has one of the six tag colors, the text color, or a color of your own in
@@ -890,6 +1006,83 @@ Each tag color has a contrast of at least 4.5 to 1 on its chip, over
 
 Use one primary button for the main action of a page. The attribute `disabled`
 makes a `<button>` faint. A link has no disabled state.
+
+A group joins the buttons for one choice of a few:
+
+```html
+<div class="h-button-group" role="group" aria-label="Period">
+  <button type="button" aria-pressed="false">Day</button>
+  <button type="button" aria-pressed="true">Week</button>
+  <button type="button" aria-pressed="false">Month</button>
+</div>
+```
+
+The buttons need no class. The button with `aria-pressed="true"` has the fill. The page
+sets this attribute, and the library adds no script for it. The `aria-label` names the
+choice for a screen reader.
+
+### Field
+
+```html
+<div class="h-field">
+  <label for="search">Search</label>
+  <div class="h-input">
+    <input id="search" type="search" aria-keyshortcuts="/">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+</div>
+
+<div class="h-field">
+  <label for="date">Date</label>
+  <div class="h-input"><input id="date" aria-invalid="true" aria-describedby="date-error"></div>
+  <p class="h-field-error" id="date-error">Use a month from 01 to 12.</p>
+</div>
+```
+
+The frame has the height of `h-button`, so the two stand in one row. The field has no
+space around it. Set the space between fields on the form, for example with a grid
+and `gap`.
+
+- `type="search"` adds the diamond, and a `<select>` gets its arrow.
+- A `<kbd>` shows the key that sets the focus. The library adds no script for the key.
+  The attribute `aria-hidden` keeps the key out of the name of the field, and
+  `aria-keyshortcuts` gives it to a screen reader.
+- `aria-invalid="true"` changes the color of the frame. Write an `h-field-error` too,
+  because not all readers see the color.
+- `disabled` makes the field faint.
+
+### Checkbox and radio
+
+```html
+<label class="h-check"><input type="checkbox" checked> Show the drafts</label>
+
+<div role="radiogroup" aria-label="Order of the articles">
+  <label class="h-check"><input type="radio" name="order" checked> Newest first</label>
+  <label class="h-check"><input type="radio" name="order"> Oldest first</label>
+</div>
+```
+
+The `<input>` stands before its text. A checkbox with a partial choice shows a line. HTML
+has no attribute for it, so a script sets the property `indeterminate` of the `<input>`.
+
+Each label takes a line of its own, and it has no space around it. Set the space on the
+element around the labels.
+
+### Quiet link and pager
+
+```html
+<a class="h-quiet-link" href="/articles/">All articles</a>
+<a class="h-quiet-link h-quiet-link-back" href="/">Back to the index</a>
+
+<nav class="h-pager" aria-label="Articles">
+  <a rel="prev" href="/tuple/"><span class="h-pager-label">Older</span> Reading the assembly of a tuple</a>
+  <a rel="next" href="/build/"><span class="h-pager-label">Newer</span> Notes on a slow build</a>
+</nav>
+```
+
+A quiet link has no underline, so use it outside a sentence only. In the pager, `rel`
+selects the side: `prev` stands at the left and `next` at the right, also when one of them
+is alone. On a phone, the two links stand below each other.
 
 ### Loops
 

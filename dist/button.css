@@ -87,3 +87,77 @@
       border-color 140ms ease;
   }
 }
+
+/* Joined buttons for one choice of a few. The buttons need no class, because the sizes
+   of .h-button do not fit here. Each button lies over the line of the one before it, also
+   in a second row, and the padding gives the first one its place back. */
+.h-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 1px 0 0 1px;
+}
+
+.h-button-group > :where(button) {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 34px;
+  margin: -1px 0 0 -1px;
+  padding: 6px 16px;
+  border: 1px solid var(--h-text-second);
+  border-radius: 0;
+  background: none;
+  font-family: var(--h-font-label);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--h-text);
+  cursor: pointer;
+}
+
+.h-button-group > :where([aria-pressed="true"]) {
+  z-index: 1;
+  border-color: var(--h-text);
+  background: var(--h-text);
+  color: var(--h-background);
+  print-color-adjust: exact;
+}
+
+.h-button-group > :where(:focus-visible) {
+  z-index: 2;
+  outline: 1px solid var(--h-text);
+  outline-offset: 3px;
+}
+
+.h-button-group > :where(:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .h-button-group > :where(:hover:not(:disabled, [aria-pressed="true"])) {
+    background: var(--h-mark-band);
+  }
+
+  .h-button-group > :where([aria-pressed="true"]:hover:not(:disabled)) {
+    border-color: var(--h-text-soft);
+    background: var(--h-text-soft);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .h-button-group > :where(button) {
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+}
+
+/* Forced colors drop the fill, which is the only sign of the pressed button. */
+@media (forced-colors: active) {
+  .h-button-group > :where([aria-pressed="true"]) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

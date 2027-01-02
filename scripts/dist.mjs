@@ -37,13 +37,19 @@ const LAYER_CSS = {
   "figure.css": () => sourceCss("figure.css"),
   "chart.css": () => sourceCss("chart.css"),
   "tag.css": () => sourceCss("tag.css"),
+  "label.css": () => sourceCss("label.css"),
+  "field.css": () => sourceCss("field.css"),
+  "stat.css": () => sourceCss("stat.css"),
+  "link.css": () => sourceCss("link.css"),
+  "steps.css": () => sourceCss("steps.css"),
+  "task.css": () => sourceCss("task.css"),
 };
 
 /** The CSS files of dist/, in the order in which hipony.css joins them. */
 export const LAYERS = Object.keys(LAYER_CSS);
 
 // The files of dist/ that are copies from src/.
-const COPIES = ["theme.js", "chart.js", "copy.js", "grain.webp"];
+const COPIES = ["theme.js", "chart.js", "copy.js", "steps.js", "grain.webp"];
 
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 

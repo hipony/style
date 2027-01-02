@@ -25,6 +25,7 @@
     <script src="../dist/theme.js"></script>
     <script src="../dist/chart.js"></script>
     <script src="../dist/copy.js"></script>
+    <script src="../dist/steps.js"></script>
   </head>
   <body class="h-page">
     <header class="h-header h-header-pinned">
@@ -44,6 +45,7 @@
               <li><a href="#lists">Lists</a></li>
               <li><a href="#quote">Quote and rule</a></li>
               <li><a href="#elements">Keys and details</a></li>
+              <li><a href="#label">Section label</a></li>
             </ol>
             <p class="group">Blocks</p>
             <ol>
@@ -53,9 +55,21 @@
               <li><a href="#callout">Callout</a></li>
               <li><a href="#note">Footnotes</a></li>
               <li><a href="#figure">Image</a></li>
+            </ol>
+            <p class="group">Data and steps</p>
+            <ol>
               <li><a href="#chart">Chart</a></li>
+              <li><a href="#stat">Key figure</a></li>
+              <li><a href="#steps">Steps</a></li>
+              <li><a href="#tasks">State of work</a></li>
+            </ol>
+            <p class="group">Controls</p>
+            <ol>
               <li><a href="#tag">Tag chip</a></li>
               <li><a href="#button">Button</a></li>
+              <li><a href="#field">Field</a></li>
+              <li><a href="#check">Checkbox and radio</a></li>
+              <li><a href="#link">Quiet link</a></li>
             </ol>
             <p class="group">Page frame</p>
             <ol>
@@ -79,7 +93,7 @@
           </nav>
         </div>
 
-        <section class="chapter" data-tiles="5">
+        <section class="chapter" data-tiles="3">
           <h2>Text</h2>
           <p class="lead">The voice of a page: its title, its paragraphs, and the marks inside them.</p>
 
@@ -255,11 +269,44 @@
               </div>
             </div>
           </section>
+
+          <section id="label" class="entry" data-specimen>
+            <div class="about">
+              <h3>Section label</h3>
+              <p><code>h-section-label</code></p>
+              <p>A quiet name above a group: a list, a set of cards, or a slide.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Label with a count</span> <code>h-section-label</code></p>
+              <div data-example>
+                <div class="h-prose">
+                  <h2 class="h-section-label">Waiting <b>2</b></h2>
+                  <p>Two entries wait for an answer.</p>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> In the center</span> <code>h-section-label-center</code></p>
+              <div data-example>
+                <div class="h-prose">
+                  <p>The first part ends here.</p>
+                  <p class="h-section-label h-section-label-center">Part two</p>
+                  <p>The second part starts here.</p>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Large</span> <code>font-size</code></p>
+              <div data-example>
+                <p class="h-section-label" style="font-size: 22px">Measurements</p>
+              </div>
+            </div>
+          </section>
         </section>
 
         <section class="chapter" data-tiles="3">
           <h2>Blocks</h2>
-          <p class="lead">The parts that interrupt a text: code, data, and remarks.</p>
+          <p class="lead">The parts that interrupt a text: code, tables, images, and remarks.</p>
 
           <section id="code" class="entry" data-specimen>
             <div class="about">
@@ -899,6 +946,11 @@
               </div>
             </div>
           </section>
+        </section>
+
+        <section class="chapter" data-tiles="4">
+          <h2>Data and steps</h2>
+          <p class="lead">Numbers, an order of steps, and the state of some work.</p>
 
           <section id="chart" class="entry" data-specimen>
             <div class="about">
@@ -1182,6 +1234,168 @@
             </div>
           </section>
 
+          <section id="stat" class="entry" data-specimen>
+            <div class="about">
+              <h3>Key figure</h3>
+              <p><code>h-stat</code></p>
+              <p>A large number in a callout, for a result that the reader takes along. The numbers are invented.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Three figures, with one that counts more</span> <code>h-stat-row</code></p>
+              <div data-example>
+                <div class="h-stat-row">
+                  <div class="h-callout">
+                    <span class="h-callout-label">First laptop</span>
+                    <p class="h-stat">+16<small>%</small></p>
+                    <p class="h-stat-note">The same tests</p>
+                  </div>
+                  <div class="h-callout h-callout-flat">
+                    <span class="h-callout-label">Clang</span>
+                    <p class="h-stat">+9<small>%</small></p>
+                    <p class="h-stat-note">Even as a builtin</p>
+                  </div>
+                  <div class="h-callout">
+                    <span class="h-callout-label">GCC</span>
+                    <p class="h-stat">+15<small>%</small></p>
+                    <p class="h-stat-note">Folded or not</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Large, as on a slide</span> <code>font-size</code></p>
+              <div data-example>
+                <div class="h-stat-row" style="font-size: 26px">
+                  <div class="h-callout h-callout-flat">
+                    <span class="h-callout-label">Clang</span>
+                    <p class="h-stat">+9<small>%</small></p>
+                    <p class="h-stat-note">Even as a builtin</p>
+                  </div>
+                  <div class="h-callout">
+                    <span class="h-callout-label">GCC</span>
+                    <p class="h-stat">+15<small>%</small></p>
+                    <p class="h-stat-note">Folded or not</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="steps" class="entry" data-specimen>
+            <div class="about">
+              <h3>Steps</h3>
+              <p><code>h-steps</code></p>
+              <p>Steps in an order, and a fill for the step that matters now.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>With a current step</span> <code>aria-current="step"</code></p>
+              <p class="step-buttons">
+                <button class="h-button h-button-small" type="button">Back</button>
+                <button class="h-button h-button-small" type="button">Next</button>
+              </p>
+              <div data-example>
+                <ol class="h-steps">
+                  <li>
+                    <h3>Build without the call</h3>
+                    <p>Replace it with a cast, and change nothing else.</p>
+                  </li>
+                  <li aria-current="step">
+                    <h3>Run both builds ten times</h3>
+                    <p>Keep the lowest time of each one.</p>
+                  </li>
+                  <li>
+                    <h3>Compare the two</h3>
+                    <p>Look at the front end first.</p>
+                  </li>
+                </ol>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Across</span> <code>h-steps-across</code></p>
+              <div data-example>
+                <ol class="h-steps h-steps-across">
+                  <li>
+                    <h3>Build without the call</h3>
+                    <p>Replace it with a cast, and change nothing else.</p>
+                  </li>
+                  <li aria-current="step">
+                    <h3>Run both builds ten times</h3>
+                    <p>Keep the lowest time of each one.</p>
+                  </li>
+                  <li>
+                    <h3>Compare the two</h3>
+                    <p>Look at the front end first.</p>
+                  </li>
+                </ol>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> With no current step</span> <code>h-steps</code></p>
+              <div data-example>
+                <ol class="h-steps">
+                  <li>
+                    <h3>Build without the call</h3>
+                    <p>Replace it with a cast, and change nothing else.</p>
+                  </li>
+                  <li>
+                    <h3>Run both builds ten times</h3>
+                    <p>Keep the lowest time of each one.</p>
+                  </li>
+                  <li>
+                    <h3>Compare the two</h3>
+                    <p>Look at the front end first.</p>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </section>
+
+          <section id="tasks" class="entry" data-specimen>
+            <div class="about">
+              <h3>State of work</h3>
+              <p><code>h-tasks</code></p>
+              <p>What is done, what is now, and what is next.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>With a text at the right</span> <code>h-task-text</code></p>
+              <div data-example>
+                <ol class="h-tasks">
+                  <li class="h-task-done">Write the benchmark <span class="h-task-text">28 Dec</span></li>
+                  <li class="h-task-done">Run it on both compilers <span class="h-task-text">30 Dec</span></li>
+                  <li aria-current="step">Read the traces <span class="h-task-text">now</span></li>
+                  <li>Draw the chart</li>
+                  <li>Write the article <span class="h-task-text">6 Jan</span></li>
+                </ol>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Without it</span> <code>h-tasks</code></p>
+              <div data-example>
+                <ol class="h-tasks">
+                  <li class="h-task-done">Write the benchmark</li>
+                  <li class="h-task-done">Run it on both compilers</li>
+                  <li aria-current="step">Read the traces</li>
+                  <li>Draw the chart</li>
+                  <li>Write the article</li>
+                </ol>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> In one line</span> <code>h-progress</code></p>
+              <div data-example>
+                <p style="margin: 0; font: 13px/1.5 var(--h-font-label)">
+                  <span class="h-progress" aria-hidden="true"><i class="h-task-done"></i><i class="h-task-done"></i><i></i><i></i><i></i></span>
+                  2 of 5, now: read the traces
+                </p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="chapter" data-tiles="5">
+          <h2>Controls</h2>
+          <p class="lead">What a reader clicks or fills in.</p>
+
           <section id="tag" class="entry" data-specimen>
             <div class="about">
               <h3>Tag chip</h3>
@@ -1236,6 +1450,141 @@
                 <button class="h-button h-button-small h-button-primary" type="button">Save</button>
                 <button class="h-button h-button-small" type="button">Copy</button>
                 <button class="h-button h-button-small" type="button">Close <kbd>Esc</kbd></button>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> One choice of a few</span> <code>h-button-group</code></p>
+              <div data-example>
+                <div class="h-button-group" role="group" aria-label="Period">
+                  <button type="button" aria-pressed="false">Day</button>
+                  <button type="button" aria-pressed="true">Week</button>
+                  <button type="button" aria-pressed="false">Month</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="field" class="entry" data-specimen>
+            <div class="about">
+              <h3>Field</h3>
+              <p><code>h-field</code></p>
+              <p>A text, a search, or a choice from a list, with its name above it.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Text, select, and button in one row</span> <code>h-input</code></p>
+              <div data-example>
+                <form style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end" onsubmit="return false">
+                  <div class="h-field" style="flex: 2 1 12rem">
+                    <label for="field-title">Title</label>
+                    <div class="h-input"><input id="field-title" value="Variadic templates"></div>
+                  </div>
+                  <div class="h-field" style="flex: 1 1 8rem">
+                    <label for="field-language">Language</label>
+                    <div class="h-input">
+                      <select id="field-language">
+                        <option>C++23</option>
+                        <option>C++20</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button class="h-button" type="button">Add</button>
+                </form>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Search, with one key and with two</span> <code>type="search"</code></p>
+              <div data-example>
+                <div style="display: grid; gap: 18px">
+                  <div class="h-field">
+                    <label for="field-search">Search</label>
+                    <div class="h-input">
+                      <input id="field-search" type="search" placeholder="Word, tag or date" aria-keyshortcuts="/">
+                      <kbd aria-hidden="true">/</kbd>
+                    </div>
+                  </div>
+                  <div class="h-field">
+                    <label for="field-command">Command</label>
+                    <div class="h-input">
+                      <input id="field-command" type="search" placeholder="Name of a command" aria-keyshortcuts="Control+K">
+                      <kbd aria-hidden="true">Ctrl</kbd>
+                      <kbd aria-hidden="true">K</kbd>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Wrong value</span> <code>aria-invalid="true"</code></p>
+              <div data-example>
+                <div class="h-field">
+                  <label for="field-date">Date</label>
+                  <div class="h-input"><input id="field-date" value="2027-13-01" aria-invalid="true" aria-describedby="field-date-error"></div>
+                  <p class="h-field-error" id="field-date-error">Use a month from 01 to 12.</p>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Disabled</span> <code>disabled</code></p>
+              <div data-example>
+                <div class="h-field">
+                  <label for="field-locked">Title</label>
+                  <div class="h-input"><input id="field-locked" value="Read only" disabled></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="check" class="entry" data-specimen>
+            <div class="about">
+              <h3>Checkbox and radio</h3>
+              <p><code>h-check</code></p>
+              <p>A choice that is on or off, and one choice of a few.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Checkbox</span> <code>type="checkbox"</code></p>
+              <div data-example>
+                <div style="display: grid; gap: 10px">
+                  <label class="h-check"><input type="checkbox" checked> Show the drafts</label>
+                  <label class="h-check"><input type="checkbox"> Show the archive</label>
+                  <label class="h-check"><input type="checkbox" class="partial"> Some of the tags</label>
+                  <label class="h-check"><input type="checkbox" checked disabled> Not available</label>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>Radio</span> <code>type="radio"</code></p>
+              <div data-example>
+                <div style="display: grid; gap: 10px" role="radiogroup" aria-label="Order of the articles">
+                  <label class="h-check"><input type="radio" name="order" checked> Newest first</label>
+                  <label class="h-check"><input type="radio" name="order"> Oldest first</label>
+                  <label class="h-check"><input type="radio" name="order" disabled> Not available</label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="link" class="entry" data-specimen>
+            <div class="about">
+              <h3>Quiet link and pager</h3>
+              <p><code>h-quiet-link</code></p>
+              <p>A link outside the text, with a diamond in place of an underline.</p>
+            </div>
+            <div class="plate">
+              <p class="caption"><span>To the articles, and back</span> <code>h-quiet-link-back</code></p>
+              <div data-example>
+                <div style="display: grid; gap: 14px; justify-items: start">
+                  <a class="h-quiet-link" href="#link">All articles</a>
+                  <a class="h-quiet-link h-quiet-link-back" href="#link">Back to the index</a>
+                </div>
+              </div>
+            </div>
+            <div class="plate">
+              <p class="caption"><span><span class="option">Option</span> Older and newer</span> <code>h-pager</code></p>
+              <div data-example>
+                <nav class="h-pager" aria-label="Articles">
+                  <a rel="prev" href="#link"><span class="h-pager-label">Older</span> Reading the assembly of a tuple</a>
+                  <a rel="next" href="#link"><span class="h-pager-label">Newer</span> Notes on a slow build</a>
+                </nav>
               </div>
             </div>
           </section>
@@ -1596,6 +1945,8 @@
           preview.append(...[...siblings].map((element) => element.cloneNode(true)));
           // The copy of an id would name two elements.
           for (const element of preview.querySelectorAll("[id]")) element.removeAttribute("id");
+          // A copy of a radio with the same name would take the choice of the example.
+          for (const element of preview.querySelectorAll("[name]")) element.removeAttribute("name");
           return tile;
         };
         for (const chapter of document.querySelectorAll("[data-tiles]")) {
@@ -1609,12 +1960,39 @@
           document.querySelector(".overview").append(row);
         }
 
+        // The page owns the choice of a group of buttons.
+        for (const group of document.querySelectorAll(".h-button-group")) {
+          group.addEventListener("click", ({ target }) => {
+            if (target === group) return;
+            for (const button of group.children) button.setAttribute("aria-pressed", button === target);
+          });
+        }
+
         // The page owns the pressed state of a chip, for example to filter a list.
         for (const button of document.querySelectorAll("button.h-tag-chip")) {
           button.addEventListener("click", () => {
             button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") !== "true");
           });
         }
+
+        // The page owns the current step, and steps.js moves the fill.
+        {
+          const plate = document.querySelector("#steps .plate");
+          const list = [...plate.querySelector(".h-steps").children];
+          const [back, next] = plate.querySelectorAll(".step-buttons button");
+          const move = (by) => {
+            const current = list.findIndex((step) => step.hasAttribute("aria-current"));
+            list[current].removeAttribute("aria-current");
+            list[current + by].setAttribute("aria-current", "step");
+            back.disabled = current + by === 0;
+            next.disabled = current + by === list.length - 1;
+          };
+          back.addEventListener("click", () => move(-1));
+          next.addEventListener("click", () => move(1));
+        }
+
+        // HTML has no attribute for a partial choice.
+        for (const box of document.querySelectorAll(".partial")) box.indeterminate = true;
 
         // A frame is a page of its own, so it does not see the theme of this page.
         const frames = [...document.querySelectorAll("iframe")];

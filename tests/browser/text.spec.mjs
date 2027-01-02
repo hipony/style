@@ -835,3 +835,219 @@ test.describe("forced colors, flat callout", () => {
     expect(pieces).toEqual([text, text]);
   });
 });
+
+test.describe("section label", () => {
+  /** The left and the right edge of the first letter and of the last one, and the box of the label. */
+  const placeOf = (locator) =>
+    locator.evaluate((element) => {
+      const range = document.createRange();
+      const text = element.firstChild;
+      const boxAt = (start) => {
+        range.setStart(text, start);
+        range.setEnd(text, start + 1);
+        return range.getBoundingClientRect();
+      };
+      const { fontSize, letterSpacing } = getComputedStyle(element);
+      const { left, right } = element.getBoundingClientRect();
+      // The space after the last letter belongs to its box.
+      const end = boxAt(text.data.trimEnd().length - 1).right - parseFloat(letterSpacing);
+      return { left, right, start: boxAt(0).left, end, size: parseFloat(fontSize) };
+    });
+
+  // Guards: a name that the space after its last letter moves from the center.
+  test("the name stands at the left, and in the center with the second class", async ({ page }) => {
+    await openMarkup(page, '<p class="h-section-label">Part two</p><p class="h-section-label h-section-label-center">Part two</p>');
+    const [left, center] = [await placeOf(page.locator("p").first()), await placeOf(page.locator("p").last())];
+    expect(left.start).toBeCloseTo(left.left, 0);
+    expect(left.end).toBeLessThan(left.right / 2);
+    expect(Math.abs(center.start - center.left - (center.right - center.end))).toBeLessThan(1);
+  });
+
+  // Guards: the size, the margins, and the bold band of the prose on a label.
+  test("a heading in the prose and a paragraph outside it have the same look", async ({ page }) => {
+    const label = (name) => `<${name} class="h-section-label">Waiting <b>2</b></${name}>`;
+    await openMarkup(page, `<div class="h-prose">${label("h2")}</div>${label("p")}`);
+    const lookOf = (locator) =>
+      locator.evaluate((element) =>
+        [element, element.querySelector("b")].map((part) => {
+          const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, margin, color, backgroundImage } = getComputedStyle(part);
+          return { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, margin, color, backgroundImage };
+        }),
+      );
+    expect(await lookOf(page.locator("h2"))).toEqual(await lookOf(page.locator("p")));
+  });
+
+  // Guards: a length in px, which would stay small on a slide.
+  test("the font size of a page scales the whole label", async ({ page }) => {
+    const label = (style) => `<p class="h-section-label" style="width: max-content; ${style}">Waiting <b>2</b></p>`;
+    await openMarkup(page, `${label("")}${label("font-size: 28px")}`);
+    const [normal, large] = [await page.locator("p").first().boundingBox(), await page.locator("p").last().boundingBox()];
+    expect(large.width / normal.width).toBeCloseTo(2, 1);
+    expect(large.height / normal.height).toBeCloseTo(2, 1);
+  });
+
+  // Guards: a long name that scrolls the page of a phone sideways.
+  test("a long name wraps on a phone", async ({ page }) => {
+    await page.setViewportSize(PHONE.viewport);
+    await openMarkup(page, '<h2 class="h-section-label">The entries that wait for an answer of the author <b>12</b></h2>');
+    const { scroll, height } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth - innerWidth,
+      height: document.querySelector("h2").getBoundingClientRect().height,
+    }));
+    expect(scroll).toBe(0);
+    expect(height).toBeGreaterThan(30);
+  });
+});
+
+const figure = (name, number, flat = "") =>
+  `<div class="h-callout${flat}"><span class="h-callout-label">${name}</span><p class="h-stat">${number}<small>%</small></p><p class="h-stat-note">The same tests</p></div>`;
+const FIGURES = `<div class="h-stat-row">${figure("2015, one laptop", "+16")}${figure("2026, Clang", "+9", " h-callout-flat")}${figure("2026, GCC", "+15")}</div>`;
+
+test.describe("key figure", () => {
+  const boxesOf = async (locator) => Promise.all((await locator.all()).map((element) => element.boundingBox()));
+
+  // Guards: two figures and one alone in the text column, and a number that is cut off on a phone.
+  test("three figures stand in one line of the text column, and below each other on a phone", async ({ page }) => {
+    await openMarkup(page, `<div class="h-prose" style="width: 42rem">${FIGURES}</div>`);
+    const wide = await boxesOf(page.locator(".h-callout"));
+    expect(new Set(wide.map(({ y }) => y)).size).toBe(1);
+    expect(new Set(wide.map(({ width }) => Math.round(width))).size).toBe(1);
+
+    await page.setViewportSize(PHONE.viewport);
+    await openMarkup(page, `<div class="h-prose">${FIGURES}</div>`);
+    const narrow = await boxesOf(page.locator(".h-callout"));
+    expect(new Set(narrow.map(({ x }) => x)).size).toBe(1);
+    expect(new Set(narrow.map(({ y }) => y)).size).toBe(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  // Guards: a flat figure that is lower than its neighbors, a label above the row that is
+  // cut off, and the margins of a callout in the grid.
+  test("the figures of a row line up, and the row holds their labels", async ({ page }) => {
+    for (const box of ["div", 'div class="h-prose"']) {
+      await openMarkup(page, `<${box} style="width: 42rem">${FIGURES}</div>`);
+      const row = await page.locator(".h-stat-row").boundingBox();
+      const figures = await boxesOf(page.locator(".h-callout"));
+      const labels = await boxesOf(page.locator(".h-callout-label"));
+      const numbers = await boxesOf(page.locator(".h-stat"));
+      expect(new Set(figures.map(({ height }) => height)).size).toBe(1);
+      expect(new Set(numbers.map(({ y }) => y)).size).toBe(1);
+      // The band of a label stands 3px above its text.
+      for (const label of labels) expect(label.y - 3).toBeGreaterThanOrEqual(row.y);
+      expect(figures[0].y - row.y).toBeLessThan(12);
+      expect(row.y + row.height).toBe(figures[0].y + figures[0].height);
+    }
+  });
+
+  // Guards: a number with a fixed size, which stays small on a slide, and a row that
+  // takes the size of the text around it.
+  test("the font size of the row changes the number and the note, and not the label", async ({ page }) => {
+    const sizesAt = async (size) => {
+      await openMarkup(page, FIGURES.replace(">", ` style="font-size: ${size}px">`));
+      const sizeOf = (selector) => page.locator(selector).first().evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+      return [await sizeOf(".h-stat"), await sizeOf(".h-stat-note"), await sizeOf(".h-callout-label")];
+    };
+    expect(await sizesAt(32)).toEqual([128, 34, 12]);
+    await openMarkup(page, `<div style="font-size: 40px">${FIGURES}</div>`);
+    expect(await page.locator(".h-stat").first().evaluate((element) => getComputedStyle(element).fontSize)).toBe("64px");
+  });
+
+  // Guards: gray text on the fill.
+  test("the note of a flat figure has the text color of the callout", async ({ page }) => {
+    for (const theme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: theme });
+      await openMarkup(page, FIGURES);
+      const colorOf = (selector) => page.locator(selector).evaluate((element) => getComputedStyle(element).color);
+      expect(await colorOf(".h-callout-flat .h-stat-note")).toBe(await colorOf(".h-callout-flat"));
+    }
+  });
+});
+
+const older = '<a rel="prev" href="#a"><span class="h-pager-label">Older</span> Reading the assembly of a tuple</a>';
+const newer = '<a rel="next" href="#b"><span class="h-pager-label">Newer</span> Notes on a slow build</a>';
+const pager = (...links) => `<div class="h-prose"><nav class="h-pager" aria-label="Articles">${links.join("")}</nav></div>`;
+/** The fill, the rotation, and the border of the diamond of an element. */
+const diamondOf = (locator, pseudo) =>
+  locator.evaluate((element, which) => {
+    const { backgroundColor, rotate, borderTopWidth, transitionDuration } = getComputedStyle(element, which);
+    return { backgroundColor, rotate, borderTopWidth, transitionDuration };
+  }, pseudo);
+
+test.describe("quiet link and pager", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  // Guards: the underline and the color that the prose gives to a link.
+  test("the links have no underline in the prose", async ({ page }) => {
+    await openMarkup(page, `<p class="h-prose"><a class="h-quiet-link" href="#a">All articles</a></p><a class="h-quiet-link" href="#a">All articles</a>${pager(older)}`);
+    const lookOf = (locator) => locator.evaluate((element) => [getComputedStyle(element).color, getComputedStyle(element).textDecorationLine]);
+    const [inside, outside, link] = [page.locator(".h-quiet-link").first(), page.locator(".h-quiet-link").last(), page.locator(".h-pager a")];
+    expect(await lookOf(inside)).toEqual(await lookOf(outside));
+    expect((await lookOf(inside))[1]).toBe("none");
+    expect((await lookOf(link))[1]).toBe("none");
+    await inside.hover();
+    expect((await lookOf(inside))[1]).toBe("none");
+  });
+
+  // Guards: a newer link alone on the side of the older one, and an order of the markup
+  // that moves a link to a second row.
+  test("rel selects the side of a link in the pager", async ({ page }) => {
+    const placeOf = async (...links) => {
+      await openMarkup(page, pager(...links));
+      const nav = await page.locator("nav").boundingBox();
+      const middle = nav.x + nav.width / 2;
+      const boxes = await Promise.all((await page.locator("nav a").all()).map((link) => link.boundingBox()));
+      return boxes.map(({ x, width }) => (x + width <= middle ? "left" : x >= middle ? "right" : "both")).concat(new Set(boxes.map(({ y }) => y)).size);
+    };
+    expect(await placeOf(older, newer)).toEqual(["left", "right", 1]);
+    expect(await placeOf(newer, older)).toEqual(["right", "left", 1]);
+    expect(await placeOf(newer)).toEqual(["right", 1]);
+    expect(await placeOf(older)).toEqual(["left", 1]);
+  });
+
+  // Guards: a sign for the pointer only, and a turn of the diamond under reduced motion.
+  test("the diamond fills and turns at once for the pointer and for the keyboard", async ({ page }) => {
+    await openMarkup(page, `<a class="h-quiet-link" href="#a">All</a> <a class="h-quiet-link h-quiet-link-back" href="#a">Back</a>${pager(older, newer)}`);
+    const signs = [[".h-quiet-link", "::after"], [".h-quiet-link-back", "::before"], ["[rel=prev]", "::before"], ["[rel=next]", "::after"]];
+    for (const [selector, pseudo] of signs) {
+      const link = page.locator(selector).first();
+      const holder = selector.startsWith("[") ? link.locator("span") : link;
+      const rest = await diamondOf(holder, pseudo);
+      expect(rest).toEqual({ backgroundColor: "rgba(0, 0, 0, 0)", rotate: "45deg", borderTopWidth: "1px", transitionDuration: "0s" });
+      await link.hover();
+      const pointed = await diamondOf(holder, pseudo);
+      expect(pointed.rotate).toBe("0deg");
+      expect(pointed.backgroundColor).not.toBe(rest.backgroundColor);
+      await page.mouse.move(0, 500);
+      await link.focus();
+      expect(await diamondOf(holder, pseudo)).toEqual(pointed);
+      await link.blur();
+    }
+    expect(await page.locator(".h-quiet-link-back").evaluate((element) => getComputedStyle(element, "::after").content)).toBe("none");
+  });
+
+  // Guards: two narrow columns with one word in a line.
+  test("on a phone, the links of the pager stand below each other, and a long title wraps", async ({ page }) => {
+    await page.setViewportSize(PHONE.viewport);
+    await openMarkup(page, pager(older.replace("tuple", "tuple with many and very long names"), newer.replace("slow", "slow".repeat(20))));
+    const [nav, first, second] = await Promise.all(["nav", "[rel=prev]", "[rel=next]"].map((selector) => page.locator(selector).boundingBox()));
+    expect([first.width, second.width]).toEqual([nav.width, nav.width]);
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("forced colors, quiet link", () => {
+  test.use({ contextOptions: { forcedColors: "active", reducedMotion: "reduce" } });
+
+  // Guards: a diamond that vanishes, or that looks the same in both states.
+  test("the diamond shows, and it has a fill on focus", async ({ page }) => {
+    await openMarkup(page, '<a class="h-quiet-link" href="#a">All</a>');
+    const link = page.locator("a");
+    const rest = await diamondOf(link, "::after");
+    await link.focus();
+    const focused = await diamondOf(link, "::after");
+    expect([rest.borderTopWidth, focused.borderTopWidth]).toEqual(["1px", "1px"]);
+    expect(focused.backgroundColor).not.toBe(rest.backgroundColor);
+    expect(focused.backgroundColor).toBe(await link.evaluate((element) => getComputedStyle(element).color));
+  });
+});
